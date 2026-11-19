@@ -36,28 +36,36 @@ function reportHeight(): void {
         requestAnimationFrame(() => parent.postMessage({
           source: 'nepal-feed-frame',
           type: 'height',
-          height: Math.ceil(feed.getBoundingClientRect().bottom + 2),
+          height: Math.ceil(feed.getBoundingClientRect().bottom + 24),
         }, location.origin));
       }
+
+const OPEN_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>';
 
 function cardMarkup(item: FeedItem, index: number, filter: string, key: string): string {
         const title = escapeHTML(item.title || item.titleEn || 'Untitled update');
         const content = item.content && item.content !== item.title ? String(item.content) : '';
         const department = escapeHTML(item.author?.department || (filter === 'loksewa' ? 'Public Service Commission' : filter === 'tender' ? 'Public Procurement' : 'Government of Nepal'));
         const date = new Date(item.publishedDate || item.createdAt || '');
-        const formattedDate = Number.isNaN(date.getTime()) ? 'Recently posted' : new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+        const hasDate = !Number.isNaN(date.getTime());
+        const formattedDate = hasDate ? new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' }).format(date) : 'Recently posted';
+        const dateMarkup = hasDate ? `<time datetime="${date.toISOString()}">${escapeHTML(formattedDate)}</time>` : `<span>${escapeHTML(formattedDate)}</span>`;
         const contentMarkup = content ? `<p class="card-content">${escapeHTML(content)}</p>${content.length > 160 ? '<button class="read-more" type="button" aria-expanded="false">Read more</button>' : ''}` : '';
         const link = item.url || (filter === 'loksewa' && item.fileUrl ? item.fileUrl : `https://nepal.gov.np/updates/${encodeURIComponent(item.id || '')}`);
         const attachments = item.attachments?.length ? `<span class="attachment-count">${item.attachments.length} attachment${item.attachments.length === 1 ? '' : 's'}</span>` : '';
-        return `<article class="update-card" data-feed-id="${escapeHTML(key)}"><div class="card-number">${String(index + 1).padStart(2, '0')}</div><div class="card-body"><div class="card-date"><span class="status-dot"></span>${escapeHTML(formattedDate)}</div><h3>${title}</h3>${contentMarkup}<div class="card-footer"><span class="department">${department}</span>${attachments}</div></div><a class="card-open" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer" aria-label="Open official update">↗</a></article>`;
+        return `<article class="update-card" data-feed-id="${escapeHTML(key)}"><div class="card-number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</div><div class="card-body"><div class="card-kicker"><span class="status-dot" aria-hidden="true"></span>${dateMarkup}<span class="kicker-divider" aria-hidden="true"></span><span class="department">${department}</span></div><h3>${title}</h3>${contentMarkup}<div class="card-footer">${attachments}<a class="card-open" href="${escapeHTML(link)}" target="_blank" rel="noopener noreferrer" aria-label="Open official update: ${title}"><span>Open</span>${OPEN_ICON}</a></div></div></article>`;
       }
 
 function renderCards(items: FeedItem[], filter: string, theme: string): void {
         const palette = theme === 'dark'
-          ? { bg: '#101419', surface: '#181e25', ink: '#eef2f6', muted: '#b4bec9', border: '#303944', green: '#83dbad', chip: '#202831' }
-          : { bg: '#f7f8fa', surface: '#fff', ink: '#17212b', muted: '#596574', border: '#e1e5ea', green: '#176b4a', chip: '#f1f4f6' };
+          ? { bg: '#140e0d', surface: '#1d1413', ink: '#f7ece9', muted: '#b8a09c', border: '#382625', accent: '#ff8a80', chip: '#261a18', accentInk: '#1a0c0b' }
+          : { bg: '#fdf7f6', surface: '#fff', ink: '#211413', muted: '#7c625f', border: '#f1dfdc', accent: '#c0322b', chip: '#fbeeec', accentInk: '#ffffff' };
+        document.documentElement.dataset.theme = theme;
         document.documentElement.style.colorScheme = theme;
-        for (const [key, value] of Object.entries(palette)) document.documentElement.style.setProperty(`--${key === 'bg' ? 'page-bg' : key}`, value);
+        for (const [key, value] of Object.entries(palette)) {
+          const property = key === 'bg' ? '--page-bg' : key === 'accentInk' ? '--on-accent' : `--${key}`;
+          document.documentElement.style.setProperty(property, value);
+        }
         const existing = new Map(Array.from(feed.children, (card) => [
           (card as HTMLElement).dataset.feedId ?? '', card as HTMLElement,
         ]));

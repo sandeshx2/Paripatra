@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowDown, ArrowUp, ArrowUpRight, Clock3, Landmark, LoaderCircle, Moon, RefreshCw, Search, Sun, type LucideIcon } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpRight, Clock3, Landmark, LoaderCircle, Moon, RefreshCw, Search, ShieldCheck, Sun, type LucideIcon } from 'lucide-react';
 import './styles.css';
 
 const FEED_URL = '/api/updates';
@@ -11,6 +11,13 @@ type FeedStatus = 'loading' | 'refreshing' | 'success' | 'error';
 const FILTER_TABS: ReadonlyArray<readonly [FeedFilter, string]> = [
   ['latest', 'Latest'], ['top', 'Top'], ['tender', 'Tender'], ['loksewa', 'Loksewa'], ['ipo', 'IPO/FPO'],
 ];
+const FILTER_LABELS: Record<FeedFilter, string> = {
+  latest: 'Latest updates',
+  top: 'Top updates',
+  tender: 'Tender notices',
+  loksewa: 'Loksewa notices',
+  ipo: 'IPO/FPO news',
+};
 
 interface FeedItem {
   id?: string;
@@ -162,6 +169,7 @@ function App() {
         if (!response.ok) throw new Error(`Loksewa request failed (${response.status})`);
         const data = await response.json() as LoksewaResponse;
         setLoksewaPages([data]);
+        setLoksewaPage(1);
         setHasMoreLoksewa(Boolean(data.hasMore));
         setLastUpdated(new Date());
         setStatus('success');
@@ -338,6 +346,7 @@ function App() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#updates">Skip to updates</a>
       <header className="topbar">
         <a className="brand" href="#top" aria-label="Nepal updates home">
           <span className="brand-mark"><Icon icon={Landmark} size={19} /></span>
@@ -355,29 +364,116 @@ function App() {
       </header>
 
       <main id="top">
-        <a className="skip-link" href="#updates">Skip to updates</a>
-        <section className="feed-section" id="updates">
+        <section className="hero" aria-labelledby="hero-title">
+          <div className="hero-copy">
+            <span className="hero-eyebrow">
+              <span className={`live-dot${status === 'error' ? ' is-error' : ''}`} aria-hidden="true" />
+              Live government feed
+            </span>
+            <h1 id="hero-title">Every government update, in <em>one clear feed.</em></h1>
+            <p>
+              Follow tenders, Loksewa notices and IPO/FPO news from Nepal’s official sources.
+              Refreshed automatically, searchable, and built to scan in seconds.
+            </p>
+            <div className="hero-actions">
+              <a className="hero-button primary" href="#updates">Browse updates <Icon icon={ArrowDown} size={16} /></a>
+              <a className="hero-button secondary" href={SOURCE_URL} target="_blank" rel="noreferrer">Official portal <Icon icon={ArrowUpRight} size={15} /></a>
+            </div>
+          </div>
+
+          <aside className="hero-panel" aria-label="Feed status">
+            <div className="hero-panel-head">
+              <span>At a glance</span>
+              <span className="badge">
+                <span className={`live-dot${status === 'error' ? ' is-error' : ''}`} aria-hidden="true" />
+                {status === 'error' ? 'Offline' : status === 'loading' ? 'Connecting' : 'Live'}
+              </span>
+            </div>
+            <dl className="hero-stats">
+              <div className="hero-stat">
+                <dt>Updates in view</dt>
+                <dd>{filteredItems.length.toLocaleString('en')}</dd>
+              </div>
+              <div className="hero-stat">
+                <dt>Active view</dt>
+                <dd>{FILTER_LABELS[filter]}</dd>
+              </div>
+              <div className="hero-stat">
+                <dt>Last refreshed</dt>
+                <dd className={status === 'error' ? undefined : 'is-live'}>
+                  {lastUpdated ? lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Connecting…'}
+                </dd>
+              </div>
+            </dl>
+            <p className="hero-panel-foot">
+              <Icon icon={ShieldCheck} size={16} />
+              Official sources only, refreshed every 5 minutes.
+            </p>
+          </aside>
+        </section>
+
+        <section className="feed-section" id="updates" aria-labelledby="feed-title">
           <div className="section-heading">
-            <div><h1>{filter === 'ipo' ? 'IPO/FPO News' : 'Latest updates'}</h1><p className="section-description">{filter === 'ipo' ? 'IPO and FPO news from Sharesansar.' : <>News and notices from Nepal’s government. <span className="translation-note">Use Chrome’s Translate this page option to translate the feed.</span></>}</p></div>
-            <div className="feed-meta"><span className="update-count">{filteredItems.length.toString().padStart(2, '0')} <small>{filter === 'ipo' ? 'STORIES' : 'UPDATES'}</small></span><span className="meta-divider" />
+            <div>
+              <span className="eyebrow"><span className="eyebrow-line" aria-hidden="true" />{filter === 'ipo' ? 'Market news' : 'Official feed'}</span>
+              <h2 id="feed-title">{FILTER_LABELS[filter]}</h2>
+              <p className="section-description">
+                {filter === 'ipo'
+                  ? 'IPO and FPO coverage from Sharesansar, kept in one place.'
+                  : <>News and notices from Nepal’s government. <span className="translation-note">Use Chrome’s “Translate this page” option to translate the feed.</span></>}
+              </p>
+            </div>
+            <div className="feed-meta">
+              <span className="update-count" aria-live="polite">{filteredItems.length.toString().padStart(2, '0')} <small>{filter === 'ipo' ? 'STORIES' : 'UPDATES'}</small></span>
+              <span className="meta-divider" aria-hidden="true" />
               <span className="updated-time"><Icon icon={Clock3} size={16} /> {lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Connecting to feed'}</span>
-              <button className="refresh-button" onClick={refreshSelectedFeed} disabled={status === 'loading' || status === 'refreshing'} aria-label="Refresh updates"><Icon icon={RefreshCw} size={15} className={status === 'refreshing' ? 'spin' : ''} /></button>
+              <button className="refresh-button" onClick={refreshSelectedFeed} disabled={status === 'loading' || status === 'refreshing'} aria-label="Refresh updates" title="Refresh updates"><Icon icon={RefreshCw} size={15} className={status === 'refreshing' ? 'spin' : ''} /></button>
             </div>
           </div>
 
           <div className="feed-toolbar">
-            <div className="feed-tabs" role="tablist" aria-label="Update filter">
-              {FILTER_TABS.map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={filter === key} className={filter === key ? 'is-active' : ''} onClick={() => changeFilter(key)}>{label}</button>)}
+            <div
+              className="feed-tabs"
+              role="tablist"
+              aria-label="Update filter"
+              onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
+                const currentIndex = FILTER_TABS.findIndex(([key]) => key === filter);
+                let nextIndex = currentIndex;
+                if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % FILTER_TABS.length;
+                else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + FILTER_TABS.length) % FILTER_TABS.length;
+                else if (event.key === 'Home') nextIndex = 0;
+                else if (event.key === 'End') nextIndex = FILTER_TABS.length - 1;
+                else return;
+                event.preventDefault();
+                changeFilter(FILTER_TABS[nextIndex][0]);
+                document.getElementById(`feed-tab-${FILTER_TABS[nextIndex][0]}`)?.focus();
+              }}
+            >
+              {FILTER_TABS.map(([key, label]) => (
+                <button
+                  key={key}
+                  id={`feed-tab-${key}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={filter === key}
+                  aria-controls="feed-panel"
+                  tabIndex={filter === key ? 0 : -1}
+                  className={filter === key ? 'is-active' : ''}
+                  onClick={() => changeFilter(key)}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
-            <label className="search-box"><Icon icon={Search} size={17} /><input name="search-updates" autoComplete="off" value={query} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setQuery(event.target.value)} placeholder="Search updates…" aria-label="Search updates" />{query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search">×</button>}</label>
+            <label className="search-box"><Icon icon={Search} size={17} /><input name="search-updates" type="text" autoComplete="off" spellCheck={false} value={query} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setQuery(event.target.value)} placeholder="Search updates…" aria-label="Search updates" />{query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search">×</button>}</label>
           </div>
 
-          <div className={`feed-content${feedTransition ? ' is-transitioning' : ''}`} aria-busy={status === 'loading'}>
+          <div className={`feed-content${feedTransition ? ' is-transitioning' : ''}`} id="feed-panel" role="tabpanel" aria-labelledby={`feed-tab-${filter}`} aria-busy={status === 'loading'}>
           {status === 'loading' && <p className="result-summary" aria-live="polite">Loading {filter === 'loksewa' ? 'Loksewa notices' : filter === 'ipo' ? 'IPO/FPO news' : 'updates'}…</p>}
           {status === 'error' && filteredItems.length === 0 && <div className="state-message error-state"><span>{filter === 'loksewa' ? 'The Public Service Commission feed is currently unavailable.' : `We couldn’t reach the ${filter === 'ipo' ? 'Sharesansar IPO/FPO' : 'official updates'} feed.`}</span><button onClick={refreshSelectedFeed}>Try again <Icon icon={RefreshCw} size={14} /></button></div>}
           {status !== 'loading' && status !== 'error' && filteredItems.length === 0 && <div className="state-message">{query ? `No updates match “${query}”. Try another search.` : `No ${filter === 'loksewa' ? 'Loksewa notices' : filter === 'ipo' ? 'IPO/FPO news' : 'updates'} found for this filter.`}</div>}
           <div className="feed-frame-shell" style={{ minHeight: `${Math.max(frameHeight, 220)}px` }}>
-            <iframe ref={feedFrame} className="updates-frame" title={filter === 'ipo' ? 'IPO/FPO news feed' : 'Government news feed'} src="/feed-frame.html" onLoad={sendFeedToFrame} style={{ height: `${frameHeight}px` }} />
+            <iframe ref={feedFrame} className="updates-frame" title={filter === 'ipo' ? 'IPO/FPO news feed' : 'Government news feed'} src="/feed-frame.html" scrolling="no" onLoad={sendFeedToFrame} style={{ height: `${frameHeight}px` }} />
           </div>
           </div>
           {filteredItems.length > 0 && (filter === 'loksewa' ? hasMoreLoksewa : Boolean(nextCursor)) && <div className="load-more-wrap"><button className="load-more-button" type="button" onClick={loadMore} disabled={loadingMore}>{loadingMore ? <><Icon icon={LoaderCircle} size={16} className="spin" /> Loading…</> : <>Load More <Icon icon={ArrowDown} size={15} /></>}</button></div>}
