@@ -3,15 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#fdf7f6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#140e0d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F7F9FB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101415" media="(prefers-color-scheme: dark)" />
     <style>
       html {
-        background: #fdf7f6;
+        background: #F7F9FB;
         color-scheme: light;
       }
+      html.dark,
       html[data-theme='dark'] {
-        background: #140e0d;
+        background: #101415;
         color-scheme: dark;
       }
       body {
@@ -22,19 +23,30 @@
     <script>
       (() => {
         try {
-          const theme = localStorage.getItem('nepal-updates-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          const theme =
+            localStorage.getItem('nepal-updates-theme') ||
+            (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
           document.documentElement.dataset.theme = theme;
+          document.documentElement.classList.toggle('dark', theme === 'dark');
           document.documentElement.style.colorScheme = theme;
         } catch {
           document.documentElement.dataset.theme = 'light';
+          document.documentElement.classList.remove('dark');
         }
       })();
     </script>
-    <meta name="description" content="A clear, accessible feed of the latest updates from the Government of Nepal." />
-    <title>नेपाल अपडेट्स — Government of Nepal</title>
+    <meta name="description" content="Nepal government policy updates, NRB directives, Loksewa notices, tenders, and SEBON/Sharesansar IPO filings." />
+    <title>Gews — Government &amp; IPO Headlines</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&family=Wix+Madefor+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="root"></div>

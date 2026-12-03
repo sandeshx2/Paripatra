@@ -1,94 +1,141 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowDown, ArrowUp, ArrowUpRight, Clock3, Landmark, LoaderCircle, Moon, RefreshCw, Search, ShieldCheck, Sun, type LucideIcon } from 'lucide-react';
+import { StoryAccordion } from './components/StoryAccordion';
+import type {
+  FeedResponse,
+  FeedStatus,
+  LoksewaResponse,
+  PrimaryFeed,
+  RawFeedItem,
+  StoryItem,
+  TopicFilter,
+} from './types';
+import { loadSavedStories, normalizeFeedItem, persistSavedStories } from './utils';
 import './styles.css';
 
-const FEED_URL = '/api/updates';
-const SOURCE_URL = 'https://nepal.gov.np';
+const UPDATES_URL = '/api/updates';
+const LOKSEWA_URL = '/api/loksewa';
+const IPO_URL = '/api/ipo';
+const OFFICIAL_PORTAL_URL = 'https://nepal.gov.np';
+const SHARESANSAR_IPO_URL = 'https://www.sharesansar.com/category/ipo-fpo-news';
 
-type FeedFilter = 'latest' | 'top' | 'tender' | 'loksewa' | 'ipo';
-type FeedStatus = 'loading' | 'refreshing' | 'success' | 'error';
-const FILTER_TABS: ReadonlyArray<readonly [FeedFilter, string]> = [
-  ['latest', 'Latest'], ['top', 'Top'], ['tender', 'Tender'], ['loksewa', 'Loksewa'], ['ipo', 'IPO/FPO'],
-];
-const FILTER_LABELS: Record<FeedFilter, string> = {
-  latest: 'Latest updates',
-  top: 'Top updates',
-  tender: 'Tender notices',
-  loksewa: 'Loksewa notices',
-  ipo: 'IPO/FPO news',
+const FEED_META: Record<
+  PrimaryFeed,
+  { heading: string; subheading: string; showFilters: boolean }
+> = {
+  top: {
+    heading: 'Top briefings',
+    subheading:
+      'Nepal government policy updates, tenders, Loksewa notices, and Sharesansar IPO filings. Click any headline to expand its brief.',
+    showFilters: true,
+  },
+  latest: {
+    heading: 'Latest wire',
+    subheading:
+      'Chronological updates from Singha Durbar ministries, Public Service Commission, and Sharesansar.',
+    showFilters: true,
+  },
+  ipo: {
+    heading: 'NEPSE IPOs & filings',
+    subheading:
+      'Open MeroShare issues, SEBON approvals, and Sharesansar IPO/FPO coverage.',
+    showFilters: false,
+  },
+  saved: {
+    heading: 'Saved headlines',
+    subheading: 'Briefings you bookmarked for follow-up reading.',
+    showFilters: false,
+  },
 };
 
-interface FeedItem {
-  id?: string;
-  uuid?: string;
-  title?: string;
-  titleEn?: string;
-  content?: string;
-  status?: string;
-  publishedDate?: string;
-  createdAt?: string;
-  url?: string;
-  fileUrl?: string;
-  author?: { department?: string };
-  likes?: unknown[];
-  attachments?: unknown[];
+const PRIMARY_TABS: ReadonlyArray<readonly [PrimaryFeed, string]> = [
+  ['top', 'Top'],
+  ['latest', 'Latest'],
+  ['ipo', 'IPO'],
+  ['saved', 'Saved'],
+];
+
+const TOPIC_FILTERS: ReadonlyArray<readonly [TopicFilter, string]> = [
+  ['all', 'All'],
+  ['government', 'Government'],
+  ['tender', 'Tender'],
+  ['loksewa', 'Loksewa'],
+  ['ipo', 'IPO'],
+];
+
+function getInitialRouteState(): { feed: PrimaryFeed; topic: TopicFilter } {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('feed') === 'ipo') return { feed: 'ipo', topic: 'ipo' };
+  if (params.get('feed') === 'saved') return { feed: 'saved', topic: 'all' };
+  if (params.get('feed') === 'loksewa') return { feed: 'latest', topic: 'loksewa' };
+  if (params.get('department') === 'Tender') return { feed: 'latest', topic: 'tender' };
+  if (params.get('sort') === 'top') return { feed: 'top', topic: 'all' };
+  return { feed: 'top', topic: 'all' };
 }
 
-interface FeedResponse {
-  items?: FeedItem[];
-  nextCursor?: string | null;
+function dedupeStories(stories: StoryItem[]): StoryItem[] {
+  const seen = new Set<string>();
+  return stories.filter((story) => {
+    const dedupeKey = story.url || story.key;
+    if (seen.has(dedupeKey)) return false;
+    seen.add(dedupeKey);
+    return true;
+  });
 }
 
-interface LoksewaResponse extends FeedResponse {
-  notices?: FeedItem[];
-  hasMore?: boolean;
-}
-
-interface FrameMessageEvent extends MessageEvent {
-  data: { source?: string; type?: string; height?: number };
-}
-
-try {
-  localStorage.removeItem('nepal-translator-settings');
-  for (let index = localStorage.length - 1; index >= 0; index -= 1) {
-    const key = localStorage.key(index);
-    if (key?.startsWith('nepal-translation-') && !key.startsWith('nepal-translation-native-')) localStorage.removeItem(key);
+function sortStories(stories: StoryItem[], feed: PrimaryFeed): StoryItem[] {
+  if (feed === 'top') {
+    return [...stories].sort((a, b) => {
+      if (b.likesCount !== a.likesCount) return b.likesCount - a.likesCount;
+      return b.timestamp - a.timestamp;
+    });
   }
-} catch {
-  // The app also works when browser storage is disabled.
+  if (feed === 'latest') {
+    return [...stories].sort((a, b) => b.timestamp - a.timestamp);
+  }
+  return stories;
 }
 
-function Icon({ icon: IconComponent, ...props }: { icon: LucideIcon } & React.ComponentProps<LucideIcon>) {
-  return <IconComponent aria-hidden="true" focusable="false" {...props} />;
+function appendUniqueStories(current: StoryItem[], incoming: StoryItem[]): StoryItem[] {
+  const existing = new Set(current.map((story) => story.url || story.key));
+  const additions = dedupeStories(incoming).filter(
+    (story) => !existing.has(story.url || story.key),
+  );
+  return additions.length > 0 ? [...current, ...additions] : current;
 }
 
 function App() {
-  const [items, setItems] = useState<FeedItem[]>([]);
-  const [status, setStatus] = useState<FeedStatus>('loading');
-  const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<FeedFilter>(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('feed') === 'loksewa') return 'loksewa';
-    if (params.get('feed') === 'ipo') return 'ipo';
-    if (params.get('department') === 'Tender') return 'tender';
-    return params.get('sort') === 'top' ? 'top' : 'latest';
-  });
-  const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [loksewaPages, setLoksewaPages] = useState<LoksewaResponse[]>([]);
+  const initialRoute = useMemo(() => getInitialRouteState(), []);
+  const [activeFeed, setActiveFeed] = useState<PrimaryFeed>(initialRoute.feed);
+  const [activeTopic, setActiveTopic] = useState<TopicFilter>(initialRoute.topic);
+
+  const [govStories, setGovStories] = useState<StoryItem[]>([]);
+  const [govCursor, setGovCursor] = useState<string | null>(null);
+
+  const [ipoStories, setIpoStories] = useState<StoryItem[]>([]);
+  const [ipoCursor, setIpoCursor] = useState<string | null>(null);
+
   const [loksewaPage, setLoksewaPage] = useState(1);
   const [hasMoreLoksewa, setHasMoreLoksewa] = useState(false);
-  const [frameHeight, setFrameHeight] = useState(180);
-  const [feedTransition, setFeedTransition] = useState(false);
-  const transitionTimer = useRef<number | null>(null);
-  const transitionFrame = useRef<number | null>(null);
-  const feedFrame = useRef<HTMLIFrameElement | null>(null);
+
+  const [streamStories, setStreamStories] = useState<StoryItem[]>([]);
+
+  const [status, setStatus] = useState<FeedStatus>('loading');
+  const [loadingMore, setLoadingMore] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const [showBackToTop, setShowBackToTop] = useState(false);
-  const [theme, setTheme] = useState(() => {
+  const [query, setQuery] = useState('');
+
+  const [savedStories, setSavedStories] = useState<StoryItem[]>(() => loadSavedStories());
+  const [openKeys, setOpenKeys] = useState<Set<string>>(() => new Set());
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const autoOpenedViewsRef = useRef<Set<string>>(new Set());
+  const activeViewKeyRef = useRef(`${initialRoute.feed}:${initialRoute.topic}`);
+
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
-      return localStorage.getItem('nepal-updates-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const stored = localStorage.getItem('nepal-updates-theme');
+      if (stored === 'dark' || stored === 'light') return stored;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     } catch {
       return 'light';
     }
@@ -96,398 +143,765 @@ function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document.documentElement.classList.toggle('dark', theme === 'dark');
     document.documentElement.style.colorScheme = theme;
     try {
       localStorage.setItem('nepal-updates-theme', theme);
     } catch {
-      // The selected theme remains active until this page closes.
+      // Theme remains active for the current session.
     }
   }, [theme]);
 
   useEffect(() => {
-  const handleFrameMessage = (event: FrameMessageEvent) => {
-      if (event.source !== feedFrame.current?.contentWindow || event.data?.source !== 'nepal-feed-frame') return;
-      if (event.data.type === 'height' && typeof event.data.height === 'number' && Number.isFinite(event.data.height)) setFrameHeight(Math.max(120, event.data.height));
-    };
-    window.addEventListener('message', handleFrameMessage);
-    return () => window.removeEventListener('message', handleFrameMessage);
-  }, []);
+    persistSavedStories(savedStories);
+  }, [savedStories]);
 
-  useEffect(() => () => {
-    if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current);
-    if (transitionFrame.current !== null) window.cancelAnimationFrame(transitionFrame.current);
+  useEffect(() => {
+    const updateScrollTop = () => setShowScrollTop(window.scrollY > 360);
+    updateScrollTop();
+    window.addEventListener('scroll', updateScrollTop, { passive: true });
+    return () => window.removeEventListener('scroll', updateScrollTop);
   }, []);
 
   useEffect(() => {
-    const updateVisibility = () => setShowBackToTop(window.scrollY > 500);
-    updateVisibility();
-    window.addEventListener('scroll', updateVisibility, { passive: true });
-    return () => window.removeEventListener('scroll', updateVisibility);
-  }, []);
+    activeViewKeyRef.current = `${activeFeed}:${activeTopic}`;
+  }, [activeFeed, activeTopic]);
 
-  const loadFeed = useCallback(async ({ cursor = null, append = false, signal }: { cursor?: string | null; append?: boolean; signal?: AbortSignal } = {}) => {
-    setStatus((current) => current === 'loading' ? 'loading' : 'refreshing');
-    try {
-      const params = new URLSearchParams();
-      if (filter === 'tender') params.set('department', 'Tender');
-      if (cursor) params.set('cursor', cursor);
-      const response = await fetch(`${FEED_URL}${params.size ? `?${params}` : ''}`, { headers: { Accept: 'application/json' }, signal });
-      if (!response.ok) throw new Error(`Feed request failed (${response.status})`);
-      const data = await response.json() as FeedResponse | FeedItem[];
-      const updates = Array.isArray(data) ? data : data.items;
-      if (!Array.isArray(updates)) throw new Error('Unexpected feed response');
-      setItems((current) => append ? [...current, ...updates] : updates.filter((item) => !item.status || item.status === 'APPROVED'));
-      setNextCursor(Array.isArray(data) ? null : data.nextCursor ?? null);
-      setLastUpdated(new Date());
-      setStatus('success');
-    } catch (error) {
-      if (signal?.aborted) return;
-      console.error('Unable to load Nepal government updates:', error);
-      setStatus('error');
-    }
-  }, [filter]);
-
-  const refreshSelectedFeed = () => {
-    setStatus(items.length ? 'refreshing' : 'loading');
-    if (filter === 'ipo') {
-      void fetch('/api/ipo').then(async (response) => {
-        if (!response.ok) throw new Error(`IPO/FPO request failed (${response.status})`);
-        const data = await response.json() as FeedResponse;
-        if (!Array.isArray(data.items)) throw new Error('Unexpected IPO/FPO response');
-        setItems(data.items);
-        setNextCursor(data.nextCursor ?? null);
-        setLastUpdated(new Date());
-        setStatus('success');
-      }).catch((error: unknown) => {
-        console.error('Unable to refresh IPO/FPO news:', error);
-        setStatus('error');
-      });
-      return;
-    }
-    if (filter === 'loksewa') {
-      void fetch('/api/loksewa?page=1').then(async (response) => {
-        if (!response.ok) throw new Error(`Loksewa request failed (${response.status})`);
-        const data = await response.json() as LoksewaResponse;
-        setLoksewaPages([data]);
-        setLoksewaPage(1);
-        setHasMoreLoksewa(Boolean(data.hasMore));
-        setLastUpdated(new Date());
-        setStatus('success');
-      }).catch((error: unknown) => {
-        console.error('Unable to refresh Loksewa notices:', error);
-        setStatus('error');
-      });
-      return;
-    }
-    void loadFeed();
-  };
-
-  useEffect(() => {
-    const controller = new AbortController();
-    if (filter === 'ipo') {
-      setStatus('loading');
-      const fetchIpo = async () => {
-        try {
-          const response = await fetch('/api/ipo', { signal: controller.signal });
-          if (!response.ok) throw new Error(`IPO/FPO request failed (${response.status})`);
-          const data = await response.json() as FeedResponse;
-          if (!Array.isArray(data.items)) throw new Error('Unexpected IPO/FPO response');
-          setItems(data.items);
-          setNextCursor(data.nextCursor ?? null);
-          setLastUpdated(new Date());
-          setStatus('success');
-        } catch (error) {
-          if (controller.signal.aborted) return;
-          console.error('Unable to load IPO/FPO news:', error);
-          setStatus('error');
-        }
-      };
-      void fetchIpo();
-      const timer = window.setInterval(() => void fetchIpo(), 5 * 60 * 1000);
-      return () => { window.clearInterval(timer); controller.abort(); };
-    }
-    if (filter === 'loksewa') {
-      setStatus('loading');
-      setLoksewaPages([]);
-      setLoksewaPage(1);
-      void fetch('/api/loksewa?page=1', { signal: controller.signal }).then(async (response) => {
-        if (!response.ok) throw new Error(`Loksewa request failed (${response.status})`);
-        return await response.json() as LoksewaResponse;
-      }).then((data) => {
-        setLoksewaPages([data]);
-        setHasMoreLoksewa(Boolean(data.hasMore));
-        setStatus('success');
-      }).catch((error: unknown) => {
-        if (controller.signal.aborted) return;
-        console.error('Unable to load Loksewa notices:', error);
-        setStatus('error');
-      });
-      return () => controller.abort();
-    }
-    void loadFeed({ signal: controller.signal });
-    const timer = window.setInterval(() => void loadFeed({ signal: controller.signal }), 5 * 60 * 1000);
-    return () => { window.clearInterval(timer); controller.abort(); };
-  }, [loadFeed]);
-
-  const changeFilter = (nextFilter: FeedFilter) => {
-    if (nextFilter === filter) return;
-    if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current);
-    if (transitionFrame.current !== null) window.cancelAnimationFrame(transitionFrame.current);
-    setFeedTransition(true);
-    transitionTimer.current = window.setTimeout(() => {
-    setFilter(nextFilter);
-    setItems([]);
-    setLoksewaPages([]);
-    setLoksewaPage(1);
-    setNextCursor(null);
-    setHasMoreLoksewa(false);
-    setStatus('loading');
+  const syncUrlParams = useCallback((feed: PrimaryFeed, topic: TopicFilter) => {
     const params = new URLSearchParams(window.location.search);
     params.delete('sort');
     params.delete('department');
     params.delete('feed');
-    if (nextFilter === 'top') params.set('sort', 'top');
-    if (nextFilter === 'tender') params.set('department', 'Tender');
-    if (nextFilter === 'loksewa') params.set('feed', 'loksewa');
-    if (nextFilter === 'ipo') params.set('feed', 'ipo');
-    const queryString = params.toString();
-    window.history.replaceState({}, '', `${window.location.pathname}${queryString ? `?${queryString}` : ''}${window.location.hash}`);
-      transitionFrame.current = window.requestAnimationFrame(() => {
-        transitionFrame.current = window.requestAnimationFrame(() => setFeedTransition(false));
-      });
-    }, 140);
-  };
 
-  const loadMore = async () => {
-    if (filter === 'ipo') {
-      if (!nextCursor || loadingMore) return;
-      setLoadingMore(true);
+    if (feed === 'ipo') params.set('feed', 'ipo');
+    else if (feed === 'saved') params.set('feed', 'saved');
+    else {
+      if (feed === 'top') params.set('sort', 'top');
+      if (topic === 'tender') params.set('department', 'Tender');
+      if (topic === 'loksewa') params.set('feed', 'loksewa');
+    }
+
+    const qs = params.toString();
+    window.history.replaceState(
+      {},
+      '',
+      `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`,
+    );
+  }, []);
+
+  const fetchUpdatesSlice = useCallback(
+    async ({
+      department,
+      cursor,
+      signal,
+    }: {
+      department?: string;
+      cursor?: string | null;
+      signal?: AbortSignal;
+    }) => {
+      const params = new URLSearchParams();
+      if (department) params.set('department', department);
+      if (cursor) params.set('cursor', cursor);
+      const response = await fetch(`${UPDATES_URL}${params.size ? `?${params}` : ''}`, {
+        headers: { Accept: 'application/json' },
+        signal,
+      });
+      if (!response.ok) throw new Error(`Updates request failed (${response.status})`);
+      const data = (await response.json()) as FeedResponse | RawFeedItem[];
+      const rawItems = Array.isArray(data) ? data : data.items;
+      if (!Array.isArray(rawItems)) throw new Error('Unexpected updates response');
+      const approved = rawItems.filter((item) => !item.status || item.status === 'APPROVED');
+      const origin = department === 'Tender' ? 'tender' : 'government';
+      return {
+        stories: approved.map((item, idx) => normalizeFeedItem(item, origin, idx)),
+        nextCursor: Array.isArray(data) ? null : data.nextCursor ?? null,
+      };
+    },
+    [],
+  );
+
+  const fetchIpoSlice = useCallback(
+    async ({ cursor, signal }: { cursor?: string | null; signal?: AbortSignal }) => {
+      const params = new URLSearchParams();
+      if (cursor) params.set('cursor', cursor);
+      const response = await fetch(`${IPO_URL}${params.size ? `?${params}` : ''}`, {
+        headers: { Accept: 'application/json' },
+        signal,
+      });
+      if (!response.ok) throw new Error(`IPO request failed (${response.status})`);
+      const data = (await response.json()) as FeedResponse;
+      if (!Array.isArray(data.items)) throw new Error('Unexpected IPO response');
+      return {
+        stories: data.items.map((item, idx) => normalizeFeedItem(item, 'ipo', idx)),
+        nextCursor: data.nextCursor ?? null,
+      };
+    },
+    [],
+  );
+
+  const fetchLoksewaSlice = useCallback(
+    async ({ page, signal }: { page: number; signal?: AbortSignal }) => {
+      const response = await fetch(`${LOKSEWA_URL}?page=${page}`, {
+        headers: { Accept: 'application/json' },
+        signal,
+      });
+      if (!response.ok) throw new Error(`Loksewa request failed (${response.status})`);
+      const data = (await response.json()) as LoksewaResponse;
+      const rawItems = data.items || data.notices || [];
+      return {
+        stories: rawItems.map((item, idx) => normalizeFeedItem(item, 'loksewa', idx)),
+        hasMore: Boolean(data.hasMore),
+      };
+    },
+    [],
+  );
+
+  const loadActiveFeed = useCallback(
+    async ({ signal, background = false }: { signal?: AbortSignal; background?: boolean } = {}) => {
+      if (activeFeed === 'saved') {
+        setStatus('success');
+        return;
+      }
+
+      setStatus((current) =>
+        background || current === 'success' ? 'refreshing' : 'loading',
+      );
+
       try {
-        const params = new URLSearchParams({ cursor: nextCursor });
-        const response = await fetch(`/api/ipo?${params}`, { headers: { Accept: 'application/json' } });
-        if (!response.ok) throw new Error(`IPO/FPO request failed (${response.status})`);
-        const data = await response.json() as FeedResponse;
-        const pageItems = data.items;
-        if (!Array.isArray(pageItems)) throw new Error('Unexpected IPO/FPO response');
-        if (pageItems.length === 0 || pageItems.every((item) => items.some((current) => current.url === item.url || current.id === item.id))) {
-          setNextCursor(null);
+        if (activeFeed === 'ipo' || activeTopic === 'ipo') {
+          const ipoResult = await fetchIpoSlice({ signal });
+          if (signal?.aborted) return;
+          setIpoStories(ipoResult.stories);
+          setIpoCursor(ipoResult.nextCursor);
+          setStreamStories(ipoResult.stories);
+          setLastUpdated(new Date());
+          setStatus('success');
           return;
         }
-        setItems((current) => [...current, ...pageItems.filter((item) => !current.some((existing) => existing.url === item.url || existing.id === item.id))]);
-        setNextCursor(data.nextCursor ?? null);
+
+        if (activeTopic === 'loksewa') {
+          const loksewaResult = await fetchLoksewaSlice({ page: 1, signal });
+          if (signal?.aborted) return;
+          setLoksewaPage(1);
+          setHasMoreLoksewa(loksewaResult.hasMore);
+          setStreamStories(loksewaResult.stories);
+          setLastUpdated(new Date());
+          setStatus('success');
+          return;
+        }
+
+        if (activeTopic === 'tender') {
+          const tenderResult = await fetchUpdatesSlice({ department: 'Tender', signal });
+          if (signal?.aborted) return;
+          setGovStories(tenderResult.stories);
+          setGovCursor(tenderResult.nextCursor);
+          setStreamStories(
+            sortStories(
+              tenderResult.stories.filter((story) => story.topic === 'tender'),
+              activeFeed,
+            ),
+          );
+          setLastUpdated(new Date());
+          setStatus('success');
+          return;
+        }
+
+        if (activeTopic === 'government') {
+          const govResult = await fetchUpdatesSlice({ signal });
+          if (signal?.aborted) return;
+          setGovStories(govResult.stories);
+          setGovCursor(govResult.nextCursor);
+          setStreamStories(
+            sortStories(
+              govResult.stories.filter((story) => story.topic === 'government'),
+              activeFeed,
+            ),
+          );
+          setLastUpdated(new Date());
+          setStatus('success');
+          return;
+        }
+
+        // 'all' view for Top and Latest combines official updates + IPO feed
+        const [govSettled, ipoSettled] = await Promise.allSettled([
+          fetchUpdatesSlice({ signal }),
+          fetchIpoSlice({ signal }),
+        ]);
+
+        if (signal?.aborted) return;
+
+        let anySuccess = false;
+        const combined: StoryItem[] = [];
+        if (govSettled.status === 'fulfilled') {
+          setGovStories(govSettled.value.stories);
+          setGovCursor(govSettled.value.nextCursor);
+          combined.push(...govSettled.value.stories);
+          anySuccess = true;
+        }
+        if (ipoSettled.status === 'fulfilled') {
+          setIpoStories(ipoSettled.value.stories);
+          setIpoCursor(ipoSettled.value.nextCursor);
+          combined.push(...ipoSettled.value.stories);
+          anySuccess = true;
+        }
+
+        if (!anySuccess) {
+          throw new Error('Both upstream feeds failed');
+        }
+        setStreamStories(sortStories(dedupeStories(combined), activeFeed));
+        setLastUpdated(new Date());
+        setStatus('success');
       } catch (error) {
-        console.error('Unable to load more IPO/FPO news:', error);
-      } finally {
-        setLoadingMore(false);
+        if (signal?.aborted) return;
+        console.error('Unable to load Gews feed:', error);
+        setStatus('error');
       }
-      return;
-    }
-    if (filter === 'loksewa') {
-      if (!hasMoreLoksewa || loadingMore) return;
-      setLoadingMore(true);
-      try {
-        const page = loksewaPage + 1;
-        const response = await fetch(`/api/loksewa?page=${page}`);
-        if (!response.ok) throw new Error(`Loksewa request failed (${response.status})`);
-        const data = await response.json() as LoksewaResponse;
-        setLoksewaPages((current) => [...current, data]);
-        setLoksewaPage(page);
-        setHasMoreLoksewa(Boolean(data.hasMore));
-      } catch (error) {
-        console.error('Unable to load more Loksewa notices:', error);
-      } finally {
-        setLoadingMore(false);
-      }
-      return;
-    }
-    if (!nextCursor || loadingMore) return;
+    },
+    [
+      activeFeed,
+      activeTopic,
+      fetchIpoSlice,
+      fetchLoksewaSlice,
+      fetchUpdatesSlice,
+    ],
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadActiveFeed({ signal: controller.signal });
+    if (activeFeed === 'saved') return () => controller.abort();
+    const intervalId = window.setInterval(
+      () => void loadActiveFeed({ signal: controller.signal, background: true }),
+      5 * 60 * 1000,
+    );
+    return () => {
+      window.clearInterval(intervalId);
+      controller.abort();
+    };
+  }, [activeFeed, activeTopic, loadActiveFeed]);
+
+  const handleFeedChange = (nextFeed: PrimaryFeed) => {
+    if (nextFeed === activeFeed) return;
+    if (nextFeed !== 'saved') setStreamStories([]);
+    setActiveFeed(nextFeed);
+    syncUrlParams(nextFeed, activeTopic);
+  };
+
+  const handleTopicChange = (nextTopic: TopicFilter) => {
+    if (nextTopic === activeTopic) return;
+    setStreamStories([]);
+    setActiveTopic(nextTopic);
+    syncUrlParams(activeFeed, nextTopic);
+  };
+
+  const handleLoadMore = async () => {
+    if (loadingMore) return;
+    const requestViewKey = `${activeFeed}:${activeTopic}`;
     setLoadingMore(true);
     try {
-      const params = new URLSearchParams({ cursor: nextCursor });
-      if (filter === 'tender') params.set('department', 'Tender');
-      const response = await fetch(`${FEED_URL}?${params}`, { headers: { Accept: 'application/json' } });
-      if (!response.ok) throw new Error(`Feed request failed (${response.status})`);
-      const data = await response.json() as FeedResponse;
-      setItems((current) => [...current, ...(data.items || [])]);
-      setNextCursor(data.nextCursor ?? null);
+      if (activeFeed === 'ipo' || activeTopic === 'ipo') {
+        if (!ipoCursor) return;
+        const result = await fetchIpoSlice({ cursor: ipoCursor });
+        if (activeViewKeyRef.current !== requestViewKey) return;
+        setIpoStories((current) => appendUniqueStories(current, result.stories));
+        setIpoCursor(result.nextCursor);
+        setStreamStories((current) => appendUniqueStories(current, result.stories));
+        return;
+      }
+
+      if (activeTopic === 'loksewa') {
+        if (!hasMoreLoksewa) return;
+        const nextPage = loksewaPage + 1;
+        const result = await fetchLoksewaSlice({ page: nextPage });
+        if (activeViewKeyRef.current !== requestViewKey) return;
+        setLoksewaPage(nextPage);
+        setHasMoreLoksewa(result.hasMore);
+        setStreamStories((current) => appendUniqueStories(current, result.stories));
+        return;
+      }
+
+      if (activeTopic === 'tender' || activeTopic === 'government') {
+        if (!govCursor) return;
+        const result = await fetchUpdatesSlice({
+          department: activeTopic === 'tender' ? 'Tender' : undefined,
+          cursor: govCursor,
+        });
+        if (activeViewKeyRef.current !== requestViewKey) return;
+        setGovStories((current) => appendUniqueStories(current, result.stories));
+        setGovCursor(result.nextCursor);
+        const batch = sortStories(
+          result.stories.filter((story) => story.topic === activeTopic),
+          activeFeed,
+        );
+        setStreamStories((current) => appendUniqueStories(current, batch));
+        return;
+      }
+
+      const [govSettled, ipoSettled] = await Promise.allSettled([
+        govCursor ? fetchUpdatesSlice({ cursor: govCursor }) : Promise.resolve(null),
+        ipoCursor ? fetchIpoSlice({ cursor: ipoCursor }) : Promise.resolve(null),
+      ]);
+      if (activeViewKeyRef.current !== requestViewKey) return;
+
+      const batch: StoryItem[] = [];
+      if (govSettled.status === 'fulfilled' && govSettled.value) {
+        const govValue = govSettled.value;
+        setGovStories((current) => appendUniqueStories(current, govValue.stories));
+        setGovCursor(govValue.nextCursor);
+        batch.push(...govValue.stories);
+      }
+      if (ipoSettled.status === 'fulfilled' && ipoSettled.value) {
+        const ipoValue = ipoSettled.value;
+        setIpoStories((current) => appendUniqueStories(current, ipoValue.stories));
+        setIpoCursor(ipoValue.nextCursor);
+        batch.push(...ipoValue.stories);
+      }
+      if (batch.length > 0) {
+        setStreamStories((current) =>
+          appendUniqueStories(current, sortStories(dedupeStories(batch), activeFeed)),
+        );
+      }
     } catch (error) {
-      console.error('Unable to load more updates:', error);
+      console.error('Unable to load more stories:', error);
     } finally {
       setLoadingMore(false);
     }
   };
 
-  const filteredItems = useMemo(() => {
+  const savedKeys = useMemo(
+    () => new Set(savedStories.map((story) => story.key)),
+    [savedStories],
+  );
+
+  const toggleSaveStory = useCallback((story: StoryItem) => {
+    setSavedStories((current) => {
+      const exists = current.some((item) => item.key === story.key);
+      if (exists) return current.filter((item) => item.key !== story.key);
+      return [story, ...current];
+    });
+  }, []);
+
+  const toggleOpenStory = useCallback((key: string) => {
+    setOpenKeys((current) => {
+      const next = new Set(current);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
+
+  const combinedAllCount = useMemo(
+    () => dedupeStories([...govStories, ...ipoStories]).length,
+    [govStories, ipoStories],
+  );
+
+  const visibleStories = useMemo(() => {
+    const base = activeFeed === 'saved' ? savedStories : streamStories;
     const needle = query.trim().toLocaleLowerCase();
-    const rows: FeedItem[] = filter === 'loksewa'
-      ? loksewaPages.flatMap((page) => page.items || page.notices || [])
-      : items;
-    const matches = needle ? rows.filter((item) => `${item.title ?? item.titleEn ?? ''} ${item.content ?? ''} ${item.author?.department ?? ''}`.toLocaleLowerCase().includes(needle)) : rows;
-    return filter === 'top' ? [...matches].sort((a, b) => (b.likes?.length ?? 0) - (a.likes?.length ?? 0)) : matches;
-  }, [items, loksewaPages, query, filter]);
+    if (!needle) return base;
 
-  const sendFeedToFrame = (event: React.SyntheticEvent<HTMLIFrameElement>) => {
-    event.currentTarget.contentWindow?.postMessage({
-      source: 'nepal-feed-parent',
-      items: filteredItems,
-      filter,
-      theme,
-    }, window.location.origin);
-  };
+    return base.filter((story) =>
+      `${story.title} ${story.titleEn ?? ''} ${story.content} ${story.source} ${story.categoryLabel}`
+        .toLocaleLowerCase()
+        .includes(needle),
+    );
+  }, [activeFeed, query, savedStories, streamStories]);
 
+  // Pre-expand the first story once per Top or IPO view (matching Folio design demo)
   useEffect(() => {
-    feedFrame.current?.contentWindow?.postMessage({
-      source: 'nepal-feed-parent',
-      items: filteredItems,
-      filter,
-      theme,
-    }, window.location.origin);
-  }, [filteredItems, filter, theme]);
+    if (activeFeed !== 'top' && activeFeed !== 'ipo') return;
+    if (visibleStories.length === 0) return;
+    const viewKey = `${activeFeed}:${activeTopic}`;
+    if (autoOpenedViewsRef.current.has(viewKey)) return;
+    autoOpenedViewsRef.current.add(viewKey);
+    const firstKey = visibleStories[0].key;
+    setOpenKeys((current) => {
+      if (current.has(firstKey)) return current;
+      const next = new Set(current);
+      next.add(firstKey);
+      return next;
+    });
+  }, [activeFeed, activeTopic, visibleStories]);
+
+  const canLoadMore = useMemo(() => {
+    if (activeFeed === 'saved') return false;
+    if (activeFeed === 'ipo' || activeTopic === 'ipo') return Boolean(ipoCursor);
+    if (activeTopic === 'loksewa') return hasMoreLoksewa;
+    if (activeTopic === 'tender' || activeTopic === 'government') return Boolean(govCursor);
+    return Boolean(govCursor || ipoCursor);
+  }, [activeFeed, activeTopic, govCursor, hasMoreLoksewa, ipoCursor]);
+
+  const meta = FEED_META[activeFeed];
+
+  const editionTimeText = useMemo(() => {
+    if (status === 'error' && !lastUpdated) return 'Offline';
+    if (!lastUpdated) return 'Connecting…';
+    const time = lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return `Updated ${time}`;
+  }, [lastUpdated, status]);
+
+  const externalFeedUrl =
+    activeFeed === 'ipo' || activeTopic === 'ipo'
+      ? SHARESANSAR_IPO_URL
+      : `${OFFICIAL_PORTAL_URL}/updates`;
 
   return (
-    <div className="app-shell">
-      <a className="skip-link" href="#updates">Skip to updates</a>
-      <header className="topbar">
-        <a className="brand" href="#top" aria-label="Nepal updates home">
-          <span className="brand-mark"><Icon icon={Landmark} size={19} /></span>
-          <span className="brand-copy"><strong>Nepal Updates</strong><small>Fetched from nepal.gov.np</small></span>
-        </a>
-        <nav className="top-links" aria-label="Main navigation">
-          <a className="nav-active" href="#updates">Latest updates</a>
-          <a href={SOURCE_URL} target="_blank" rel="noreferrer">Official portal <Icon icon={ArrowUpRight} size={14} /></a>
-        </nav>
-        <div className="header-actions">
-          <button className="utility-button theme-button" type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
-            <Icon icon={theme === 'dark' ? Sun : Moon} size={18} /><span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
-          </button>
-        </div>
-      </header>
+    <div className="folio-page">
+      <a className="skip-link" href="#feed-content">
+        Skip to briefings
+      </a>
 
-      <main id="top">
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <span className="hero-eyebrow">
-              <span className={`live-dot${status === 'error' ? ' is-error' : ''}`} aria-hidden="true" />
-              Live government feed
-            </span>
-            <h1 id="hero-title">Every government update, in <em>one clear feed.</em></h1>
-            <p>
-              Follow tenders, Loksewa notices and IPO/FPO news from Nepal’s official sources.
-              Refreshed automatically, searchable, and built to scan in seconds.
-            </p>
-            <div className="hero-actions">
-              <a className="hero-button primary" href="#updates">Browse updates <Icon icon={ArrowDown} size={16} /></a>
-              <a className="hero-button secondary" href={SOURCE_URL} target="_blank" rel="noreferrer">Official portal <Icon icon={ArrowUpRight} size={15} /></a>
-            </div>
-          </div>
-
-          <aside className="hero-panel" aria-label="Feed status">
-            <div className="hero-panel-head">
-              <span>At a glance</span>
-              <span className="badge">
-                <span className={`live-dot${status === 'error' ? ' is-error' : ''}`} aria-hidden="true" />
-                {status === 'error' ? 'Offline' : status === 'loading' ? 'Connecting' : 'Live'}
-              </span>
-            </div>
-            <dl className="hero-stats">
-              <div className="hero-stat">
-                <dt>Updates in view</dt>
-                <dd>{filteredItems.length.toLocaleString('en')}</dd>
-              </div>
-              <div className="hero-stat">
-                <dt>Active view</dt>
-                <dd>{FILTER_LABELS[filter]}</dd>
-              </div>
-              <div className="hero-stat">
-                <dt>Last refreshed</dt>
-                <dd className={status === 'error' ? undefined : 'is-live'}>
-                  {lastUpdated ? lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Connecting…'}
-                </dd>
-              </div>
-            </dl>
-            <p className="hero-panel-foot">
-              <Icon icon={ShieldCheck} size={16} />
-              Official sources only, refreshed every 5 minutes.
-            </p>
-          </aside>
-        </section>
-
-        <section className="feed-section" id="updates" aria-labelledby="feed-title">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow"><span className="eyebrow-line" aria-hidden="true" />{filter === 'ipo' ? 'Market news' : 'Official feed'}</span>
-              <h2 id="feed-title">{FILTER_LABELS[filter]}</h2>
-              <p className="section-description">
-                {filter === 'ipo'
-                  ? 'IPO and FPO coverage from Sharesansar, kept in one place.'
-                  : <>News and notices from Nepal’s government. <span className="translation-note">Use Chrome’s “Translate this page” option to translate the feed.</span></>}
-              </p>
-            </div>
-            <div className="feed-meta">
-              <span className="update-count" aria-live="polite">{filteredItems.length.toString().padStart(2, '0')} <small>{filter === 'ipo' ? 'STORIES' : 'UPDATES'}</small></span>
-              <span className="meta-divider" aria-hidden="true" />
-              <span className="updated-time"><Icon icon={Clock3} size={16} /> {lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Connecting to feed'}</span>
-              <button className="refresh-button" onClick={refreshSelectedFeed} disabled={status === 'loading' || status === 'refreshing'} aria-label="Refresh updates" title="Refresh updates"><Icon icon={RefreshCw} size={15} className={status === 'refreshing' ? 'spin' : ''} /></button>
-            </div>
-          </div>
-
-          <div className="feed-toolbar">
-            <div
-              className="feed-tabs"
-              role="tablist"
-              aria-label="Update filter"
-              onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
-                const currentIndex = FILTER_TABS.findIndex(([key]) => key === filter);
-                let nextIndex = currentIndex;
-                if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % FILTER_TABS.length;
-                else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + FILTER_TABS.length) % FILTER_TABS.length;
-                else if (event.key === 'Home') nextIndex = 0;
-                else if (event.key === 'End') nextIndex = FILTER_TABS.length - 1;
-                else return;
+      <main className="folio-main">
+        <div className="folio-canvas">
+          {/* Slim Top Bar */}
+          <div className="folio-topbar">
+            <a
+              className="folio-brand"
+              href="#top"
+              onClick={(event) => {
                 event.preventDefault();
-                changeFilter(FILTER_TABS[nextIndex][0]);
-                document.getElementById(`feed-tab-${FILTER_TABS[nextIndex][0]}`)?.focus();
+                handleFeedChange('top');
+                handleTopicChange('all');
               }}
             >
-              {FILTER_TABS.map(([key, label]) => (
-                <button
-                  key={key}
-                  id={`feed-tab-${key}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === key}
-                  aria-controls="feed-panel"
-                  tabIndex={filter === key ? 0 : -1}
-                  className={filter === key ? 'is-active' : ''}
-                  onClick={() => changeFilter(key)}
+              <span className="folio-brand-mark" aria-hidden="true" />
+              <span className="folio-brand-title">Gews</span>
+            </a>
+
+            <nav aria-label="Primary feeds">
+              <div
+                role="tablist"
+                aria-label="News feeds"
+                className="pill-tablist"
+                onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
+                  const idx = PRIMARY_TABS.findIndex(([key]) => key === activeFeed);
+                  let nextIdx = idx;
+                  if (event.key === 'ArrowRight') nextIdx = (idx + 1) % PRIMARY_TABS.length;
+                  else if (event.key === 'ArrowLeft')
+                    nextIdx = (idx - 1 + PRIMARY_TABS.length) % PRIMARY_TABS.length;
+                  else if (event.key === 'Home') nextIdx = 0;
+                  else if (event.key === 'End') nextIdx = PRIMARY_TABS.length - 1;
+                  else return;
+
+                  event.preventDefault();
+                  const nextKey = PRIMARY_TABS[nextIdx][0];
+                  handleFeedChange(nextKey);
+                  document.getElementById(`tab-${nextKey}`)?.focus();
+                }}
+              >
+                {PRIMARY_TABS.map(([key, label]) => {
+                  const selected = activeFeed === key;
+                  return (
+                    <button
+                      key={key}
+                      id={`tab-${key}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      aria-controls={`panel-${key}`}
+                      tabIndex={selected ? 0 : -1}
+                      className={`feed-tab${selected ? ' is-active' : ''}`}
+                      onClick={() => handleFeedChange(key)}
+                    >
+                      <span>{label}</span>
+                      {key === 'latest' ? (
+                        <span
+                          aria-label={status === 'error' ? 'Feed offline' : 'Live updates'}
+                          className={`badge-dot${status === 'error' ? ' is-error' : ''}`}
+                        />
+                      ) : (
+                        <span className="badge-numeric">
+                          {key === 'top'
+                            ? combinedAllCount
+                            : key === 'ipo'
+                              ? ipoStories.length
+                              : savedStories.length}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+
+            <div className="topbar-utilities">
+              <span className="edition-stamp">{editionTimeText}</span>
+              <button
+                type="button"
+                className="icon-circle-btn"
+                aria-label="Refresh headlines"
+                title="Refresh headlines"
+                disabled={status === 'loading' || status === 'refreshing'}
+                onClick={() => void loadActiveFeed({ background: true })}
+              >
+                <span
+                  className={`material-symbols-outlined${
+                    status === 'refreshing' || status === 'loading' ? ' spin' : ''
+                  }`}
+                  aria-hidden="true"
                 >
-                  {label}
-                </button>
-              ))}
+                  refresh
+                </span>
+              </button>
+              <button
+                type="button"
+                className="icon-circle-btn"
+                aria-label={theme === 'dark' ? 'Toggle light reader mode' : 'Toggle dark reader mode'}
+                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                onClick={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
+              >
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  {theme === 'dark' ? 'light_mode' : 'dark_mode'}
+                </span>
+              </button>
             </div>
-            <label className="search-box"><Icon icon={Search} size={17} /><input name="search-updates" type="text" autoComplete="off" spellCheck={false} value={query} onChange={(event: React.ChangeEvent<HTMLInputElement>) => setQuery(event.target.value)} placeholder="Search updates…" aria-label="Search updates" />{query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search">×</button>}</label>
           </div>
 
-          <div className={`feed-content${feedTransition ? ' is-transitioning' : ''}`} id="feed-panel" role="tabpanel" aria-labelledby={`feed-tab-${filter}`} aria-busy={status === 'loading'}>
-          {status === 'loading' && <p className="result-summary" aria-live="polite">Loading {filter === 'loksewa' ? 'Loksewa notices' : filter === 'ipo' ? 'IPO/FPO news' : 'updates'}…</p>}
-          {status === 'error' && filteredItems.length === 0 && <div className="state-message error-state"><span>{filter === 'loksewa' ? 'The Public Service Commission feed is currently unavailable.' : `We couldn’t reach the ${filter === 'ipo' ? 'Sharesansar IPO/FPO' : 'official updates'} feed.`}</span><button onClick={refreshSelectedFeed}>Try again <Icon icon={RefreshCw} size={14} /></button></div>}
-          {status !== 'loading' && status !== 'error' && filteredItems.length === 0 && <div className="state-message">{query ? `No updates match “${query}”. Try another search.` : `No ${filter === 'loksewa' ? 'Loksewa notices' : filter === 'ipo' ? 'IPO/FPO news' : 'updates'} found for this filter.`}</div>}
-          <div className="feed-frame-shell" style={{ minHeight: `${Math.max(frameHeight, 220)}px` }}>
-            <iframe ref={feedFrame} className="updates-frame" title={filter === 'ipo' ? 'IPO/FPO news feed' : 'Government news feed'} src="/feed-frame.html" scrolling="no" onLoad={sendFeedToFrame} style={{ height: `${frameHeight}px` }} />
+          {/* Canvas Header + Topic Sub-Filter */}
+          <header className="folio-header">
+            <div className="folio-header-copy">
+              <h1 id="feed-heading" className="folio-heading">
+                {meta.heading}
+              </h1>
+              <p id="feed-subheading" className="folio-subheading">
+                {meta.subheading}
+              </p>
+            </div>
+
+            {meta.showFilters && (
+              <div className="topic-filter-wrap">
+                <div
+                  role="tablist"
+                  aria-label="Filter headlines by topic"
+                  className="pill-tablist"
+                  onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
+                    const idx = TOPIC_FILTERS.findIndex(([key]) => key === activeTopic);
+                    let nextIdx = idx;
+                    if (event.key === 'ArrowRight') nextIdx = (idx + 1) % TOPIC_FILTERS.length;
+                    else if (event.key === 'ArrowLeft')
+                      nextIdx = (idx - 1 + TOPIC_FILTERS.length) % TOPIC_FILTERS.length;
+                    else if (event.key === 'Home') nextIdx = 0;
+                    else if (event.key === 'End') nextIdx = TOPIC_FILTERS.length - 1;
+                    else return;
+
+                    event.preventDefault();
+                    const nextTopic = TOPIC_FILTERS[nextIdx][0];
+                    handleTopicChange(nextTopic);
+                    document.getElementById(`topic-tab-${nextTopic}`)?.focus();
+                  }}
+                >
+                  {TOPIC_FILTERS.map(([topicKey, topicLabel]) => {
+                    const selected = activeTopic === topicKey;
+                    return (
+                      <button
+                        key={topicKey}
+                        id={`topic-tab-${topicKey}`}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        tabIndex={selected ? 0 : -1}
+                        className={`topic-filter-btn${selected ? ' is-active' : ''}`}
+                        onClick={() => handleTopicChange(topicKey)}
+                      >
+                        {topicLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </header>
+
+          {/* Quiet Search Row */}
+          <div className="folio-search-row">
+            <label className="search-field">
+              <span className="material-symbols-outlined" aria-hidden="true">
+                search
+              </span>
+              <input
+                type="text"
+                name="search-headlines"
+                autoComplete="off"
+                spellCheck={false}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search headlines, ministries, or IPO companies…"
+                aria-label="Search headlines"
+              />
+              {query && (
+                <button
+                  type="button"
+                  className="search-clear-btn"
+                  onClick={() => setQuery('')}
+                  aria-label="Clear search"
+                >
+                  ×
+                </button>
+              )}
+            </label>
+            <span className="feed-count-note" aria-live="polite">
+              {visibleStories.length} {visibleStories.length === 1 ? 'headline' : 'headlines'}
+            </span>
           </div>
-          </div>
-          {filteredItems.length > 0 && (filter === 'loksewa' ? hasMoreLoksewa : Boolean(nextCursor)) && <div className="load-more-wrap"><button className="load-more-button" type="button" onClick={loadMore} disabled={loadingMore}>{loadingMore ? <><Icon icon={LoaderCircle} size={16} className="spin" /> Loading…</> : <>Load More <Icon icon={ArrowDown} size={15} /></>}</button></div>}
-          {filteredItems.length > 0 && !(filter === 'loksewa' ? hasMoreLoksewa : nextCursor) && <div className="feed-end"><span /> YOU’RE ALL CAUGHT UP <span /></div>}
-          <div className="source-note"><span>{filter === 'ipo' ? 'Fetched from Sharesansar' : 'Fetched from nepal.gov.np'}</span><a href={filter === 'ipo' ? 'https://www.sharesansar.com/category/ipo-fpo-news' : `${SOURCE_URL}/updates`} target="_blank" rel="noreferrer">Open {filter === 'ipo' ? 'Sharesansar' : 'official'} feed <Icon icon={ArrowUpRight} size={14} /></a></div>
-        </section>
+
+          {/* Feed Panel */}
+          <section
+            id={`panel-${activeFeed}`}
+            role="tabpanel"
+            aria-labelledby={`tab-${activeFeed}`}
+            aria-busy={status === 'loading'}
+            className="feed-panel"
+          >
+            <div id="feed-content" />
+
+            {status === 'loading' && visibleStories.length === 0 && (
+              <>
+                {[0, 1, 2, 3].map((slot) => (
+                  <div key={slot} className="story-skeleton" aria-hidden="true">
+                    <div className="skeleton-line is-short" />
+                    <div className="skeleton-line is-wide" />
+                  </div>
+                ))}
+              </>
+            )}
+
+            {status === 'error' && visibleStories.length === 0 && activeFeed !== 'saved' && (
+              <div className="folio-error-state" role="alert">
+                <span>
+                  {activeTopic === 'loksewa'
+                    ? 'The Public Service Commission feed is currently unavailable.'
+                    : activeFeed === 'ipo' || activeTopic === 'ipo'
+                      ? 'Unable to reach the Sharesansar IPO/FPO feed right now.'
+                      : 'Unable to reach the official updates feed right now.'}
+                </span>
+                <button
+                  type="button"
+                  className="folio-retry-btn"
+                  onClick={() => void loadActiveFeed()}
+                >
+                  <span className="material-symbols-outlined" aria-hidden="true">
+                    refresh
+                  </span>
+                  <span>Try again</span>
+                </button>
+              </div>
+            )}
+
+            {activeFeed === 'saved' && visibleStories.length === 0 && (
+              <div className="folio-empty-state">
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  bookmark_border
+                </span>
+                <p className="folio-empty-title">
+                  {query ? 'No saved headlines match your search' : 'No saved headlines yet'}
+                </p>
+                <p className="folio-empty-desc">
+                  {query
+                    ? `Nothing in your saved list matches “${query}”. Clear your search to see all saved briefings.`
+                    : 'Expand any headline in Top, Latest, or IPO and select Save headline to keep it here for later reading.'}
+                </p>
+              </div>
+            )}
+
+            {activeFeed !== 'saved' &&
+              status !== 'loading' &&
+              status !== 'error' &&
+              visibleStories.length === 0 && (
+                <div className="folio-empty-state">
+                  <span className="material-symbols-outlined" aria-hidden="true">
+                    article
+                  </span>
+                  <p className="folio-empty-title">No headlines found</p>
+                  <p className="folio-empty-desc">
+                    {query
+                      ? `No briefings match “${query}”. Try a different keyword or switch topic filters.`
+                      : 'There are currently no briefings in this view.'}
+                  </p>
+                </div>
+              )}
+
+            {visibleStories.map((story) => (
+              <StoryAccordion
+                key={story.key}
+                story={story}
+                isOpen={openKeys.has(story.key)}
+                isSaved={savedKeys.has(story.key)}
+                onToggleOpen={toggleOpenStory}
+                onToggleSave={toggleSaveStory}
+              />
+            ))}
+
+            {visibleStories.length > 0 && canLoadMore && (
+              <div className="load-more-wrap">
+                <button
+                  type="button"
+                  className="load-more-btn"
+                  disabled={loadingMore}
+                  onClick={() => void handleLoadMore()}
+                >
+                  <span>{loadingMore ? 'Loading more…' : 'Load more headlines'}</span>
+                  <span
+                    className={`material-symbols-outlined${loadingMore ? ' spin' : ''}`}
+                    aria-hidden="true"
+                  >
+                    {loadingMore ? 'progress_activity' : 'expand_more'}
+                  </span>
+                </button>
+              </div>
+            )}
+
+            {visibleStories.length > 0 && !canLoadMore && activeFeed !== 'saved' && (
+              <div className="feed-end">
+                <span />
+                ALL CAUGHT UP
+                <span />
+              </div>
+            )}
+          </section>
+
+          <footer className="folio-footer">
+            <span>
+              {activeFeed === 'ipo' || activeTopic === 'ipo'
+                ? 'Source: Sharesansar IPO/FPO coverage'
+                : 'Sources: nepal.gov.np & Sharesansar'}
+            </span>
+            <div className="folio-footer-links">
+              <a href={externalFeedUrl} target="_blank" rel="noreferrer">
+                <span>Open original feed</span>
+                <span className="material-symbols-outlined" aria-hidden="true">
+                  arrow_outward
+                </span>
+              </a>
+            </div>
+          </footer>
+        </div>
       </main>
 
-      <footer><a className="footer-brand" href="#top">Nepal Updates</a><a href={SOURCE_URL} target="_blank" rel="noreferrer">nepal.gov.np <Icon icon={ArrowUpRight} size={14} /></a></footer>
-      {showBackToTop && <button className="back-to-top" type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })} aria-label="Back to top" title="Back to top"><Icon icon={ArrowUp} size={20} /><span>Top</span></button>}
+      {showScrollTop && (
+        <button
+          type="button"
+          className="scroll-top-btn"
+          aria-label="Scroll to top"
+          title="Scroll to top"
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                ? 'instant'
+                : 'smooth',
+            })
+          }
+        >
+          <span className="material-symbols-outlined" aria-hidden="true">
+            arrow_upward
+          </span>
+          <span>Top</span>
+        </button>
+      )}
     </div>
   );
 }
 
-const root = document.getElementById('root');
-if (!root) throw new Error('Missing #root mount point');
-createRoot(root).render(<App />);
+const rootElement = document.getElementById('root');
+if (!rootElement) throw new Error('Missing #root mount point');
+createRoot(rootElement).render(<App />);
