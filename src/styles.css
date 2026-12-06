@@ -225,6 +225,7 @@ button {
 
 /* Pill Tablists */
 .pill-tablist {
+  position: relative;
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
@@ -234,7 +235,38 @@ button {
   background-color: var(--tabs-shell-bg);
 }
 
+.pill-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--tab-active-bg);
+  box-shadow: 0 1px 3px rgba(16, 20, 21, 0.08);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, width;
+}
+
+.pill-indicator.is-ready {
+  opacity: 1;
+}
+
+.pill-indicator.is-animated {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 120ms ease-out;
+}
+
+.topic-filter-wrap .pill-indicator {
+  background-color: var(--topic-active-bg);
+}
+
 .feed-tab {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: var(--gutter-sm);
@@ -248,7 +280,7 @@ button {
   line-height: 20px;
   letter-spacing: 0.1px;
   font-weight: 500;
-  transition: background-color var(--ease-state), color var(--ease-state);
+  transition: background-color var(--ease-state), color 180ms ease-out;
 }
 
 .feed-tab:hover {
@@ -258,6 +290,11 @@ button {
 .feed-tab.is-active {
   background-color: var(--tab-active-bg);
   color: var(--primary);
+}
+
+.pill-tablist.has-indicator .feed-tab.is-active,
+.pill-tablist.has-indicator .topic-filter-btn.is-active {
+  background-color: transparent;
 }
 
 .feed-tab:focus-visible,
@@ -398,9 +435,12 @@ button {
 
 .topic-filter-wrap {
   flex-shrink: 0;
+  animation: topicFilterIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .topic-filter-btn {
+  position: relative;
+  z-index: 1;
   padding: var(--gutter-xs) var(--gutter-md);
   border: 0;
   border-radius: var(--radius-full);
@@ -411,7 +451,7 @@ button {
   line-height: 16px;
   letter-spacing: 0.2px;
   font-weight: 500;
-  transition: background-color var(--ease-state), color var(--ease-state);
+  transition: background-color var(--ease-state), color 180ms ease-out;
 }
 
 .topic-filter-btn:hover {
@@ -503,7 +543,37 @@ button {
 .feed-panel {
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
+}
+
+.feed-stage {
+  display: flex;
+  flex-direction: column;
   gap: var(--gutter-sm);
+  --switch-dir: 1;
+  will-change: opacity, transform;
+}
+
+.folio-header-copy {
+  --switch-dir: 1;
+  will-change: opacity, transform;
+}
+
+.feed-stage.is-exiting,
+.folio-header-copy.is-exiting {
+  animation: folioStageOut 130ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
+}
+
+.feed-stage.is-holding,
+.folio-header-copy.is-holding {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.feed-stage.is-entering,
+.folio-header-copy.is-entering {
+  animation: folioStageIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Accordion Story Card */
@@ -884,7 +954,7 @@ button {
 
 .scroll-top-btn {
   position: fixed;
-  right: 20px;
+  right: max(28px, calc(50% - 28rem - 112px));
   top: 50%;
   transform: translateY(-50%);
   z-index: 40;
@@ -919,7 +989,7 @@ button {
 
 @media (max-width: 639px) {
   .scroll-top-btn {
-    right: 12px;
+    right: 20px;
     min-height: 44px;
     padding: 10px 14px;
     font-size: 13px;
@@ -945,6 +1015,39 @@ button {
   }
 }
 
+@keyframes folioStageOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(calc(-10px * var(--switch-dir)), 0, 0);
+  }
+}
+
+@keyframes folioStageIn {
+  from {
+    opacity: 0;
+    transform: translate3d(calc(12px * var(--switch-dir)), 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes topicFilterIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -952,6 +1055,8 @@ button {
   .story-chevron,
   .feed-tab,
   .topic-filter-btn,
+  .pill-indicator,
+  .pill-indicator.is-animated,
   .icon-circle-btn,
   .story-summary,
   .save-story-btn,
@@ -959,7 +1064,12 @@ button {
     transition: none;
   }
   .spin,
-  .skeleton-line {
+  .skeleton-line,
+  .topic-filter-wrap,
+  .feed-stage.is-exiting,
+  .feed-stage.is-entering,
+  .folio-header-copy.is-exiting,
+  .folio-header-copy.is-entering {
     animation: none;
   }
 }

@@ -1,4 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { createRoot } from 'react-dom/client';
 import { StoryAccordion } from './components/StoryAccordion';
 import type {
@@ -18,6 +25,63 @@ const LOKSEWA_URL = '/api/loksewa';
 const IPO_URL = '/api/ipo';
 const OFFICIAL_PORTAL_URL = 'https://nepal.gov.np';
 const SHARESANSAR_IPO_URL = 'https://www.sharesansar.com/category/ipo-fpo-news';
+const SLICE_TTL_MS = 5 * 60 * 1000;
+const EXIT_DURATION_MS = 130;
+const HOLD_GRACE_MS = 240;
+const ENTER_DURATION_MS = 240;
+
+type SliceKey = 'gov' | 'ipo' | 'tender' | 'loksewa';
+type SwitchPhase = 'idle' | 'exiting' | 'holding' | 'entering';
+
+interface CursorSliceState {
+  stories: StoryItem[];
+  cursor: string | null;
+  loaded: boolean;
+  attempted: boolean;
+  error: boolean;
+  fetchedAt: number;
+}
+
+interface LoksewaSliceState {
+  stories: StoryItem[];
+  page: number;
+  hasMore: boolean;
+  loaded: boolean;
+  attempted: boolean;
+  error: boolean;
+  fetchedAt: number;
+}
+
+interface FeedSlices {
+  gov: CursorSliceState;
+  ipo: CursorSliceState;
+  tender: CursorSliceState;
+  loksewa: LoksewaSliceState;
+}
+
+const INITIAL_CURSOR_SLICE: CursorSliceState = {
+  stories: [],
+  cursor: null,
+  loaded: false,
+  attempted: false,
+  error: false,
+  fetchedAt: 0,
+};
+
+const INITIAL_SLICES: FeedSlices = {
+  gov: { ...INITIAL_CURSOR_SLICE },
+  ipo: { ...INITIAL_CURSOR_SLICE },
+  tender: { ...INITIAL_CURSOR_SLICE },
+  loksewa: {
+    stories: [],
+    page: 1,
+    hasMore: false,
+    loaded: false,
+    attempted: false,
+    error: false,
+    fetchedAt: 0,
+  },
+};
 
 const FEED_META: Record<
   PrimaryFeed,
@@ -104,23 +168,245 @@ function appendUniqueStories(current: StoryItem[], incoming: StoryItem[]): Story
   return additions.length > 0 ? [...current, ...additions] : current;
 }
 
+function prefersReducedMotion(): boolean {
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    return false;
+  }
+}
+
+function isViewReady(feed: PrimaryFeed, topic: TopicFilter, slices: FeedSlices): boolean {
+  if (feed === 'saved') return true;
+  if (feed === 'ipo' || topic === 'ipo') return slices.ipo.attempted;
+  if (topic === 'loksewa') return slices.loksewa.attempted;
+  if (topic === 'tender') return slices.tender.attempted;
+  if (topic === 'government') return slices.gov.attempted;
+  return slices.gov.attempted && slices.ipo.attempted;
+}
+
+function resolveViewState(
+  feed: PrimaryFeed,
+  topic: TopicFilter,
+  slices: FeedSlices,
+  savedStories: StoryItem[],
+): {
+  stories: StoryItem[];
+  canLoadMore: boolean;
+  hasError: boolean;
+} {
+  if (feed === 'saved') {
+    return { stories: savedStories, canLoadMore: false, hasError: false };
+  }
+  if (feed === 'ipo' || topic === 'ipo') {
+    return {
+      stories: slices.ipo.stories,
+      canLoadMore: Boolean(slices.ipo.cursor),
+      hasError: !slices.ipo.loaded && slices.ipo.error,
+    };
+  }
+  if (topic === 'loksewa') {
+    return {
+      stories: slices.loksewa.stories,
+      canLoadMore: slices.loksewa.hasMore,
+      hasError: !slices.loksewa.loaded && slices.loksewa.error,
+    };
+  }
+  if (topic === 'tender') {
+    return {
+      stories: sortStories(
+        slices.tender.stories.filter((story) => story.topic === 'tender'),
+        feed,
+      ),
+      canLoadMore: Boolean(slices.tender.cursor),
+      hasError: !slices.tender.loaded && slices.tender.error,
+    };
+  }
+  if (topic === 'government') {
+    return {
+      stories: sortStories(
+        slices.gov.stories.filter((story) => story.topic === 'government'),
+        feed,
+      ),
+      canLoadMore: Boolean(slices.gov.cursor),
+      hasError: !slices.gov.loaded && slices.gov.error,
+    };
+  }
+
+  const combined = dedupeStories([...slices.gov.stories, ...slices.ipo.stories]);
+  const bothFailed =
+    !slices.gov.loaded && !slices.ipo.loaded && slices.gov.error && slices.ipo.error;
+  return {
+    stories: sortStories(combined, feed),
+    canLoadMore: Boolean(slices.gov.cursor || slices.ipo.cursor),
+    hasError: bothFailed,
+  };
+}
+
+function useSlidingPill<T extends string>(activeKey: T, depsKey?: string) {
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const buttonRefs = useRef<Map<T, HTMLButtonElement>>(new Map());
+  const hasMeasuredRef = useRef(false);
+  const [pill, setPill] = useState({
+    left: 0,
+    top: 0,
+    width: 0,
+    height: 0,
+    ready: false,
+    animated: false,
+  });
+
+  const measure = useCallback(
+    (allowAnimate: boolean) => {
+      const activeBtn = buttonRefs.current.get(activeKey);
+      if (!activeBtn) return;
+      const left = activeBtn.offsetLeft;
+      const top = activeBtn.offsetTop;
+      const width = activeBtn.offsetWidth;
+      const height = activeBtn.offsetHeight;
+      if (width === 0 || height === 0) return;
+
+      const animated = allowAnimate && hasMeasuredRef.current;
+      hasMeasuredRef.current = true;
+      setPill((current) => {
+        if (
+          current.left === left &&
+          current.top === top &&
+          current.width === width &&
+          current.height === height &&
+          current.ready &&
+          current.animated === animated
+        ) {
+          return current;
+        }
+        return { left, top, width, height, ready: true, animated };
+      });
+    },
+    [activeKey],
+  );
+
+  useLayoutEffect(() => {
+    measure(true);
+  }, [measure, depsKey]);
+
+  useEffect(() => {
+    const container = listRef.current;
+    const activeBtn = buttonRefs.current.get(activeKey);
+    if (!container || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => measure(false));
+    observer.observe(container);
+    if (activeBtn) observer.observe(activeBtn);
+    return () => observer.disconnect();
+  }, [activeKey, measure]);
+
+  useEffect(() => {
+    let cancelled = false;
+    document.fonts?.ready?.then(() => {
+      if (!cancelled) measure(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [measure]);
+
+  const setButtonRef = useCallback(
+    (key: T) => (element: HTMLButtonElement | null) => {
+      if (element) buttonRefs.current.set(key, element);
+      else buttonRefs.current.delete(key);
+    },
+    [],
+  );
+
+  return { listRef, setButtonRef, pill };
+}
+
+interface TopicFilterBarProps {
+  activeTopic: TopicFilter;
+  onSelectTopic: (topic: TopicFilter) => void;
+}
+
+function TopicFilterBar({ activeTopic, onSelectTopic }: TopicFilterBarProps) {
+  const { listRef, setButtonRef, pill } = useSlidingPill(activeTopic);
+
+  return (
+    <div className="topic-filter-wrap">
+      <div
+        ref={listRef}
+        role="tablist"
+        aria-label="Filter headlines by topic"
+        className={`pill-tablist${pill.ready ? ' has-indicator' : ''}`}
+        onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
+          const idx = TOPIC_FILTERS.findIndex(([key]) => key === activeTopic);
+          let nextIdx = idx;
+          if (event.key === 'ArrowRight') nextIdx = (idx + 1) % TOPIC_FILTERS.length;
+          else if (event.key === 'ArrowLeft')
+            nextIdx = (idx - 1 + TOPIC_FILTERS.length) % TOPIC_FILTERS.length;
+          else if (event.key === 'Home') nextIdx = 0;
+          else if (event.key === 'End') nextIdx = TOPIC_FILTERS.length - 1;
+          else return;
+
+          event.preventDefault();
+          const nextTopic = TOPIC_FILTERS[nextIdx][0];
+          onSelectTopic(nextTopic);
+          document.getElementById(`topic-tab-${nextTopic}`)?.focus();
+        }}
+      >
+        <span
+          aria-hidden="true"
+          className={`pill-indicator${pill.ready ? ' is-ready' : ''}${
+            pill.animated ? ' is-animated' : ''
+          }`}
+          style={{
+            width: `${pill.width}px`,
+            height: `${pill.height}px`,
+            transform: `translate3d(${pill.left}px, ${pill.top}px, 0)`,
+          }}
+        />
+        {TOPIC_FILTERS.map(([topicKey, topicLabel]) => {
+          const selected = activeTopic === topicKey;
+          return (
+            <button
+              key={topicKey}
+              ref={setButtonRef(topicKey)}
+              id={`topic-tab-${topicKey}`}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              tabIndex={selected ? 0 : -1}
+              className={`topic-filter-btn${selected ? ' is-active' : ''}`}
+              onClick={() => onSelectTopic(topicKey)}
+            >
+              {topicLabel}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const initialRoute = useMemo(() => getInitialRouteState(), []);
   const [activeFeed, setActiveFeed] = useState<PrimaryFeed>(initialRoute.feed);
   const [activeTopic, setActiveTopic] = useState<TopicFilter>(initialRoute.topic);
 
-  const [govStories, setGovStories] = useState<StoryItem[]>([]);
-  const [govCursor, setGovCursor] = useState<string | null>(null);
+  const [displayedView, setDisplayedView] = useState<{
+    feed: PrimaryFeed;
+    topic: TopicFilter;
+  }>({ feed: initialRoute.feed, topic: initialRoute.topic });
+  const [switchPhase, setSwitchPhase] = useState<SwitchPhase>('idle');
+  const [switchDirection, setSwitchDirection] = useState<1 | -1>(1);
+  const [animateHeaderOnSwitch, setAnimateHeaderOnSwitch] = useState(false);
+  const [panelMinHeight, setPanelMinHeight] = useState<number | null>(null);
 
-  const [ipoStories, setIpoStories] = useState<StoryItem[]>([]);
-  const [ipoCursor, setIpoCursor] = useState<string | null>(null);
+  const [slices, setSlices] = useState<FeedSlices>(INITIAL_SLICES);
+  const slicesRef = useRef<FeedSlices>(INITIAL_SLICES);
+  const inFlightRef = useRef<Partial<Record<SliceKey, Promise<boolean>>>>({});
+  const mountedRef = useRef(true);
 
-  const [loksewaPage, setLoksewaPage] = useState(1);
-  const [hasMoreLoksewa, setHasMoreLoksewa] = useState(false);
-
-  const [streamStories, setStreamStories] = useState<StoryItem[]>([]);
-
-  const [status, setStatus] = useState<FeedStatus>('loading');
+  const [status, setStatus] = useState<FeedStatus>(
+    initialRoute.feed === 'saved' ? 'success' : 'loading',
+  );
   const [loadingMore, setLoadingMore] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [query, setQuery] = useState('');
@@ -128,8 +414,16 @@ function App() {
   const [savedStories, setSavedStories] = useState<StoryItem[]>(() => loadSavedStories());
   const [openKeys, setOpenKeys] = useState<Set<string>>(() => new Set());
   const [showScrollTop, setShowScrollTop] = useState(false);
+
   const autoOpenedViewsRef = useRef<Set<string>>(new Set());
   const activeViewKeyRef = useRef(`${initialRoute.feed}:${initialRoute.topic}`);
+  const displayedViewRef = useRef(displayedView);
+  const switchPhaseRef = useRef<SwitchPhase>('idle');
+  const transitionTokenRef = useRef(0);
+  const exitTimerRef = useRef<number | null>(null);
+  const holdTimerRef = useRef<number | null>(null);
+  const enterTimerRef = useRef<number | null>(null);
+  const feedPanelRef = useRef<HTMLElement | null>(null);
 
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
@@ -164,8 +458,49 @@ function App() {
   }, []);
 
   useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (exitTimerRef.current !== null) window.clearTimeout(exitTimerRef.current);
+      if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
+      if (enterTimerRef.current !== null) window.clearTimeout(enterTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
     activeViewKeyRef.current = `${activeFeed}:${activeTopic}`;
   }, [activeFeed, activeTopic]);
+
+  useEffect(() => {
+    displayedViewRef.current = displayedView;
+  }, [displayedView]);
+
+  useEffect(() => {
+    switchPhaseRef.current = switchPhase;
+  }, [switchPhase]);
+
+  const updateSlices = useCallback((updater: (current: FeedSlices) => FeedSlices) => {
+    const next = updater(slicesRef.current);
+    slicesRef.current = next;
+    if (mountedRef.current) {
+      setSlices(next);
+    }
+  }, []);
+
+  const clearTransitionTimers = useCallback(() => {
+    if (exitTimerRef.current !== null) {
+      window.clearTimeout(exitTimerRef.current);
+      exitTimerRef.current = null;
+    }
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    if (enterTimerRef.current !== null) {
+      window.clearTimeout(enterTimerRef.current);
+      enterTimerRef.current = null;
+    }
+  }, []);
 
   const syncUrlParams = useCallback((feed: PrimaryFeed, topic: TopicFilter) => {
     const params = new URLSearchParams(window.location.search);
@@ -256,215 +591,491 @@ function App() {
     [],
   );
 
-  const loadActiveFeed = useCallback(
-    async ({ signal, background = false }: { signal?: AbortSignal; background?: boolean } = {}) => {
-      if (activeFeed === 'saved') {
+  const ensureSlice = useCallback(
+    async (
+      key: SliceKey,
+      { force = false, quiet = false }: { force?: boolean; quiet?: boolean } = {},
+    ): Promise<boolean> => {
+      const currentSlice = slicesRef.current[key];
+      const isFresh =
+        currentSlice.loaded && Date.now() - currentSlice.fetchedAt < SLICE_TTL_MS;
+      if (!force && isFresh) return true;
+
+      const existingPromise = inFlightRef.current[key];
+      if (!force && existingPromise) return existingPromise;
+
+      const task = (async (): Promise<boolean> => {
+        try {
+          if (key === 'gov') {
+            const result = await fetchUpdatesSlice({});
+            updateSlices((prev) => ({
+              ...prev,
+              gov: {
+                stories: result.stories,
+                cursor: result.nextCursor,
+                loaded: true,
+                attempted: true,
+                error: false,
+                fetchedAt: Date.now(),
+              },
+            }));
+          } else if (key === 'tender') {
+            const result = await fetchUpdatesSlice({ department: 'Tender' });
+            updateSlices((prev) => ({
+              ...prev,
+              tender: {
+                stories: result.stories,
+                cursor: result.nextCursor,
+                loaded: true,
+                attempted: true,
+                error: false,
+                fetchedAt: Date.now(),
+              },
+            }));
+          } else if (key === 'ipo') {
+            const result = await fetchIpoSlice({});
+            updateSlices((prev) => ({
+              ...prev,
+              ipo: {
+                stories: result.stories,
+                cursor: result.nextCursor,
+                loaded: true,
+                attempted: true,
+                error: false,
+                fetchedAt: Date.now(),
+              },
+            }));
+          } else {
+            const result = await fetchLoksewaSlice({ page: 1 });
+            updateSlices((prev) => ({
+              ...prev,
+              loksewa: {
+                stories: result.stories,
+                page: 1,
+                hasMore: result.hasMore,
+                loaded: true,
+                attempted: true,
+                error: false,
+                fetchedAt: Date.now(),
+              },
+            }));
+          }
+          return true;
+        } catch (error) {
+          if (!quiet) {
+            console.error(`Unable to load ${key} slice:`, error);
+          }
+          updateSlices((prev) => ({
+            ...prev,
+            [key]: {
+              ...prev[key],
+              attempted: true,
+              error: !prev[key].loaded,
+            },
+          }));
+          return false;
+        }
+      })();
+
+      const trackedTask = task.finally(() => {
+        if (inFlightRef.current[key] === trackedTask) {
+          delete inFlightRef.current[key];
+        }
+      });
+
+      inFlightRef.current[key] = trackedTask;
+      return trackedTask;
+    },
+    [fetchIpoSlice, fetchLoksewaSlice, fetchUpdatesSlice, updateSlices],
+  );
+
+  const ensureViewData = useCallback(
+    async (
+      feed: PrimaryFeed,
+      topic: TopicFilter,
+      { force = false, updateTimestamp = true }: { force?: boolean; updateTimestamp?: boolean } = {},
+    ): Promise<boolean> => {
+      if (feed === 'saved') {
+        return true;
+      }
+
+      let ok = false;
+      if (feed === 'ipo' || topic === 'ipo') {
+        ok = await ensureSlice('ipo', { force });
+      } else if (topic === 'loksewa') {
+        ok = await ensureSlice('loksewa', { force });
+      } else if (topic === 'tender') {
+        ok = await ensureSlice('tender', { force });
+      } else if (topic === 'government') {
+        ok = await ensureSlice('gov', { force });
+      } else {
+        const [govOk, ipoOk] = await Promise.all([
+          ensureSlice('gov', { force }),
+          ensureSlice('ipo', { force }),
+        ]);
+        ok = govOk || ipoOk;
+      }
+
+      if (ok && updateTimestamp && mountedRef.current) {
+        setLastUpdated(new Date());
+      }
+      return ok;
+    },
+    [ensureSlice],
+  );
+
+  const refreshActiveView = useCallback(
+    async ({ force = false, background = false }: { force?: boolean; background?: boolean } = {}) => {
+      const feed = activeFeed;
+      const topic = activeTopic;
+      if (feed === 'saved') {
         setStatus('success');
         return;
       }
 
-      setStatus((current) =>
-        background || current === 'success' ? 'refreshing' : 'loading',
-      );
+      const ready = isViewReady(feed, topic, slicesRef.current);
+      setStatus(background || ready ? 'refreshing' : 'loading');
 
-      try {
-        if (activeFeed === 'ipo' || activeTopic === 'ipo') {
-          const ipoResult = await fetchIpoSlice({ signal });
-          if (signal?.aborted) return;
-          setIpoStories(ipoResult.stories);
-          setIpoCursor(ipoResult.nextCursor);
-          setStreamStories(ipoResult.stories);
-          setLastUpdated(new Date());
-          setStatus('success');
-          return;
+      const ok = await ensureViewData(feed, topic, { force });
+      if (!mountedRef.current || activeViewKeyRef.current !== `${feed}:${topic}`) return;
+
+      const resolved = resolveViewState(feed, topic, slicesRef.current, savedStories);
+      setStatus(ok || !resolved.hasError ? 'success' : 'error');
+    },
+    [activeFeed, activeTopic, ensureViewData, savedStories],
+  );
+
+  // Initial bootstrap + background prefetch of sibling sections so switches feel instant
+  useEffect(() => {
+    let cancelled = false;
+    let prefetchTimer: number | null = null;
+
+    const bootstrap = async () => {
+      const { feed, topic } = initialRoute;
+      if (feed !== 'saved') {
+        setStatus('loading');
+        const ok = await ensureViewData(feed, topic);
+        if (cancelled || !mountedRef.current) return;
+
+        const resolved = resolveViewState(feed, topic, slicesRef.current, savedStories);
+        setStatus(ok || !resolved.hasError ? 'success' : 'error');
+
+        if (!prefersReducedMotion() && activeViewKeyRef.current === `${feed}:${topic}`) {
+          setSwitchDirection(1);
+          setAnimateHeaderOnSwitch(false);
+          setSwitchPhase('entering');
+          enterTimerRef.current = window.setTimeout(() => {
+            if (mountedRef.current) setSwitchPhase('idle');
+          }, ENTER_DURATION_MS);
         }
-
-        if (activeTopic === 'loksewa') {
-          const loksewaResult = await fetchLoksewaSlice({ page: 1, signal });
-          if (signal?.aborted) return;
-          setLoksewaPage(1);
-          setHasMoreLoksewa(loksewaResult.hasMore);
-          setStreamStories(loksewaResult.stories);
-          setLastUpdated(new Date());
-          setStatus('success');
-          return;
-        }
-
-        if (activeTopic === 'tender') {
-          const tenderResult = await fetchUpdatesSlice({ department: 'Tender', signal });
-          if (signal?.aborted) return;
-          setGovStories(tenderResult.stories);
-          setGovCursor(tenderResult.nextCursor);
-          setStreamStories(
-            sortStories(
-              tenderResult.stories.filter((story) => story.topic === 'tender'),
-              activeFeed,
-            ),
-          );
-          setLastUpdated(new Date());
-          setStatus('success');
-          return;
-        }
-
-        if (activeTopic === 'government') {
-          const govResult = await fetchUpdatesSlice({ signal });
-          if (signal?.aborted) return;
-          setGovStories(govResult.stories);
-          setGovCursor(govResult.nextCursor);
-          setStreamStories(
-            sortStories(
-              govResult.stories.filter((story) => story.topic === 'government'),
-              activeFeed,
-            ),
-          );
-          setLastUpdated(new Date());
-          setStatus('success');
-          return;
-        }
-
-        // 'all' view for Top and Latest combines official updates + IPO feed
-        const [govSettled, ipoSettled] = await Promise.allSettled([
-          fetchUpdatesSlice({ signal }),
-          fetchIpoSlice({ signal }),
-        ]);
-
-        if (signal?.aborted) return;
-
-        let anySuccess = false;
-        const combined: StoryItem[] = [];
-        if (govSettled.status === 'fulfilled') {
-          setGovStories(govSettled.value.stories);
-          setGovCursor(govSettled.value.nextCursor);
-          combined.push(...govSettled.value.stories);
-          anySuccess = true;
-        }
-        if (ipoSettled.status === 'fulfilled') {
-          setIpoStories(ipoSettled.value.stories);
-          setIpoCursor(ipoSettled.value.nextCursor);
-          combined.push(...ipoSettled.value.stories);
-          anySuccess = true;
-        }
-
-        if (!anySuccess) {
-          throw new Error('Both upstream feeds failed');
-        }
-        setStreamStories(sortStories(dedupeStories(combined), activeFeed));
-        setLastUpdated(new Date());
-        setStatus('success');
-      } catch (error) {
-        if (signal?.aborted) return;
-        console.error('Unable to load Gews feed:', error);
-        setStatus('error');
       }
+
+      prefetchTimer = window.setTimeout(() => {
+        if (cancelled || !mountedRef.current) return;
+        const targets: SliceKey[] = ['gov', 'ipo', 'tender', 'loksewa'];
+        for (const key of targets) {
+          if (!slicesRef.current[key].attempted) {
+            void ensureSlice(key, { quiet: true });
+          }
+        }
+      }, 350);
+    };
+
+    void bootstrap();
+
+    return () => {
+      cancelled = true;
+      if (prefetchTimer !== null) window.clearTimeout(prefetchTimer);
+    };
+    // Run once on initial mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Periodic background refresh every 5 minutes
+  useEffect(() => {
+    if (activeFeed === 'saved') return;
+    const intervalId = window.setInterval(
+      () => void refreshActiveView({ force: true, background: true }),
+      SLICE_TTL_MS,
+    );
+    return () => window.clearInterval(intervalId);
+  }, [activeFeed, activeTopic, refreshActiveView]);
+
+  const enterNewView = useCallback(
+    (nextFeed: PrimaryFeed, nextTopic: TopicFilter, token: number, animate: boolean) => {
+      if (!mountedRef.current || transitionTokenRef.current !== token) return;
+      clearTransitionTimers();
+
+      const resolved = resolveViewState(nextFeed, nextTopic, slicesRef.current, savedStories);
+      const ready = isViewReady(nextFeed, nextTopic, slicesRef.current);
+
+      setDisplayedView({ feed: nextFeed, topic: nextTopic });
+      setPanelMinHeight(null);
+      setStatus(ready ? (resolved.hasError ? 'error' : 'success') : 'loading');
+
+      if (!animate || prefersReducedMotion()) {
+        setSwitchPhase('idle');
+        return;
+      }
+
+      setSwitchPhase('entering');
+      enterTimerRef.current = window.setTimeout(() => {
+        if (mountedRef.current && transitionTokenRef.current === token) {
+          setSwitchPhase('idle');
+        }
+      }, ENTER_DURATION_MS);
+    },
+    [clearTransitionTimers, savedStories],
+  );
+
+  const navigateView = useCallback(
+    (nextFeed: PrimaryFeed, nextTopic: TopicFilter) => {
+      if (nextFeed === activeFeed && nextTopic === activeTopic) return;
+
+      let dir: 1 | -1 = 1;
+      if (nextFeed !== activeFeed) {
+        const prevIdx = PRIMARY_TABS.findIndex(([key]) => key === activeFeed);
+        const nextIdx = PRIMARY_TABS.findIndex(([key]) => key === nextFeed);
+        dir = nextIdx >= prevIdx ? 1 : -1;
+      } else {
+        const prevIdx = TOPIC_FILTERS.findIndex(([key]) => key === activeTopic);
+        const nextIdx = TOPIC_FILTERS.findIndex(([key]) => key === nextTopic);
+        dir = nextIdx >= prevIdx ? 1 : -1;
+      }
+
+      const headerChanged = nextFeed !== displayedViewRef.current.feed;
+      setActiveFeed(nextFeed);
+      setActiveTopic(nextTopic);
+      syncUrlParams(nextFeed, nextTopic);
+
+      transitionTokenRef.current += 1;
+      const token = transitionTokenRef.current;
+      clearTransitionTimers();
+
+      const dataPromise = ensureViewData(nextFeed, nextTopic);
+      const currentPhase = switchPhaseRef.current;
+      const alreadyReady = isViewReady(nextFeed, nextTopic, slicesRef.current);
+
+      if (prefersReducedMotion()) {
+        if (alreadyReady) {
+          enterNewView(nextFeed, nextTopic, token, false);
+        } else {
+          setStatus('loading');
+          void dataPromise.then(() => {
+            enterNewView(nextFeed, nextTopic, token, false);
+          });
+        }
+        return;
+      }
+
+      setSwitchDirection(dir);
+      setAnimateHeaderOnSwitch(headerChanged);
+
+      // If previous panel was already faded out in holding, skip repeating exit animation
+      if (currentPhase === 'holding') {
+        if (alreadyReady) {
+          enterNewView(nextFeed, nextTopic, token, true);
+        } else {
+          holdTimerRef.current = window.setTimeout(() => {
+            enterNewView(nextFeed, nextTopic, token, true);
+          }, HOLD_GRACE_MS);
+          void dataPromise.then(() => {
+            if (transitionTokenRef.current !== token) return;
+            enterNewView(nextFeed, nextTopic, token, true);
+          });
+        }
+        return;
+      }
+
+      if (
+        (currentPhase === 'idle' || currentPhase === 'entering') &&
+        feedPanelRef.current
+      ) {
+        setPanelMinHeight(feedPanelRef.current.offsetHeight);
+      }
+
+      setSwitchPhase('exiting');
+
+      // Keep track of whether exit finished so an async load resolving early waits for exit
+      let exitDone = false;
+      let dataSettled = alreadyReady;
+
+      void dataPromise.then(() => {
+        dataSettled = true;
+        if (!mountedRef.current || transitionTokenRef.current !== token) return;
+        if (exitDone) {
+          enterNewView(nextFeed, nextTopic, token, true);
+        }
+      });
+
+      exitTimerRef.current = window.setTimeout(() => {
+        exitDone = true;
+        if (!mountedRef.current || transitionTokenRef.current !== token) return;
+
+        if (dataSettled || isViewReady(nextFeed, nextTopic, slicesRef.current)) {
+          enterNewView(nextFeed, nextTopic, token, true);
+          return;
+        }
+
+        // Wait briefly at opacity: 0 before revealing skeletons so split-second fetches stay invisible
+        setSwitchPhase('holding');
+        holdTimerRef.current = window.setTimeout(() => {
+          enterNewView(nextFeed, nextTopic, token, true);
+        }, HOLD_GRACE_MS);
+      }, EXIT_DURATION_MS);
     },
     [
       activeFeed,
       activeTopic,
-      fetchIpoSlice,
-      fetchLoksewaSlice,
-      fetchUpdatesSlice,
+      clearTransitionTimers,
+      ensureViewData,
+      enterNewView,
+      syncUrlParams,
     ],
   );
 
+  // If skeletons appeared during a slow load and the fetch just finished, crossfade into stories
   useEffect(() => {
-    const controller = new AbortController();
-    void loadActiveFeed({ signal: controller.signal });
-    if (activeFeed === 'saved') return () => controller.abort();
-    const intervalId = window.setInterval(
-      () => void loadActiveFeed({ signal: controller.signal, background: true }),
-      5 * 60 * 1000,
-    );
-    return () => {
-      window.clearInterval(intervalId);
-      controller.abort();
-    };
-  }, [activeFeed, activeTopic, loadActiveFeed]);
+    if (
+      displayedView.feed !== 'saved' &&
+      status === 'loading' &&
+      isViewReady(displayedView.feed, displayedView.topic, slices)
+    ) {
+      const resolved = resolveViewState(
+        displayedView.feed,
+        displayedView.topic,
+        slices,
+        savedStories,
+      );
+      setStatus(resolved.hasError ? 'error' : 'success');
+      if (!prefersReducedMotion()) {
+        setSwitchPhase('entering');
+        if (enterTimerRef.current !== null) window.clearTimeout(enterTimerRef.current);
+        enterTimerRef.current = window.setTimeout(() => {
+          if (mountedRef.current) setSwitchPhase('idle');
+        }, ENTER_DURATION_MS);
+      }
+    }
+  }, [displayedView, savedStories, slices, status]);
 
-  const handleFeedChange = (nextFeed: PrimaryFeed) => {
-    if (nextFeed === activeFeed) return;
-    if (nextFeed !== 'saved') setStreamStories([]);
-    setActiveFeed(nextFeed);
-    syncUrlParams(nextFeed, activeTopic);
-  };
+  const handleFeedChange = useCallback(
+    (nextFeed: PrimaryFeed) => {
+      navigateView(nextFeed, activeTopic);
+    },
+    [activeTopic, navigateView],
+  );
 
-  const handleTopicChange = (nextTopic: TopicFilter) => {
-    if (nextTopic === activeTopic) return;
-    setStreamStories([]);
-    setActiveTopic(nextTopic);
-    syncUrlParams(activeFeed, nextTopic);
-  };
+  const handleTopicChange = useCallback(
+    (nextTopic: TopicFilter) => {
+      navigateView(activeFeed, nextTopic);
+    },
+    [activeFeed, navigateView],
+  );
 
   const handleLoadMore = async () => {
     if (loadingMore) return;
-    const requestViewKey = `${activeFeed}:${activeTopic}`;
+    const targetFeed = displayedView.feed;
+    const targetTopic = displayedView.topic;
+    const requestViewKey = `${targetFeed}:${targetTopic}`;
     setLoadingMore(true);
     try {
-      if (activeFeed === 'ipo' || activeTopic === 'ipo') {
-        if (!ipoCursor) return;
-        const result = await fetchIpoSlice({ cursor: ipoCursor });
-        if (activeViewKeyRef.current !== requestViewKey) return;
-        setIpoStories((current) => appendUniqueStories(current, result.stories));
-        setIpoCursor(result.nextCursor);
-        setStreamStories((current) => appendUniqueStories(current, result.stories));
+      if (targetFeed === 'ipo' || targetTopic === 'ipo') {
+        const cursor = slicesRef.current.ipo.cursor;
+        if (!cursor) return;
+        const result = await fetchIpoSlice({ cursor });
+        if (!mountedRef.current) return;
+        updateSlices((prev) => ({
+          ...prev,
+          ipo: {
+            ...prev.ipo,
+            stories: appendUniqueStories(prev.ipo.stories, result.stories),
+            cursor: result.nextCursor,
+          },
+        }));
         return;
       }
 
-      if (activeTopic === 'loksewa') {
-        if (!hasMoreLoksewa) return;
-        const nextPage = loksewaPage + 1;
+      if (targetTopic === 'loksewa') {
+        const { hasMore, page } = slicesRef.current.loksewa;
+        if (!hasMore) return;
+        const nextPage = page + 1;
         const result = await fetchLoksewaSlice({ page: nextPage });
-        if (activeViewKeyRef.current !== requestViewKey) return;
-        setLoksewaPage(nextPage);
-        setHasMoreLoksewa(result.hasMore);
-        setStreamStories((current) => appendUniqueStories(current, result.stories));
+        if (!mountedRef.current) return;
+        updateSlices((prev) => ({
+          ...prev,
+          loksewa: {
+            ...prev.loksewa,
+            stories: appendUniqueStories(prev.loksewa.stories, result.stories),
+            page: nextPage,
+            hasMore: result.hasMore,
+          },
+        }));
         return;
       }
 
-      if (activeTopic === 'tender' || activeTopic === 'government') {
-        if (!govCursor) return;
-        const result = await fetchUpdatesSlice({
-          department: activeTopic === 'tender' ? 'Tender' : undefined,
-          cursor: govCursor,
-        });
-        if (activeViewKeyRef.current !== requestViewKey) return;
-        setGovStories((current) => appendUniqueStories(current, result.stories));
-        setGovCursor(result.nextCursor);
-        const batch = sortStories(
-          result.stories.filter((story) => story.topic === activeTopic),
-          activeFeed,
-        );
-        setStreamStories((current) => appendUniqueStories(current, batch));
+      if (targetTopic === 'tender') {
+        const cursor = slicesRef.current.tender.cursor;
+        if (!cursor) return;
+        const result = await fetchUpdatesSlice({ department: 'Tender', cursor });
+        if (!mountedRef.current) return;
+        updateSlices((prev) => ({
+          ...prev,
+          tender: {
+            ...prev.tender,
+            stories: appendUniqueStories(prev.tender.stories, result.stories),
+            cursor: result.nextCursor,
+          },
+        }));
         return;
       }
 
+      if (targetTopic === 'government') {
+        const cursor = slicesRef.current.gov.cursor;
+        if (!cursor) return;
+        const result = await fetchUpdatesSlice({ cursor });
+        if (!mountedRef.current) return;
+        updateSlices((prev) => ({
+          ...prev,
+          gov: {
+            ...prev.gov,
+            stories: appendUniqueStories(prev.gov.stories, result.stories),
+            cursor: result.nextCursor,
+          },
+        }));
+        return;
+      }
+
+      const govCursor = slicesRef.current.gov.cursor;
+      const ipoCursor = slicesRef.current.ipo.cursor;
       const [govSettled, ipoSettled] = await Promise.allSettled([
         govCursor ? fetchUpdatesSlice({ cursor: govCursor }) : Promise.resolve(null),
         ipoCursor ? fetchIpoSlice({ cursor: ipoCursor }) : Promise.resolve(null),
       ]);
-      if (activeViewKeyRef.current !== requestViewKey) return;
+      if (!mountedRef.current || activeViewKeyRef.current !== requestViewKey) return;
 
-      const batch: StoryItem[] = [];
-      if (govSettled.status === 'fulfilled' && govSettled.value) {
-        const govValue = govSettled.value;
-        setGovStories((current) => appendUniqueStories(current, govValue.stories));
-        setGovCursor(govValue.nextCursor);
-        batch.push(...govValue.stories);
-      }
-      if (ipoSettled.status === 'fulfilled' && ipoSettled.value) {
-        const ipoValue = ipoSettled.value;
-        setIpoStories((current) => appendUniqueStories(current, ipoValue.stories));
-        setIpoCursor(ipoValue.nextCursor);
-        batch.push(...ipoValue.stories);
-      }
-      if (batch.length > 0) {
-        setStreamStories((current) =>
-          appendUniqueStories(current, sortStories(dedupeStories(batch), activeFeed)),
-        );
-      }
+      updateSlices((prev) => {
+        let nextGov = prev.gov;
+        let nextIpo = prev.ipo;
+        if (govSettled.status === 'fulfilled' && govSettled.value) {
+          nextGov = {
+            ...prev.gov,
+            stories: appendUniqueStories(prev.gov.stories, govSettled.value.stories),
+            cursor: govSettled.value.nextCursor,
+          };
+        }
+        if (ipoSettled.status === 'fulfilled' && ipoSettled.value) {
+          nextIpo = {
+            ...prev.ipo,
+            stories: appendUniqueStories(prev.ipo.stories, ipoSettled.value.stories),
+            cursor: ipoSettled.value.nextCursor,
+          };
+        }
+        return { ...prev, gov: nextGov, ipo: nextIpo };
+      });
     } catch (error) {
       console.error('Unable to load more stories:', error);
     } finally {
-      setLoadingMore(false);
+      if (mountedRef.current) setLoadingMore(false);
     }
   };
 
@@ -491,12 +1102,30 @@ function App() {
   }, []);
 
   const combinedAllCount = useMemo(
-    () => dedupeStories([...govStories, ...ipoStories]).length,
-    [govStories, ipoStories],
+    () => dedupeStories([...slices.gov.stories, ...slices.ipo.stories]).length,
+    [slices.gov.stories, slices.ipo.stories],
+  );
+
+  const primaryBadgeKey = `${combinedAllCount}:${slices.ipo.stories.length}:${savedStories.length}:${status === 'error' ? 1 : 0}`;
+  const {
+    listRef: primaryListRef,
+    setButtonRef: setPrimaryButtonRef,
+    pill: primaryPill,
+  } = useSlidingPill(activeFeed, primaryBadgeKey);
+
+  const resolvedDisplayed = useMemo(
+    () =>
+      resolveViewState(
+        displayedView.feed,
+        displayedView.topic,
+        slices,
+        savedStories,
+      ),
+    [displayedView.feed, displayedView.topic, savedStories, slices],
   );
 
   const visibleStories = useMemo(() => {
-    const base = activeFeed === 'saved' ? savedStories : streamStories;
+    const base = resolvedDisplayed.stories;
     const needle = query.trim().toLocaleLowerCase();
     if (!needle) return base;
 
@@ -505,13 +1134,14 @@ function App() {
         .toLocaleLowerCase()
         .includes(needle),
     );
-  }, [activeFeed, query, savedStories, streamStories]);
+  }, [query, resolvedDisplayed.stories]);
 
   // Pre-expand the first story once per Top or IPO view (matching Folio design demo)
   useEffect(() => {
-    if (activeFeed !== 'top' && activeFeed !== 'ipo') return;
+    if (displayedView.feed !== 'top' && displayedView.feed !== 'ipo') return;
+    if (switchPhase === 'exiting' || switchPhase === 'holding') return;
     if (visibleStories.length === 0) return;
-    const viewKey = `${activeFeed}:${activeTopic}`;
+    const viewKey = `${displayedView.feed}:${displayedView.topic}`;
     if (autoOpenedViewsRef.current.has(viewKey)) return;
     autoOpenedViewsRef.current.add(viewKey);
     const firstKey = visibleStories[0].key;
@@ -521,17 +1151,13 @@ function App() {
       next.add(firstKey);
       return next;
     });
-  }, [activeFeed, activeTopic, visibleStories]);
+  }, [displayedView.feed, displayedView.topic, switchPhase, visibleStories]);
 
-  const canLoadMore = useMemo(() => {
-    if (activeFeed === 'saved') return false;
-    if (activeFeed === 'ipo' || activeTopic === 'ipo') return Boolean(ipoCursor);
-    if (activeTopic === 'loksewa') return hasMoreLoksewa;
-    if (activeTopic === 'tender' || activeTopic === 'government') return Boolean(govCursor);
-    return Boolean(govCursor || ipoCursor);
-  }, [activeFeed, activeTopic, govCursor, hasMoreLoksewa, ipoCursor]);
+  const canLoadMore = resolvedDisplayed.canLoadMore;
 
-  const meta = FEED_META[activeFeed];
+  const activeMeta = FEED_META[activeFeed];
+  const displayedMeta = FEED_META[displayedView.feed];
+  const isDisplayedReady = isViewReady(displayedView.feed, displayedView.topic, slices);
 
   const editionTimeText = useMemo(() => {
     if (status === 'error' && !lastUpdated) return 'Offline';
@@ -541,9 +1167,22 @@ function App() {
   }, [lastUpdated, status]);
 
   const externalFeedUrl =
-    activeFeed === 'ipo' || activeTopic === 'ipo'
+    displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
       ? SHARESANSAR_IPO_URL
       : `${OFFICIAL_PORTAL_URL}/updates`;
+
+  const stagePhaseClass =
+    switchPhase === 'exiting'
+      ? ' is-exiting'
+      : switchPhase === 'holding'
+        ? ' is-holding'
+        : switchPhase === 'entering'
+          ? ' is-entering'
+          : '';
+
+  const headerPhaseClass =
+    switchPhase === 'idle' || !animateHeaderOnSwitch ? '' : stagePhaseClass;
+  const stageStyle = { '--switch-dir': switchDirection } as React.CSSProperties;
 
   return (
     <div className="folio-page">
@@ -560,8 +1199,7 @@ function App() {
               href="#top"
               onClick={(event) => {
                 event.preventDefault();
-                handleFeedChange('top');
-                handleTopicChange('all');
+                navigateView('top', 'all');
               }}
             >
               <span className="folio-brand-mark" aria-hidden="true" />
@@ -570,9 +1208,10 @@ function App() {
 
             <nav aria-label="Primary feeds">
               <div
+                ref={primaryListRef}
                 role="tablist"
                 aria-label="News feeds"
-                className="pill-tablist"
+                className={`pill-tablist${primaryPill.ready ? ' has-indicator' : ''}`}
                 onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
                   const idx = PRIMARY_TABS.findIndex(([key]) => key === activeFeed);
                   let nextIdx = idx;
@@ -589,11 +1228,23 @@ function App() {
                   document.getElementById(`tab-${nextKey}`)?.focus();
                 }}
               >
+                <span
+                  aria-hidden="true"
+                  className={`pill-indicator${primaryPill.ready ? ' is-ready' : ''}${
+                    primaryPill.animated ? ' is-animated' : ''
+                  }`}
+                  style={{
+                    width: `${primaryPill.width}px`,
+                    height: `${primaryPill.height}px`,
+                    transform: `translate3d(${primaryPill.left}px, ${primaryPill.top}px, 0)`,
+                  }}
+                />
                 {PRIMARY_TABS.map(([key, label]) => {
                   const selected = activeFeed === key;
                   return (
                     <button
                       key={key}
+                      ref={setPrimaryButtonRef(key)}
                       id={`tab-${key}`}
                       type="button"
                       role="tab"
@@ -614,7 +1265,7 @@ function App() {
                           {key === 'top'
                             ? combinedAllCount
                             : key === 'ipo'
-                              ? ipoStories.length
+                              ? slices.ipo.stories.length
                               : savedStories.length}
                         </span>
                       )}
@@ -632,7 +1283,7 @@ function App() {
                 aria-label="Refresh headlines"
                 title="Refresh headlines"
                 disabled={status === 'loading' || status === 'refreshing'}
-                onClick={() => void loadActiveFeed({ background: true })}
+                onClick={() => void refreshActiveView({ force: true, background: true })}
               >
                 <span
                   className={`material-symbols-outlined${
@@ -659,56 +1310,21 @@ function App() {
 
           {/* Canvas Header + Topic Sub-Filter */}
           <header className="folio-header">
-            <div className="folio-header-copy">
+            <div
+              key={displayedView.feed}
+              className={`folio-header-copy${headerPhaseClass}`}
+              style={stageStyle}
+            >
               <h1 id="feed-heading" className="folio-heading">
-                {meta.heading}
+                {displayedMeta.heading}
               </h1>
               <p id="feed-subheading" className="folio-subheading">
-                {meta.subheading}
+                {displayedMeta.subheading}
               </p>
             </div>
 
-            {meta.showFilters && (
-              <div className="topic-filter-wrap">
-                <div
-                  role="tablist"
-                  aria-label="Filter headlines by topic"
-                  className="pill-tablist"
-                  onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
-                    const idx = TOPIC_FILTERS.findIndex(([key]) => key === activeTopic);
-                    let nextIdx = idx;
-                    if (event.key === 'ArrowRight') nextIdx = (idx + 1) % TOPIC_FILTERS.length;
-                    else if (event.key === 'ArrowLeft')
-                      nextIdx = (idx - 1 + TOPIC_FILTERS.length) % TOPIC_FILTERS.length;
-                    else if (event.key === 'Home') nextIdx = 0;
-                    else if (event.key === 'End') nextIdx = TOPIC_FILTERS.length - 1;
-                    else return;
-
-                    event.preventDefault();
-                    const nextTopic = TOPIC_FILTERS[nextIdx][0];
-                    handleTopicChange(nextTopic);
-                    document.getElementById(`topic-tab-${nextTopic}`)?.focus();
-                  }}
-                >
-                  {TOPIC_FILTERS.map(([topicKey, topicLabel]) => {
-                    const selected = activeTopic === topicKey;
-                    return (
-                      <button
-                        key={topicKey}
-                        id={`topic-tab-${topicKey}`}
-                        type="button"
-                        role="tab"
-                        aria-selected={selected}
-                        tabIndex={selected ? 0 : -1}
-                        className={`topic-filter-btn${selected ? ' is-active' : ''}`}
-                        onClick={() => handleTopicChange(topicKey)}
-                      >
-                        {topicLabel}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+            {activeMeta.showFilters && (
+              <TopicFilterBar activeTopic={activeTopic} onSelectTopic={handleTopicChange} />
             )}
           </header>
 
@@ -746,122 +1362,133 @@ function App() {
 
           {/* Feed Panel */}
           <section
+            ref={feedPanelRef}
             id={`panel-${activeFeed}`}
             role="tabpanel"
             aria-labelledby={`tab-${activeFeed}`}
-            aria-busy={status === 'loading'}
+            aria-busy={status === 'loading' || switchPhase === 'holding'}
             className="feed-panel"
+            style={panelMinHeight !== null ? { minHeight: `${panelMinHeight}px` } : undefined}
           >
             <div id="feed-content" />
 
-            {status === 'loading' && visibleStories.length === 0 && (
-              <>
-                {[0, 1, 2, 3].map((slot) => (
-                  <div key={slot} className="story-skeleton" aria-hidden="true">
-                    <div className="skeleton-line is-short" />
-                    <div className="skeleton-line is-wide" />
+            <div
+              key={`${displayedView.feed}:${displayedView.topic}`}
+              className={`feed-stage${stagePhaseClass}`}
+              style={stageStyle}
+            >
+              {!isDisplayedReady && visibleStories.length === 0 && (
+                <>
+                  {[0, 1, 2, 3].map((slot) => (
+                    <div key={slot} className="story-skeleton" aria-hidden="true">
+                      <div className="skeleton-line is-short" />
+                      <div className="skeleton-line is-wide" />
+                    </div>
+                  ))}
+                </>
+              )}
+
+              {isDisplayedReady &&
+                resolvedDisplayed.hasError &&
+                visibleStories.length === 0 &&
+                displayedView.feed !== 'saved' && (
+                  <div className="folio-error-state" role="alert">
+                    <span>
+                      {displayedView.topic === 'loksewa'
+                        ? 'The Public Service Commission feed is currently unavailable.'
+                        : displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
+                          ? 'Unable to reach the Sharesansar IPO/FPO feed right now.'
+                          : 'Unable to reach the official updates feed right now.'}
+                    </span>
+                    <button
+                      type="button"
+                      className="folio-retry-btn"
+                      onClick={() => void refreshActiveView({ force: true })}
+                    >
+                      <span className="material-symbols-outlined" aria-hidden="true">
+                        refresh
+                      </span>
+                      <span>Try again</span>
+                    </button>
                   </div>
-                ))}
-              </>
-            )}
+                )}
 
-            {status === 'error' && visibleStories.length === 0 && activeFeed !== 'saved' && (
-              <div className="folio-error-state" role="alert">
-                <span>
-                  {activeTopic === 'loksewa'
-                    ? 'The Public Service Commission feed is currently unavailable.'
-                    : activeFeed === 'ipo' || activeTopic === 'ipo'
-                      ? 'Unable to reach the Sharesansar IPO/FPO feed right now.'
-                      : 'Unable to reach the official updates feed right now.'}
-                </span>
-                <button
-                  type="button"
-                  className="folio-retry-btn"
-                  onClick={() => void loadActiveFeed()}
-                >
-                  <span className="material-symbols-outlined" aria-hidden="true">
-                    refresh
-                  </span>
-                  <span>Try again</span>
-                </button>
-              </div>
-            )}
-
-            {activeFeed === 'saved' && visibleStories.length === 0 && (
-              <div className="folio-empty-state">
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  bookmark_border
-                </span>
-                <p className="folio-empty-title">
-                  {query ? 'No saved headlines match your search' : 'No saved headlines yet'}
-                </p>
-                <p className="folio-empty-desc">
-                  {query
-                    ? `Nothing in your saved list matches “${query}”. Clear your search to see all saved briefings.`
-                    : 'Expand any headline in Top, Latest, or IPO and select Save headline to keep it here for later reading.'}
-                </p>
-              </div>
-            )}
-
-            {activeFeed !== 'saved' &&
-              status !== 'loading' &&
-              status !== 'error' &&
-              visibleStories.length === 0 && (
+              {displayedView.feed === 'saved' && visibleStories.length === 0 && (
                 <div className="folio-empty-state">
                   <span className="material-symbols-outlined" aria-hidden="true">
-                    article
+                    bookmark_border
                   </span>
-                  <p className="folio-empty-title">No headlines found</p>
+                  <p className="folio-empty-title">
+                    {query ? 'No saved headlines match your search' : 'No saved headlines yet'}
+                  </p>
                   <p className="folio-empty-desc">
                     {query
-                      ? `No briefings match “${query}”. Try a different keyword or switch topic filters.`
-                      : 'There are currently no briefings in this view.'}
+                      ? `Nothing in your saved list matches “${query}”. Clear your search to see all saved briefings.`
+                      : 'Expand any headline in Top, Latest, or IPO and select Save headline to keep it here for later reading.'}
                   </p>
                 </div>
               )}
 
-            {visibleStories.map((story) => (
-              <StoryAccordion
-                key={story.key}
-                story={story}
-                isOpen={openKeys.has(story.key)}
-                isSaved={savedKeys.has(story.key)}
-                onToggleOpen={toggleOpenStory}
-                onToggleSave={toggleSaveStory}
-              />
-            ))}
+              {displayedView.feed !== 'saved' &&
+                isDisplayedReady &&
+                !resolvedDisplayed.hasError &&
+                visibleStories.length === 0 && (
+                  <div className="folio-empty-state">
+                    <span className="material-symbols-outlined" aria-hidden="true">
+                      article
+                    </span>
+                    <p className="folio-empty-title">No headlines found</p>
+                    <p className="folio-empty-desc">
+                      {query
+                        ? `No briefings match “${query}”. Try a different keyword or switch topic filters.`
+                        : 'There are currently no briefings in this view.'}
+                    </p>
+                  </div>
+                )}
 
-            {visibleStories.length > 0 && canLoadMore && (
-              <div className="load-more-wrap">
-                <button
-                  type="button"
-                  className="load-more-btn"
-                  disabled={loadingMore}
-                  onClick={() => void handleLoadMore()}
-                >
-                  <span>{loadingMore ? 'Loading more…' : 'Load more headlines'}</span>
-                  <span
-                    className={`material-symbols-outlined${loadingMore ? ' spin' : ''}`}
-                    aria-hidden="true"
+              {visibleStories.map((story) => (
+                <StoryAccordion
+                  key={story.key}
+                  story={story}
+                  isOpen={openKeys.has(story.key)}
+                  isSaved={savedKeys.has(story.key)}
+                  onToggleOpen={toggleOpenStory}
+                  onToggleSave={toggleSaveStory}
+                />
+              ))}
+
+              {visibleStories.length > 0 && canLoadMore && (
+                <div className="load-more-wrap">
+                  <button
+                    type="button"
+                    className="load-more-btn"
+                    disabled={loadingMore}
+                    onClick={() => void handleLoadMore()}
                   >
-                    {loadingMore ? 'progress_activity' : 'expand_more'}
-                  </span>
-                </button>
-              </div>
-            )}
+                    <span>{loadingMore ? 'Loading more…' : 'Load more headlines'}</span>
+                    <span
+                      className={`material-symbols-outlined${loadingMore ? ' spin' : ''}`}
+                      aria-hidden="true"
+                    >
+                      {loadingMore ? 'progress_activity' : 'expand_more'}
+                    </span>
+                  </button>
+                </div>
+              )}
 
-            {visibleStories.length > 0 && !canLoadMore && activeFeed !== 'saved' && (
-              <div className="feed-end">
-                <span />
-                ALL CAUGHT UP
-                <span />
-              </div>
-            )}
+              {visibleStories.length > 0 && !canLoadMore && displayedView.feed !== 'saved' && (
+                <div className="feed-end">
+                  <span />
+                  ALL CAUGHT UP
+                  <span />
+                </div>
+              )}
+            </div>
           </section>
 
           <footer className="folio-footer">
             <span>
-              {activeFeed === 'ipo' || activeTopic === 'ipo'
+              {displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
                 ? 'Source: Sharesansar IPO/FPO coverage'
                 : 'Sources: nepal.gov.np & Sharesansar'}
             </span>

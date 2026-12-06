@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .mark { fill: #7B001F; }
+    @media (prefers-color-scheme: dark) {
+      .mark { fill: #FFB3B5; }
+    }
+  </style>
+  <rect
+    class="mark"
+    x="4"
+    y="4"
+    width="24"
+    height="24"
+    rx="9.6"
+    transform="rotate(45 16 16)"
+  />
+</svg>
