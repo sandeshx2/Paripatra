@@ -1,6 +1,29 @@
 import type { BadgeVariant, RawFeedItem, StoryItem, TopicFilter } from './types';
 
 const SAVED_STORAGE_KEY = 'folio-nepal-saved-stories';
+let fullDateFormatter: Intl.DateTimeFormat | undefined;
+let shortDateFormatter: Intl.DateTimeFormat | undefined;
+
+function getFullDateFormatter(): Intl.DateTimeFormat {
+  fullDateFormatter ??= new Intl.DateTimeFormat('en', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+  return fullDateFormatter;
+}
+
+function getShortDateFormatter(): Intl.DateTimeFormat {
+  shortDateFormatter ??= new Intl.DateTimeFormat('en', {
+    day: 'numeric',
+    month: 'short',
+  });
+  return shortDateFormatter;
+}
+
+function formatFullDate(date: Date): string {
+  return getFullDateFormatter().format(date);
+}
 
 export function formatRelativeTime(dateInput?: string): {
   timeLabel: string;
@@ -16,11 +39,7 @@ export function formatRelativeTime(dateInput?: string): {
   }
 
   const timestamp = date.getTime();
-  const fullDate = new Intl.DateTimeFormat('en', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(date);
+  const fullDate = formatFullDate(date);
 
   const diffSeconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
   if (diffSeconds < 60) {
@@ -39,10 +58,7 @@ export function formatRelativeTime(dateInput?: string): {
     return { timeLabel: `${diffDays}d ago`, fullDate, timestamp };
   }
 
-  const shortDate = new Intl.DateTimeFormat('en', {
-    day: 'numeric',
-    month: 'short',
-  }).format(date);
+  const shortDate = getShortDateFormatter().format(date);
   return { timeLabel: shortDate, fullDate, timestamp };
 }
 

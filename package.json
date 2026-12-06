@@ -7,7 +7,9 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --experimental-strip-types --test scripts/performance.test.mjs",
+    "perf:bench": "node --experimental-strip-types scripts/perf-benchmark.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.52.0",

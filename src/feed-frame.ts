@@ -26,6 +26,16 @@ function getFeedContainer(): HTMLElement {
 }
 
 const feed = getFeedContainer();
+let cardDateFormatter: Intl.DateTimeFormat | undefined;
+
+function formatCardDate(date: Date): string {
+  cardDateFormatter ??= new Intl.DateTimeFormat('en', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+  return cardDateFormatter.format(date);
+}
 
 function escapeHTML(value: string = ''): string {
   const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -48,7 +58,7 @@ function cardMarkup(item: FeedItem, index: number, filter: string, key: string):
         const department = escapeHTML(item.author?.department || (filter === 'loksewa' ? 'Public Service Commission' : filter === 'tender' ? 'Public Procurement' : 'Government of Nepal'));
         const date = new Date(item.publishedDate || item.createdAt || '');
         const hasDate = !Number.isNaN(date.getTime());
-        const formattedDate = hasDate ? new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' }).format(date) : 'Recently posted';
+        const formattedDate = hasDate ? formatCardDate(date) : 'Recently posted';
         const dateMarkup = hasDate ? `<time datetime="${date.toISOString()}">${escapeHTML(formattedDate)}</time>` : `<span>${escapeHTML(formattedDate)}</span>`;
         const contentMarkup = content ? `<p class="card-content">${escapeHTML(content)}</p>${content.length > 160 ? '<button class="read-more" type="button" aria-expanded="false">Read more</button>' : ''}` : '';
         const link = item.url || (filter === 'loksewa' && item.fileUrl ? item.fileUrl : `https://nepal.gov.np/updates/${encodeURIComponent(item.id || '')}`);

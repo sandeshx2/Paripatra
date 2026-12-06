@@ -130,21 +130,16 @@ button {
   cursor: pointer;
 }
 
-.material-symbols-outlined {
+.ui-icon {
   display: inline-block;
   width: 1em;
   height: 1em;
-  line-height: 1 !important;
-  box-sizing: content-box;
-  overflow: hidden;
-  white-space: nowrap;
-  direction: ltr;
   vertical-align: middle;
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+  flex-shrink: 0;
 }
 
-.material-symbols-outlined.is-filled {
-  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+.ui-icon.is-filled {
+  fill: currentColor;
 }
 
 .skip-link {
@@ -384,7 +379,7 @@ button {
   cursor: wait;
 }
 
-.icon-circle-btn .material-symbols-outlined {
+.icon-circle-btn .ui-icon {
   font-size: 18px;
 }
 
@@ -490,7 +485,7 @@ button {
   border-color: var(--primary);
 }
 
-.search-field .material-symbols-outlined {
+.search-field .ui-icon {
   font-size: 18px;
   color: var(--on-surface-variant);
   flex-shrink: 0;
@@ -755,8 +750,8 @@ button {
   text-decoration: underline;
 }
 
-.story-action-link .material-symbols-outlined,
-.save-story-btn .material-symbols-outlined {
+.story-action-link .ui-icon,
+.save-story-btn .ui-icon {
   font-size: 17px;
 }
 
@@ -797,7 +792,7 @@ button {
   gap: var(--gutter-sm);
 }
 
-.folio-empty-state .material-symbols-outlined {
+.folio-empty-state .ui-icon {
   font-size: 28px;
   color: var(--on-surface-variant);
 }
@@ -983,7 +978,7 @@ button {
   transform: translateY(calc(-50% - 2px));
 }
 
-.scroll-top-btn .material-symbols-outlined {
+.scroll-top-btn .ui-icon {
   font-size: 20px;
 }
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import { ArrowUpRight, Bookmark, ChevronDown } from 'lucide-react';
 import type { StoryItem } from '../types';
 
 interface StoryAccordionProps {
@@ -63,9 +64,7 @@ export function StoryAccordion({
           </div>
           <h2 className="story-headline">{story.title}</h2>
         </div>
-        <span className="material-symbols-outlined story-chevron" aria-hidden="true">
-          expand_more
-        </span>
+        <ChevronDown className="ui-icon story-chevron" aria-hidden="true" />
       </summary>
 
       <div className="story-body-wrap">
@@ -86,9 +85,7 @@ export function StoryAccordion({
               rel="noreferrer"
             >
               <span>Read original source</span>
-              <span className="material-symbols-outlined" aria-hidden="true">
-                arrow_outward
-              </span>
+              <ArrowUpRight className="ui-icon" aria-hidden="true" />
             </a>
             <button
               type="button"
@@ -96,12 +93,10 @@ export function StoryAccordion({
               aria-pressed={isSaved}
               onClick={() => onToggleSave(story)}
             >
-              <span
-                className={`material-symbols-outlined${isSaved ? ' is-filled' : ''}`}
+              <Bookmark
+                className={`ui-icon${isSaved ? ' is-filled' : ''}`}
                 aria-hidden="true"
-              >
-                {isSaved ? 'bookmark' : 'bookmark_border'}
-              </span>
+              />
               <span>{isSaved ? 'Saved' : 'Save headline'}</span>
             </button>
           </div>

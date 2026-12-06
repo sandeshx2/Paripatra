@@ -7,7 +7,25 @@ import React, {
   useState,
 } from 'react';
 import { createRoot } from 'react-dom/client';
+import {
+  ArrowUp,
+  ArrowUpRight,
+  Bookmark,
+  ChevronDown,
+  FileText,
+  LoaderCircle,
+  Moon,
+  RefreshCw,
+  Search,
+  Sun,
+} from 'lucide-react';
 import { StoryAccordion } from './components/StoryAccordion';
+import {
+  isCombinedFeedReady,
+  resolveReadyFeedStatus,
+  waitForAnyFeedSuccess,
+} from './feed-readiness';
+import { withFeedRequestTimeout } from './feed-request';
 import type {
   FeedResponse,
   FeedStatus,
@@ -182,7 +200,11 @@ function isViewReady(feed: PrimaryFeed, topic: TopicFilter, slices: FeedSlices):
   if (topic === 'loksewa') return slices.loksewa.attempted;
   if (topic === 'tender') return slices.tender.attempted;
   if (topic === 'government') return slices.gov.attempted;
-  return slices.gov.attempted && slices.ipo.attempted;
+  return isCombinedFeedReady({
+    hasStories: slices.gov.stories.length > 0 || slices.ipo.stories.length > 0,
+    govAttempted: slices.gov.attempted,
+    ipoAttempted: slices.ipo.attempted,
+  });
 }
 
 function resolveViewState(
@@ -420,6 +442,7 @@ function App() {
   const displayedViewRef = useRef(displayedView);
   const switchPhaseRef = useRef<SwitchPhase>('idle');
   const transitionTokenRef = useRef(0);
+  const initialEntryStartedRef = useRef(false);
   const exitTimerRef = useRef<number | null>(null);
   const holdTimerRef = useRef<number | null>(null);
   const enterTimerRef = useRef<number | null>(null);
@@ -525,68 +548,66 @@ function App() {
   }, []);
 
   const fetchUpdatesSlice = useCallback(
-    async ({
-      department,
-      cursor,
-      signal,
-    }: {
-      department?: string;
-      cursor?: string | null;
-      signal?: AbortSignal;
-    }) => {
+    async ({ department, cursor }: { department?: string; cursor?: string | null }) => {
       const params = new URLSearchParams();
       if (department) params.set('department', department);
       if (cursor) params.set('cursor', cursor);
-      const response = await fetch(`${UPDATES_URL}${params.size ? `?${params}` : ''}`, {
-        headers: { Accept: 'application/json' },
-        signal,
+      return withFeedRequestTimeout(async (signal) => {
+        const response = await fetch(`${UPDATES_URL}${params.size ? `?${params}` : ''}`, {
+          headers: { Accept: 'application/json' },
+          signal,
+        });
+        if (!response.ok) throw new Error(`Updates request failed (${response.status})`);
+        const data = (await response.json()) as FeedResponse | RawFeedItem[];
+        const rawItems = Array.isArray(data) ? data : data.items;
+        if (!Array.isArray(rawItems)) throw new Error('Unexpected updates response');
+        const approved = rawItems.filter((item) => !item.status || item.status === 'APPROVED');
+        const origin = department === 'Tender' ? 'tender' : 'government';
+        return {
+          stories: approved.map((item, idx) => normalizeFeedItem(item, origin, idx)),
+          nextCursor: Array.isArray(data) ? null : data.nextCursor ?? null,
+        };
       });
-      if (!response.ok) throw new Error(`Updates request failed (${response.status})`);
-      const data = (await response.json()) as FeedResponse | RawFeedItem[];
-      const rawItems = Array.isArray(data) ? data : data.items;
-      if (!Array.isArray(rawItems)) throw new Error('Unexpected updates response');
-      const approved = rawItems.filter((item) => !item.status || item.status === 'APPROVED');
-      const origin = department === 'Tender' ? 'tender' : 'government';
-      return {
-        stories: approved.map((item, idx) => normalizeFeedItem(item, origin, idx)),
-        nextCursor: Array.isArray(data) ? null : data.nextCursor ?? null,
-      };
     },
     [],
   );
 
   const fetchIpoSlice = useCallback(
-    async ({ cursor, signal }: { cursor?: string | null; signal?: AbortSignal }) => {
+    async ({ cursor }: { cursor?: string | null }) => {
       const params = new URLSearchParams();
       if (cursor) params.set('cursor', cursor);
-      const response = await fetch(`${IPO_URL}${params.size ? `?${params}` : ''}`, {
-        headers: { Accept: 'application/json' },
-        signal,
+      return withFeedRequestTimeout(async (signal) => {
+        const response = await fetch(`${IPO_URL}${params.size ? `?${params}` : ''}`, {
+          headers: { Accept: 'application/json' },
+          signal,
+        });
+        if (!response.ok) throw new Error(`IPO request failed (${response.status})`);
+        const data = (await response.json()) as FeedResponse;
+        if (!Array.isArray(data.items)) throw new Error('Unexpected IPO response');
+        return {
+          stories: data.items.map((item, idx) => normalizeFeedItem(item, 'ipo', idx)),
+          nextCursor: data.nextCursor ?? null,
+        };
       });
-      if (!response.ok) throw new Error(`IPO request failed (${response.status})`);
-      const data = (await response.json()) as FeedResponse;
-      if (!Array.isArray(data.items)) throw new Error('Unexpected IPO response');
-      return {
-        stories: data.items.map((item, idx) => normalizeFeedItem(item, 'ipo', idx)),
-        nextCursor: data.nextCursor ?? null,
-      };
     },
     [],
   );
 
   const fetchLoksewaSlice = useCallback(
-    async ({ page, signal }: { page: number; signal?: AbortSignal }) => {
-      const response = await fetch(`${LOKSEWA_URL}?page=${page}`, {
-        headers: { Accept: 'application/json' },
-        signal,
+    async ({ page }: { page: number }) => {
+      return withFeedRequestTimeout(async (signal) => {
+        const response = await fetch(`${LOKSEWA_URL}?page=${page}`, {
+          headers: { Accept: 'application/json' },
+          signal,
+        });
+        if (!response.ok) throw new Error(`Loksewa request failed (${response.status})`);
+        const data = (await response.json()) as LoksewaResponse;
+        const rawItems = data.items || data.notices || [];
+        return {
+          stories: rawItems.map((item, idx) => normalizeFeedItem(item, 'loksewa', idx)),
+          hasMore: Boolean(data.hasMore),
+        };
       });
-      if (!response.ok) throw new Error(`Loksewa request failed (${response.status})`);
-      const data = (await response.json()) as LoksewaResponse;
-      const rawItems = data.items || data.notices || [];
-      return {
-        stories: rawItems.map((item, idx) => normalizeFeedItem(item, 'loksewa', idx)),
-        hasMore: Boolean(data.hasMore),
-      };
     },
     [],
   );
@@ -602,7 +623,7 @@ function App() {
       if (!force && isFresh) return true;
 
       const existingPromise = inFlightRef.current[key];
-      if (!force && existingPromise) return existingPromise;
+      if (existingPromise) return existingPromise;
 
       const task = (async (): Promise<boolean> => {
         try {
@@ -693,13 +714,18 @@ function App() {
     async (
       feed: PrimaryFeed,
       topic: TopicFilter,
-      { force = false, updateTimestamp = true }: { force?: boolean; updateTimestamp?: boolean } = {},
+      {
+        force = false,
+        updateTimestamp = true,
+        waitForAll = false,
+      }: { force?: boolean; updateTimestamp?: boolean; waitForAll?: boolean } = {},
     ): Promise<boolean> => {
       if (feed === 'saved') {
         return true;
       }
 
       let ok = false;
+      let combinedTasks: Promise<boolean>[] | undefined;
       if (feed === 'ipo' || topic === 'ipo') {
         ok = await ensureSlice('ipo', { force });
       } else if (topic === 'loksewa') {
@@ -709,15 +735,36 @@ function App() {
       } else if (topic === 'government') {
         ok = await ensureSlice('gov', { force });
       } else {
-        const [govOk, ipoOk] = await Promise.all([
+        combinedTasks = [
           ensureSlice('gov', { force }),
           ensureSlice('ipo', { force }),
-        ]);
-        ok = govOk || ipoOk;
+        ];
+        ok = await waitForAnyFeedSuccess(combinedTasks);
+        if (waitForAll) {
+          const results = await Promise.all(combinedTasks);
+          ok = results.some(Boolean);
+        }
       }
 
-      if (ok && updateTimestamp && mountedRef.current) {
-        setLastUpdated(new Date());
+      if (
+        ok &&
+        updateTimestamp &&
+        mountedRef.current &&
+        activeViewKeyRef.current === `${feed}:${topic}`
+      ) {
+        const commitLastUpdated = () => {
+          if (
+            mountedRef.current &&
+            activeViewKeyRef.current === `${feed}:${topic}`
+          ) {
+            setLastUpdated(new Date());
+          }
+        };
+        if (combinedTasks && !waitForAll) {
+          void Promise.all(combinedTasks).then(commitLastUpdated);
+        } else {
+          commitLastUpdated();
+        }
       }
       return ok;
     },
@@ -733,14 +780,15 @@ function App() {
         return;
       }
 
-      const ready = isViewReady(feed, topic, slicesRef.current);
-      setStatus(background || ready ? 'refreshing' : 'loading');
+      const wasReady = isViewReady(feed, topic, slicesRef.current);
+      setStatus(background || wasReady ? 'refreshing' : 'loading');
 
-      const ok = await ensureViewData(feed, topic, { force });
+      const ok = await ensureViewData(feed, topic, { force, waitForAll: true });
       if (!mountedRef.current || activeViewKeyRef.current !== `${feed}:${topic}`) return;
 
       const resolved = resolveViewState(feed, topic, slicesRef.current, savedStories);
-      setStatus(ok || !resolved.hasError ? 'success' : 'error');
+      const ready = isViewReady(feed, topic, slicesRef.current);
+      setStatus(ready ? (ok || !resolved.hasError ? 'success' : 'error') : 'loading');
     },
     [activeFeed, activeTopic, ensureViewData, savedStories],
   );
@@ -755,12 +803,20 @@ function App() {
       if (feed !== 'saved') {
         setStatus('loading');
         const ok = await ensureViewData(feed, topic);
-        if (cancelled || !mountedRef.current) return;
+        if (
+          cancelled ||
+          !mountedRef.current ||
+          activeViewKeyRef.current !== `${feed}:${topic}`
+        ) {
+          return;
+        }
 
         const resolved = resolveViewState(feed, topic, slicesRef.current, savedStories);
-        setStatus(ok || !resolved.hasError ? 'success' : 'error');
+        const ready = isViewReady(feed, topic, slicesRef.current);
+        setStatus(ready ? (ok || !resolved.hasError ? 'success' : 'error') : 'loading');
 
-        if (!prefersReducedMotion() && activeViewKeyRef.current === `${feed}:${topic}`) {
+        if (ready && !prefersReducedMotion() && !initialEntryStartedRef.current) {
+          initialEntryStartedRef.current = true;
           setSwitchDirection(1);
           setAnimateHeaderOnSwitch(false);
           setSwitchPhase('entering');
@@ -809,7 +865,9 @@ function App() {
       const resolved = resolveViewState(nextFeed, nextTopic, slicesRef.current, savedStories);
       const ready = isViewReady(nextFeed, nextTopic, slicesRef.current);
 
-      setDisplayedView({ feed: nextFeed, topic: nextTopic });
+      const nextDisplayedView = { feed: nextFeed, topic: nextTopic };
+      displayedViewRef.current = nextDisplayedView;
+      setDisplayedView(nextDisplayedView);
       setPanelMinHeight(null);
       setStatus(ready ? (resolved.hasError ? 'error' : 'success') : 'loading');
 
@@ -846,11 +904,18 @@ function App() {
       const headerChanged = nextFeed !== displayedViewRef.current.feed;
       setActiveFeed(nextFeed);
       setActiveTopic(nextTopic);
+      activeViewKeyRef.current = `${nextFeed}:${nextTopic}`;
       syncUrlParams(nextFeed, nextTopic);
 
       transitionTokenRef.current += 1;
       const token = transitionTokenRef.current;
       clearTransitionTimers();
+      let nextViewEntered = false;
+      const enterNextView = (animate: boolean) => {
+        if (nextViewEntered || !mountedRef.current || transitionTokenRef.current !== token) return;
+        nextViewEntered = true;
+        enterNewView(nextFeed, nextTopic, token, animate);
+      };
 
       const dataPromise = ensureViewData(nextFeed, nextTopic);
       const currentPhase = switchPhaseRef.current;
@@ -858,11 +923,11 @@ function App() {
 
       if (prefersReducedMotion()) {
         if (alreadyReady) {
-          enterNewView(nextFeed, nextTopic, token, false);
+          enterNextView(false);
         } else {
           setStatus('loading');
           void dataPromise.then(() => {
-            enterNewView(nextFeed, nextTopic, token, false);
+            enterNextView(false);
           });
         }
         return;
@@ -874,14 +939,13 @@ function App() {
       // If previous panel was already faded out in holding, skip repeating exit animation
       if (currentPhase === 'holding') {
         if (alreadyReady) {
-          enterNewView(nextFeed, nextTopic, token, true);
+          enterNextView(true);
         } else {
           holdTimerRef.current = window.setTimeout(() => {
-            enterNewView(nextFeed, nextTopic, token, true);
+            enterNextView(true);
           }, HOLD_GRACE_MS);
           void dataPromise.then(() => {
-            if (transitionTokenRef.current !== token) return;
-            enterNewView(nextFeed, nextTopic, token, true);
+            enterNextView(true);
           });
         }
         return;
@@ -904,7 +968,7 @@ function App() {
         dataSettled = true;
         if (!mountedRef.current || transitionTokenRef.current !== token) return;
         if (exitDone) {
-          enterNewView(nextFeed, nextTopic, token, true);
+          enterNextView(true);
         }
       });
 
@@ -913,14 +977,14 @@ function App() {
         if (!mountedRef.current || transitionTokenRef.current !== token) return;
 
         if (dataSettled || isViewReady(nextFeed, nextTopic, slicesRef.current)) {
-          enterNewView(nextFeed, nextTopic, token, true);
+          enterNextView(true);
           return;
         }
 
         // Wait briefly at opacity: 0 before revealing skeletons so split-second fetches stay invisible
         setSwitchPhase('holding');
         holdTimerRef.current = window.setTimeout(() => {
-          enterNewView(nextFeed, nextTopic, token, true);
+          enterNextView(true);
         }, HOLD_GRACE_MS);
       }, EXIT_DURATION_MS);
     },
@@ -938,7 +1002,7 @@ function App() {
   useEffect(() => {
     if (
       displayedView.feed !== 'saved' &&
-      status === 'loading' &&
+      activeViewKeyRef.current === `${displayedView.feed}:${displayedView.topic}` &&
       isViewReady(displayedView.feed, displayedView.topic, slices)
     ) {
       const resolved = resolveViewState(
@@ -947,7 +1011,15 @@ function App() {
         slices,
         savedStories,
       );
-      setStatus(resolved.hasError ? 'error' : 'success');
+      const readyStatus = resolveReadyFeedStatus(status, resolved.hasError);
+      if (!readyStatus) return;
+      setStatus(readyStatus);
+      if (
+        displayedView.feed === initialRoute.feed &&
+        displayedView.topic === initialRoute.topic
+      ) {
+        initialEntryStartedRef.current = true;
+      }
       if (!prefersReducedMotion()) {
         setSwitchPhase('entering');
         if (enterTimerRef.current !== null) window.clearTimeout(enterTimerRef.current);
@@ -1157,7 +1229,16 @@ function App() {
 
   const activeMeta = FEED_META[activeFeed];
   const displayedMeta = FEED_META[displayedView.feed];
-  const isDisplayedReady = isViewReady(displayedView.feed, displayedView.topic, slices);
+  const isCombinedAllView =
+    displayedView.topic === 'all' &&
+    (displayedView.feed === 'top' || displayedView.feed === 'latest');
+  const isDisplayedReady = isCombinedAllView
+    ? isCombinedFeedReady({
+        hasStories: visibleStories.length > 0,
+        govAttempted: slices.gov.attempted,
+        ipoAttempted: slices.ipo.attempted,
+      })
+    : isViewReady(displayedView.feed, displayedView.topic, slices);
 
   const editionTimeText = useMemo(() => {
     if (status === 'error' && !lastUpdated) return 'Offline';
@@ -1285,14 +1366,12 @@ function App() {
                 disabled={status === 'loading' || status === 'refreshing'}
                 onClick={() => void refreshActiveView({ force: true, background: true })}
               >
-                <span
-                  className={`material-symbols-outlined${
+                <RefreshCw
+                  className={`ui-icon${
                     status === 'refreshing' || status === 'loading' ? ' spin' : ''
                   }`}
                   aria-hidden="true"
-                >
-                  refresh
-                </span>
+                />
               </button>
               <button
                 type="button"
@@ -1301,9 +1380,11 @@ function App() {
                 title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
                 onClick={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
               >
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  {theme === 'dark' ? 'light_mode' : 'dark_mode'}
-                </span>
+                {theme === 'dark' ? (
+                  <Sun className="ui-icon" aria-hidden="true" />
+                ) : (
+                  <Moon className="ui-icon" aria-hidden="true" />
+                )}
               </button>
             </div>
           </div>
@@ -1331,9 +1412,7 @@ function App() {
           {/* Quiet Search Row */}
           <div className="folio-search-row">
             <label className="search-field">
-              <span className="material-symbols-outlined" aria-hidden="true">
-                search
-              </span>
+              <Search className="ui-icon" aria-hidden="true" />
               <input
                 type="text"
                 name="search-headlines"
@@ -1366,7 +1445,9 @@ function App() {
             id={`panel-${activeFeed}`}
             role="tabpanel"
             aria-labelledby={`tab-${activeFeed}`}
-            aria-busy={status === 'loading' || switchPhase === 'holding'}
+            aria-busy={
+              status === 'loading' || switchPhase === 'holding' || !isDisplayedReady
+            }
             className="feed-panel"
             style={panelMinHeight !== null ? { minHeight: `${panelMinHeight}px` } : undefined}
           >
@@ -1405,9 +1486,7 @@ function App() {
                       className="folio-retry-btn"
                       onClick={() => void refreshActiveView({ force: true })}
                     >
-                      <span className="material-symbols-outlined" aria-hidden="true">
-                        refresh
-                      </span>
+                      <RefreshCw className="ui-icon" aria-hidden="true" />
                       <span>Try again</span>
                     </button>
                   </div>
@@ -1415,9 +1494,7 @@ function App() {
 
               {displayedView.feed === 'saved' && visibleStories.length === 0 && (
                 <div className="folio-empty-state">
-                  <span className="material-symbols-outlined" aria-hidden="true">
-                    bookmark_border
-                  </span>
+                  <Bookmark className="ui-icon" aria-hidden="true" />
                   <p className="folio-empty-title">
                     {query ? 'No saved headlines match your search' : 'No saved headlines yet'}
                   </p>
@@ -1434,9 +1511,7 @@ function App() {
                 !resolvedDisplayed.hasError &&
                 visibleStories.length === 0 && (
                   <div className="folio-empty-state">
-                    <span className="material-symbols-outlined" aria-hidden="true">
-                      article
-                    </span>
+                    <FileText className="ui-icon" aria-hidden="true" />
                     <p className="folio-empty-title">No headlines found</p>
                     <p className="folio-empty-desc">
                       {query
@@ -1466,12 +1541,11 @@ function App() {
                     onClick={() => void handleLoadMore()}
                   >
                     <span>{loadingMore ? 'Loading more…' : 'Load more headlines'}</span>
-                    <span
-                      className={`material-symbols-outlined${loadingMore ? ' spin' : ''}`}
-                      aria-hidden="true"
-                    >
-                      {loadingMore ? 'progress_activity' : 'expand_more'}
-                    </span>
+                    {loadingMore ? (
+                      <LoaderCircle className="ui-icon spin" aria-hidden="true" />
+                    ) : (
+                      <ChevronDown className="ui-icon" aria-hidden="true" />
+                    )}
                   </button>
                 </div>
               )}
@@ -1495,9 +1569,7 @@ function App() {
             <div className="folio-footer-links">
               <a href={externalFeedUrl} target="_blank" rel="noreferrer">
                 <span>Open original feed</span>
-                <span className="material-symbols-outlined" aria-hidden="true">
-                  arrow_outward
-                </span>
+                <ArrowUpRight className="ui-icon" aria-hidden="true" />
               </a>
             </div>
           </footer>
@@ -1519,9 +1591,7 @@ function App() {
             })
           }
         >
-          <span className="material-symbols-outlined" aria-hidden="true">
-            arrow_upward
-          </span>
+          <ArrowUp className="ui-icon" aria-hidden="true" />
           <span>Top</span>
         </button>
       )}
