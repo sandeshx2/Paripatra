@@ -24,16 +24,10 @@ const [
   { default: vercelUpdates },
   { default: vercelLoksewa },
   { default: vercelIpo },
-  { onRequest: cfUpdates },
-  { onRequest: cfLoksewa },
-  { onRequest: cfIpo },
 ] = await Promise.all([
   import('../api/updates.ts'),
   import('../api/loksewa.ts'),
   import('../api/ipo.ts'),
-  import('../functions/api/updates.ts'),
-  import('../functions/api/loksewa.ts'),
-  import('../functions/api/ipo.ts'),
 ]);
 
 function createMockVercelResponse() {
@@ -144,38 +138,22 @@ test('Vercel API handlers return 502 JSON on upstream failure', async () => {
   });
 });
 
-test('Cloudflare Pages Functions handlers forward requests, set cache headers, and return 502 on error', async () => {
-  await withMockFetch(async (url) => {
-    if (String(url).includes('sharesansar.com')) {
-      return new Response('<html></html>', { status: 200 });
-    }
-    return new Response('{"items":[]}', {
-      status: 200,
+test('Vercel API handlers do not long-cache upstream error statuses', async () => {
+  await withMockFetch(async () => {
+    return new Response(JSON.stringify({ error: 'upstream down' }), {
+      status: 503,
       headers: { 'content-type': 'application/json' },
     });
   }, async () => {
-    for (const [onRequest, url] of [
-      [cfUpdates, 'https://example.com/api/updates?cursor=1'],
-      [cfLoksewa, 'https://example.com/api/loksewa?page=1'],
-      [cfIpo, 'https://example.com/api/ipo?cursor=2'],
+    for (const [handler, url] of [
+      [vercelUpdates, '/api/updates'],
+      [vercelLoksewa, '/api/loksewa'],
+      [vercelIpo, '/api/ipo'],
     ]) {
-      const response = await onRequest({ request: new Request(url) });
-      assert.equal(response.status, 200);
-      assert.equal(response.headers.get('Cache-Control'), 'public, max-age=300, s-maxage=300');
-    }
-  });
-
-  await withMockFetch(async () => {
-    throw new Error('DNS failure');
-  }, async () => {
-    for (const [onRequest, url] of [
-      [cfUpdates, 'https://example.com/api/updates'],
-      [cfLoksewa, 'https://example.com/api/loksewa'],
-      [cfIpo, 'https://example.com/api/ipo'],
-    ]) {
-      const response = await onRequest({ request: new Request(url) });
-      assert.equal(response.status, 502);
-      assert.deepEqual(await response.json(), { error: 'DNS failure' });
+      const res = createMockVercelResponse();
+      await handler({ url, headers: { host: 'example.com' } }, res);
+      assert.equal(res.snapshot.statusCode, 503);
+      assert.equal(res.snapshot.headers['cache-control'], 'no-store');
     }
   });
 });

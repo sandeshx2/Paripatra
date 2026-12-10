@@ -36,6 +36,7 @@ import type {
   TopicFilter,
 } from './types';
 import { loadSavedStories, normalizeFeedItem, persistSavedStories } from './utils';
+import { applyViewSeo } from './seo';
 import './styles.css';
 
 const UPDATES_URL = '/api/updates';
@@ -142,7 +143,6 @@ const TOPIC_FILTERS: ReadonlyArray<readonly [TopicFilter, string]> = [
   ['government', 'Government'],
   ['tender', 'Tender'],
   ['loksewa', 'Loksewa'],
-  ['ipo', 'IPO'],
 ];
 
 function getInitialRouteState(): { feed: PrimaryFeed; topic: TopicFilter } {
@@ -492,6 +492,12 @@ function App() {
 
   useEffect(() => {
     activeViewKeyRef.current = `${activeFeed}:${activeTopic}`;
+  }, [activeFeed, activeTopic]);
+
+  // Keep title/canonical/robots in sync for JS-rendering clients (Saved
+  // stays noindex); non-JS crawlers get the home metadata + <noscript> links.
+  useEffect(() => {
+    applyViewSeo(activeFeed, activeTopic);
   }, [activeFeed, activeTopic]);
 
   useEffect(() => {
@@ -1032,7 +1038,8 @@ function App() {
 
   const handleFeedChange = useCallback(
     (nextFeed: PrimaryFeed) => {
-      navigateView(nextFeed, activeTopic);
+      const nextTopic = nextFeed !== 'ipo' && activeTopic === 'ipo' ? 'all' : activeTopic;
+      navigateView(nextFeed, nextTopic);
     },
     [activeTopic, navigateView],
   );
@@ -1595,6 +1602,10 @@ function App() {
                 : 'Sources: nepal.gov.np & Sharesansar'}
             </span>
             <div className="folio-footer-links">
+              <a href="https://github.com/sandeshx2/paripatra" target="_blank" rel="noreferrer">
+                <span>GitHub</span>
+                <ArrowUpRight className="ui-icon" aria-hidden="true" />
+              </a>
               <a href={externalFeedUrl} target="_blank" rel="noreferrer">
                 <span>Open original feed</span>
                 <ArrowUpRight className="ui-icon" aria-hidden="true" />

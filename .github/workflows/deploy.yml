@@ -1,0 +1,83 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build and run test suite
+        run: npm test
+
+  deploy-vercel:
+    name: Deploy to Vercel
+    needs: verify
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://paripatra.sandeshx2.com
+    # NOTE: `secrets` (and `env`) are not available in a job-level `if:`, so
+    # presence of the token is exported as a boolean job env var and tested
+    # in step-level `if:` conditions, where `env` is allowed. VITE_SITE_URL
+    # is deliberately not set here: `vercel pull` brings the dashboard value
+    # (production env) into the build, and the Vite plugin falls back to the
+    # production default when it is unset.
+    env:
+      HAS_VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN != '' }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Pull Vercel environment
+        if: env.HAS_VERCEL_TOKEN == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes vercel@68.9.0 pull --yes --environment=production
+
+      - name: Build Vercel project
+        if: env.HAS_VERCEL_TOKEN == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes vercel@68.9.0 build --prod
+
+      - name: Deploy prebuilt artifacts to Vercel
+        if: env.HAS_VERCEL_TOKEN == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes vercel@68.9.0 deploy --prebuilt --prod

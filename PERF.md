@@ -56,10 +56,12 @@ entry can still show the first source as soon as it has stories.
 ## Asset budget
 
 The main JavaScript entry measured 78.22 kB gzipped before the changes and 81.12
-kB afterward; CSS went from 3.85 kB to 3.77 kB. The test sums all generated JS
-assets, including the separate feed-frame entry and module-preload polyfill, at
-83,558 bytes (83.56 kB / 81.60 KiB) gzipped. It keeps total generated
-JavaScript below 100 KiB and CSS below 10 KiB.
+kB afterward; CSS went from 3.85 kB to 3.77 kB. After the SEO/runtime-metadata
+additions (clean `npm ci` build, Node 22.23.1), the main entry measures 82,885
+bytes (80.94 KiB) gzipped and CSS 3,931 bytes (3.84 KiB). The test sums all
+generated JS assets, including the separate feed-frame entry and
+module-preload polyfill, at 85,320 bytes (83.32 KiB) gzipped. It keeps total
+generated JavaScript below 100 KiB and CSS below 10 KiB.
 
 ## Icon font payload
 

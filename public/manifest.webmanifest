@@ -1,0 +1,39 @@
+{
+  "name": "Paripatra — Nepal Govt Notices, Loksewa, Tenders & IPO News",
+  "short_name": "Paripatra",
+  "description": "Live Nepal government notices from nepal.gov.np: policy updates, Loksewa Aayog job notices, e-GP tenders, NRB directives and Sharesansar IPO/FPO news.",
+  "lang": "ne",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F7F9FB",
+  "theme_color": "#7B001F",
+  "categories": ["news", "productivity"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

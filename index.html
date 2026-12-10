@@ -35,18 +35,186 @@
         }
       })();
     </script>
-    <meta name="description" content="Nepal government policy updates, NRB directives, Loksewa notices, tenders, and SEBON/Sharesansar IPO filings." />
-    <title>Paripatra — Government &amp; IPO Headlines</title>
+
+    <!-- Primary SEO. %SITE_URL% is replaced at build time from VITE_SITE_URL
+         (see scripts/generate-seo.mjs); runtime src/seo.ts keeps title,
+         description and canonical in sync per feed view. -->
+    <title>Paripatra — Nepal Govt Notices, Loksewa, Tenders &amp; IPO News</title>
+    <meta
+      name="description"
+      content="Live Nepal government notices in one feed: Paripatra tracks nepal.gov.np policy updates, Loksewa job notices, e-GP tenders, NRB directives and Sharesansar IPO/FPO news."
+    />
+    <meta name="author" content="Paripatra" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="rating" content="general" />
+    <link rel="canonical" href="%SITE_URL%/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Paripatra" />
+    <meta property="og:locale" content="ne_NP" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:title" content="Paripatra — Nepal Govt Notices, Loksewa, Tenders &amp; IPO News" />
+    <meta
+      property="og:description"
+      content="Nepal government policy updates, Loksewa Aayog job notices, e-GP tenders, NRB directives and Sharesansar IPO/FPO filings from nepal.gov.np — refreshed every 5 minutes."
+    />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:image" content="%SITE_URL%/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Paripatra — Nepal government notices, Loksewa vacancies, tenders and NEPSE IPO news"
+    />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Paripatra — Nepal Govt Notices, Loksewa, Tenders &amp; IPO News" />
+    <meta
+      name="twitter:description"
+      content="Live Nepal government notices: nepal.gov.np policy updates, Loksewa job notices, e-GP tenders, NRB directives and Sharesansar IPO/FPO news."
+    />
+    <meta name="twitter:image" content="%SITE_URL%/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Paripatra — Nepal government notices, Loksewa vacancies, tenders and NEPSE IPO news"
+    />
+
+    <!-- Agent / machine discovery: llms.txt guide, OpenAPI spec, API catalog -->
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Paripatra llms.txt — guide for AI agents" />
+    <link rel="alternate" type="application/vnd.oai.openapi+json" href="/openapi.json" title="Paripatra API — OpenAPI 3.1 specification" />
+    <link rel="alternate" type="application/linkset+json" href="/.well-known/api-catalog" title="Paripatra API catalog (RFC 9727)" />
+
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&family=Wix+Madefor+Display:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Structured data (schema.org): copes with the SPA being a
+         news reader over three public data feeds for agents. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "%SITE_URL%/#organization",
+            "name": "Paripatra",
+            "alternateName": "परिपत्र",
+            "url": "%SITE_URL%/",
+            "description": "Independent reader that tracks and republishes headlines from nepal.gov.np and Sharesansar IPO/FPO coverage, linking back to every original notice."
+          },
+          {
+            "@type": "WebSite",
+            "@id": "%SITE_URL%/#website",
+            "name": "Paripatra",
+            "alternateName": ["Paripatra Nepal", "परिपत्र"],
+            "url": "%SITE_URL%/",
+            "inLanguage": ["ne", "en"],
+            "publisher": { "@id": "%SITE_URL%/#organization" },
+            "keywords": "Nepal government notices, nepal.gov.np updates, Loksewa Aayog notices, sarkari jagir, Nepal e-GP tenders, NRB directives, NEPSE IPO news, MeroShare IPO, SEBON approvals, Sharesansar IPO/FPO, सरकारी सूचना, लोक सेवा आयोग, आइपीओ समाचार",
+            "about": [
+              { "@type": "Thing", "name": "Nepal government policy updates and Singha Durbar notices" },
+              { "@type": "Thing", "name": "Loksewa Aayog (Public Service Commission) job notices" },
+              { "@type": "Thing", "name": "Nepal e-GP / Bolpatra government tender and procurement notices" },
+              { "@type": "Thing", "name": "NEPSE IPO/FPO filings, SEBON approvals and MeroShare schedules" }
+            ]
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "%SITE_URL%/#app",
+            "name": "Paripatra",
+            "url": "%SITE_URL%/",
+            "applicationCategory": "NewsApplication",
+            "operatingSystem": "Any (web browser)",
+            "browserRequirements": "Requires JavaScript for the live feed; feeds are also available as JSON APIs",
+            "isAccessibleForFree": true,
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "NPR" },
+            "inLanguage": ["ne", "en"],
+            "featureList": [
+              "Live Nepal government notices from nepal.gov.np",
+              "Loksewa Aayog / PSC job and exam notices",
+              "Nepal government e-GP tender notices",
+              "NEPSE IPO/FPO, SEBON and MeroShare news via Sharesansar",
+              "JSON API feeds for agents at /api/updates, /api/loksewa and /api/ipo (see /llms.txt and /openapi.json)"
+            ]
+          },
+          {
+            "@type": "ItemList",
+            "@id": "%SITE_URL%/#sections",
+            "name": "Paripatra sections",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Nepal government notices and policy updates", "url": "%SITE_URL%/" },
+              { "@type": "ListItem", "position": 2, "name": "NEPSE IPO news, SEBON approvals and MeroShare schedules", "url": "%SITE_URL%/?feed=ipo" },
+              { "@type": "ListItem", "position": 3, "name": "Loksewa Aayog notices and Nepal government job vacancies", "url": "%SITE_URL%/?feed=loksewa" },
+              { "@type": "ListItem", "position": 4, "name": "Nepal government e-GP tenders and procurement notices", "url": "%SITE_URL%/?department=Tender" }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+
+    <!-- Static, crawlable summary for search engines and AI agents that do
+         not execute JavaScript. React replaces #root above; this block is
+         only rendered when JavaScript is unavailable. -->
+    <noscript>
+      <header>
+        <h1>Paripatra — Nepal Government Notices, Loksewa Jobs, Tenders &amp; IPO News</h1>
+        <p>
+          Paripatra (परिपत्र) tracks official notices from
+          <a href="https://nepal.gov.np">nepal.gov.np</a> — Government of Nepal policy
+          updates, Singha Durbar ministry circulars, cabinet decisions and Nepal Rastra
+          Bank (NRB) directives — alongside Public Service Commission (Loksewa Aayog)
+          job and exam notices, e-GP / Bolpatra government tender (सार्वजनिक खरिद)
+          notices, and NEPSE IPO/FPO coverage from Sharesansar including SEBON approvals
+          and MeroShare schedules. Feeds refresh every five minutes; enable JavaScript
+          for the live reader.
+        </p>
+      </header>
+      <nav aria-label="Paripatra sections">
+        <ul>
+          <li><a href="/">Top briefings — latest Nepal government notices</a></li>
+          <li><a href="/?feed=ipo">NEPSE IPO news — SEBON approvals, MeroShare &amp; Sharesansar IPO/FPO</a></li>
+          <li><a href="/?feed=loksewa">Loksewa Aayog notices — PSC exam &amp; sarkari jagir vacancies</a></li>
+          <li><a href="/?department=Tender">Nepal government tenders — e-GP / Bolpatra procurement notices</a></li>
+        </ul>
+      </nav>
+      <section>
+        <h2>For AI agents and developers</h2>
+        <p>
+          Machine-readable feeds (no API key): <a href="/llms.txt">llms.txt agent guide</a>,
+          <a href="/openapi.json">OpenAPI specification</a>,
+          <a href="/.well-known/api-catalog">RFC 9727 API catalog</a>,
+          <a href="/api/updates">government updates JSON</a>,
+          <a href="/api/loksewa">Loksewa notices JSON</a> and
+          <a href="/api/ipo">IPO/FPO JSON</a>. Prefer these same-origin endpoints over
+          scraping the original sources.
+        </p>
+      </section>
+      <section>
+        <h2>Original sources</h2>
+        <ul>
+          <li><a href="https://nepal.gov.np/updates">nepal.gov.np updates</a></li>
+          <li><a href="https://www.psc.gov.np">Public Service Commission (Loksewa Aayog)</a></li>
+          <li><a href="https://www.sharesansar.com/category/ipo-fpo-news">Sharesansar IPO/FPO news</a></li>
+          <li><a href="https://www.bolpatra.gov.np">e-GP / Bolpatra procurement portal</a></li>
+        </ul>
+      </section>
+    </noscript>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

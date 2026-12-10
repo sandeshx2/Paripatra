@@ -104,12 +104,11 @@ test('StoryAccordion renders saved state, singular attachment, custom content, a
   }
 });
 
-test('HTML entrypoints and serverless endpoint parity contracts hold', async () => {
-  const [indexHtml, feedFrameHtml, vercelEndpoints, cloudflareEndpoints] = await Promise.all([
+test('HTML entrypoints and serverless endpoint contracts hold', async () => {
+  const [indexHtml, feedFrameHtml, vercelEndpoints] = await Promise.all([
     readFile(new URL('../index.html', import.meta.url), 'utf8'),
     readFile(new URL('../feed-frame.html', import.meta.url), 'utf8'),
     readdir(new URL('../api/', import.meta.url)),
-    readdir(new URL('../functions/api/', import.meta.url)),
   ]);
 
   assert.match(indexHtml, /<html[^>]*\blang="ne"/);
@@ -117,5 +116,4 @@ test('HTML entrypoints and serverless endpoint parity contracts hold', async () 
   assert.match(feedFrameHtml, /<main class="feed"[^>]*>/);
 
   assert.deepEqual(vercelEndpoints.sort(), ['ipo.ts', 'loksewa.ts', 'updates.ts']);
-  assert.deepEqual(cloudflareEndpoints.sort(), ['ipo.ts', 'loksewa.ts', 'updates.ts']);
 });

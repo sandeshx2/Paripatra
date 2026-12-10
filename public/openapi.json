@@ -1,0 +1,214 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Paripatra API",
+    "summary": "Nepal government notices, Loksewa vacancies, tenders and NEPSE IPO/FPO headlines as JSON.",
+    "description": "Paripatra (परिपत्र) republishes headlines from nepal.gov.np (Government of Nepal) and Sharesansar IPO/FPO coverage through same-origin, unauthenticated GET endpoints. Successful responses are cached for 5 minutes (Cache-Control: public, max-age=300, s-maxage=300) — poll at most every 5 minutes. If the upstream cannot be reached, endpoints return 502 with {\"error\": \"...\"}; other upstream HTTP failures pass their status through and are not cached. Retry with backoff either way. For the human/agent guide see /llms.txt; for the section landing pages see /, /?feed=ipo, /?feed=loksewa and /?department=Tender. Always link the original source given in each item's url/fileUrl field.",
+    "version": "1.0.0",
+    "contact": { "name": "Paripatra" },
+    "x-keywords": [
+      "Nepal government notices",
+      "nepal.gov.np updates",
+      "Loksewa Aayog notices",
+      "PSC Nepal jobs",
+      "sarkari jagir",
+      "Nepal e-GP tenders",
+      "NRB directives",
+      "NEPSE IPO news",
+      "MeroShare IPO",
+      "SEBON approvals",
+      "Sharesansar IPO/FPO"
+    ]
+  },
+  "servers": [{ "url": "/", "description": "Same origin as the Paripatra site. The API is not CORS-enabled; fetch server-side or from the same origin." }],
+  "externalDocs": {
+    "description": "Paripatra llms.txt — agent guide, keyword map and source list",
+    "url": "/llms.txt"
+  },
+  "paths": {
+    "/api/updates": {
+      "get": {
+        "summary": "Government of Nepal notices (nepal.gov.np)",
+        "description": "Approved notices from nepal.gov.np: Singha Durbar policy updates, cabinet decisions, ministry circulars and NRB directives. Use department=Tender for tender/procurement notices only (the same items filter the /?department=Tender landing page).",
+        "operationId": "getGovernmentUpdates",
+        "parameters": [
+          {
+            "name": "department",
+            "in": "query",
+            "required": false,
+            "description": "Department filter forwarded to nepal.gov.np. Known value: Tender.",
+            "schema": { "type": "string", "examples": ["Tender"] }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Opaque pagination cursor from a previous response's nextCursor.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Feed page",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FeedPage" },
+                "example": {
+                  "items": [
+                    {
+                      "id": "example-id",
+                      "title": "Example ministry circular",
+                      "titleEn": "Example ministry circular (English)",
+                      "content": "Short official summary text.",
+                      "status": "APPROVED",
+                      "publishedDate": "2026-12-10T00:00:00Z",
+                      "url": "https://nepal.gov.np/updates/example-id",
+                      "source": "Ministry of Example",
+                      "author": { "department": "Ministry of Example" },
+                      "likes": [],
+                      "attachments": []
+                    }
+                  ],
+                  "nextCursor": "abc123"
+                }
+              }
+            }
+          },
+          "502": { "$ref": "#/components/responses/UpstreamError" },
+          "default": { "$ref": "#/components/responses/UpstreamPassthrough" }
+        }
+      }
+    },
+    "/api/loksewa": {
+      "get": {
+        "summary": "Loksewa Aayog (PSC) notices",
+        "description": "Public Service Commission examination and vacancy notices (items may also be returned under the notices key). Page-based pagination for the /?feed=loksewa landing page.",
+        "operationId": "getLoksewaNotices",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "1-based page number.",
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notice page",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/LoksewaPage" }
+              }
+            }
+          },
+          "502": { "$ref": "#/components/responses/UpstreamError" },
+          "default": { "$ref": "#/components/responses/UpstreamPassthrough" }
+        }
+      }
+    },
+    "/api/ipo": {
+      "get": {
+        "summary": "NEPSE IPO/FPO news (Sharesansar)",
+        "description": "IPO/FPO headlines scraped/normalized from Sharesansar at request time (max 30 items): SEBON approvals, MeroShare issue and allotment schedules, and upcoming NEPSE listings. Backs the /?feed=ipo landing page.",
+        "operationId": "getIpoNews",
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Opaque pagination cursor from a previous response's nextCursor.",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Feed page",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/FeedPage" },
+                "example": {
+                  "items": [
+                    {
+                      "id": "https://www.sharesansar.com/newsdetail/example-ipo",
+                      "title": "Example company IPO approved by SEBON",
+                      "content": "",
+                      "publishedDate": "Wednesday, December 10, 2026",
+                      "url": "https://www.sharesansar.com/newsdetail/example-ipo",
+                      "source": "Sharesansar"
+                    }
+                  ],
+                  "nextCursor": null
+                }
+              }
+            }
+          },
+          "502": { "$ref": "#/components/responses/UpstreamError" },
+          "default": { "$ref": "#/components/responses/UpstreamPassthrough" }
+        }
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "UpstreamError": {
+        "description": "Upstream could not be reached (network failure or timeout); retry with backoff.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["error"],
+              "properties": { "error": { "type": "string" } }
+            },
+            "example": { "error": "Unable to reach the official updates feed." }
+          }
+        }
+      },
+      "UpstreamPassthrough": {
+        "description": "Upstream answered with a non-200 status; that status is forwarded and the response is not cached. Loksewa and IPO bodies are JSON {\"error\": \"...\"} with the upstream status; updates forwards the upstream body and Content-Type as-is (may be non-JSON). Retry with backoff.",
+        "content": { "*/*": { "schema": {} } }
+      }
+    },
+    "schemas": {
+      "FeedItem": {
+        "type": "object",
+        "description": "A normalized headline. Government items carry the full upstream shape; IPO items set only id/title/content/publishedDate/url/source.",
+        "properties": {
+          "id": { "type": "string" },
+          "uuid": { "type": "string" },
+          "title": { "type": "string", "description": "Headline, usually in Nepali (Devanagari)." },
+          "titleEn": { "type": "string", "description": "English title when the source provides one." },
+          "content": { "type": "string", "description": "Short official summary; empty for IPO items." },
+          "status": { "type": "string", "example": "APPROVED" },
+          "publishedDate": { "type": "string" },
+          "createdAt": { "type": "string" },
+          "url": { "type": "string", "format": "uri", "description": "Original source page — cite/link this." },
+          "fileUrl": { "type": "string", "format": "uri", "description": "Direct official document (PDF) URL when present." },
+          "source": { "type": "string", "example": "Sharesansar" },
+          "author": {
+            "type": "object",
+            "properties": { "department": { "type": "string" } }
+          },
+          "likes": { "type": "array", "items": {} },
+          "attachments": { "type": "array", "items": {} }
+        }
+      },
+      "FeedPage": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/FeedItem" } },
+          "nextCursor": { "type": ["string", "null"], "description": "Pass as ?cursor= for the next page; null when exhausted." }
+        }
+      },
+      "LoksewaPage": {
+        "type": "object",
+        "properties": {
+          "items": { "type": "array", "items": { "$ref": "#/components/schemas/FeedItem" } },
+          "notices": { "type": "array", "items": { "$ref": "#/components/schemas/FeedItem" }, "description": "Alternate key some upstream responses use instead of items." },
+          "hasMore": { "type": "boolean" },
+          "nextCursor": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}
