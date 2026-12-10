@@ -1,17 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
   <style>
-    .mark { fill: #7B001F; }
+    .mark {
+      stroke: #7B001F;
+      stroke-width: 5.6;
+      stroke-linecap: butt;
+      stroke-linejoin: miter;
+      stroke-miterlimit: 10;
+    }
     @media (prefers-color-scheme: dark) {
-      .mark { fill: #FFB3B5; }
+      .mark { stroke: #FFB3B5; }
     }
   </style>
-  <rect
-    class="mark"
-    x="4"
-    y="4"
-    width="24"
-    height="24"
-    rx="9.6"
-    transform="rotate(45 16 16)"
-  />
+  <defs>
+    <clipPath id="fav-cut">
+      <polygon points="34,14 92,14 92,82.3 12,82.3 12,32 24.5,32" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#fav-cut)">
+    <path class="mark" d="M 29 20 L 68 20 L 80 41 L 67.5 62.5 L 44.5 62.5 L 34.4 80" />
+    <path class="mark" d="M 25 28 L 63.5 28 L 71 41 L 63 54.5 L 38 54.5 L 23.6 80" />
+    <path class="mark" d="M 29.5 44 L 25 36.5 L 58.5 36.5 L 61.5 41.5 L 58 47 L 33.5 47 L 19 72.5 L 23 79.5 L 36.2 79.5" />
+  </g>
 </svg>

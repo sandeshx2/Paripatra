@@ -201,12 +201,64 @@ button {
 }
 
 .folio-brand-mark {
-  width: 10px;
-  height: 10px;
-  border-radius: var(--radius-sm);
-  background-color: var(--primary);
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
-  transform: rotate(45deg);
+  color: var(--primary);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.folio-brand-stroke {
+  stroke: currentColor;
+  stroke-width: 5.6;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 10;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.folio-brand:hover .folio-brand-mark,
+.folio-brand:focus-visible .folio-brand-mark {
+  transform: scale(1.06);
+}
+
+.folio-brand:hover .folio-brand-stroke,
+.folio-brand:focus-visible .folio-brand-stroke {
+  animation: folio-brand-draw 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.folio-brand:hover .folio-brand-stroke--2,
+.folio-brand:focus-visible .folio-brand-stroke--2 {
+  animation-delay: 80ms;
+}
+
+.folio-brand:hover .folio-brand-stroke--3,
+.folio-brand:focus-visible .folio-brand-stroke--3 {
+  animation-delay: 160ms;
+}
+
+@keyframes folio-brand-draw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folio-brand-mark {
+    transition: none;
+  }
+  .folio-brand:hover .folio-brand-mark,
+  .folio-brand:focus-visible .folio-brand-mark {
+    transform: none;
+  }
+  .folio-brand:hover .folio-brand-stroke,
+  .folio-brand:focus-visible .folio-brand-stroke {
+    animation: none;
+  }
 }
 
 .folio-brand-title {

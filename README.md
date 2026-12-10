@@ -1,4 +1,4 @@
-# Nepal Updates
+# Paripatra
 
 A TypeScript and React news reader for public updates from nepal.gov.np and IPO/FPO news from Sharesansar.
 
