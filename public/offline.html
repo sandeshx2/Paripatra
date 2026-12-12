@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ne">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#7B001F" />
+    <title>Paripatra — offline</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      :root { color-scheme: light dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: #F7F9FB;
+        color: #191C1E;
+        text-align: center;
+      }
+      @media (prefers-color-scheme: dark) {
+        body { background: #101415; color: #E0E3E5; }
+      }
+      main { max-width: 420px; }
+      img { width: 64px; height: 64px; }
+      h1 { font-size: 22px; margin: 16px 0 8px; }
+      p { margin: 0 0 20px; line-height: 1.55; opacity: 0.8; }
+      button {
+        border: 0;
+        border-radius: 9999px;
+        padding: 10px 22px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        background: #7B001F;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icon-192.png" alt="" width="64" height="64" />
+      <h1>इन्टरनेट जडान छैन</h1>
+      <p>
+        You are offline and Paripatra has no cached copy of this page yet.
+        Reconnect and try again — saved headlines stay on this device.
+      </p>
+      <button type="button" onclick="location.reload()">फेरि प्रयास गर्नुहोस् · Retry</button>
+    </main>
+  </body>
+</html>

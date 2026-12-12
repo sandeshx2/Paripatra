@@ -20,6 +20,8 @@ import {
   Sun,
 } from 'lucide-react';
 import { StoryAccordion } from './components/StoryAccordion';
+import { InstallApp } from './components/InstallApp';
+import { initInstallCapture, registerServiceWorker } from './pwa';
 import {
   isCombinedFeedReady,
   resolveReadyFeedStatus,
@@ -1393,6 +1395,7 @@ function App() {
 
             <div className="topbar-utilities">
               <span className="edition-stamp">{editionTimeText}</span>
+              <InstallApp />
               <button
                 type="button"
                 className="icon-circle-btn"
@@ -1640,4 +1643,8 @@ function App() {
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Missing #root mount point');
+// Capture `beforeinstallprompt` before first render (it fires once, around
+// page load) and register the service worker (production builds only).
+initInstallCapture();
+registerServiceWorker();
 createRoot(rootElement).render(<App />);

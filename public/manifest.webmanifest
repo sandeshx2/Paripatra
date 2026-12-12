@@ -7,14 +7,52 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#F7F9FB",
   "theme_color": "#7B001F",
   "categories": ["news", "productivity"],
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "Top briefings",
+      "short_name": "Top",
+      "description": "Latest Nepal government notices in one feed",
+      "url": "/",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "NEPSE IPO news",
+      "short_name": "IPO",
+      "description": "SEBON approvals, MeroShare schedules and IPO/FPO filings",
+      "url": "/?feed=ipo",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Loksewa notices",
+      "short_name": "Loksewa",
+      "description": "Public Service Commission job and exam notices",
+      "url": "/?feed=loksewa",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Government tenders",
+      "short_name": "Tenders",
+      "description": "e-GP / Bolpatra procurement notices",
+      "url": "/?department=Tender",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
   "icons": [
     {
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
       "purpose": "any"
     },
     {

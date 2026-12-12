@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   DEFAULT_SITE_URL,
@@ -60,6 +61,52 @@ function seoDiscoveryFiles(): Plugin {
   };
 }
 
+/**
+ * Emits the service worker at /sw.js from sw.template.js, replacing the
+ * BUILD_ASSETS token with this build's hashed JS/CSS outputs so the
+ * worker precaches the real app assets (a static public/sw.js cannot
+ * know their content-hashed names, and runtime-only caching leaves a
+ * first visit blank when offline). Dev serves the template unchanged
+ * (registration is production-only in src/pwa.ts, but the endpoint
+ * stays smoke-testable). dist/sw.js is served with max-age=0 via
+ * vercel.json so worker updates propagate immediately.
+ */
+const SW_ASSETS_TOKEN = '/*__PWA_BUILD_ASSETS__*/[]';
+
+function pwaServiceWorker(): Plugin {
+  let template = '';
+  const render = (buildAssets: string[]) =>
+    template.replace(SW_ASSETS_TOKEN, JSON.stringify(buildAssets));
+  return {
+    name: 'pwa-service-worker',
+    configResolved() {
+      template = readFileSync(new URL('./sw.template.js', import.meta.url), 'utf8');
+    },
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const pathname = new URL(request.url || '/', 'http://localhost').pathname;
+        if (pathname !== '/sw.js') return next();
+        response.statusCode = 200;
+        response.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+        response.setHeader('Cache-Control', 'no-cache');
+        response.end(template);
+      });
+    },
+    generateBundle(_options, bundle) {
+      const buildAssets = Object.values(bundle)
+        .map((entry) => entry.fileName)
+        .filter((fileName) => /^assets\/.*\.(?:js|css)$/.test(fileName))
+        .sort()
+        .map((fileName) => `/${fileName}`);
+      const source = render(buildAssets);
+      if (source === template) {
+        throw new Error('pwaServiceWorker: BUILD_ASSETS token not found in sw.template.js');
+      }
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source });
+    },
+  };
+}
+
 function governmentUpdatesProxy(): Plugin {
   return {
     name: 'government-updates-proxy',
@@ -103,7 +150,7 @@ function governmentUpdatesProxy(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), seoDiscoveryFiles(), governmentUpdatesProxy()],
+  plugins: [react(), seoDiscoveryFiles(), pwaServiceWorker(), governmentUpdatesProxy()],
   server: { proxy: { '/api/price-watcher': 'http://127.0.0.1:4179' } },
   build: {
     rollupOptions: {
