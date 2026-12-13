@@ -37,6 +37,54 @@ test('index.html carries SEO head tags, social cards and parseable JSON-LD', asy
   assert.deepEqual(types.sort(), ['ItemList', 'Organization', 'WebApplication', 'WebSite']);
 });
 
+test('faq.html is a crawlable FAQ page at the clean /faq route', async () => {
+  const faq = await read('faq.html');
+  const faqPage = SEO_PAGES.find((page) => page.key === 'faq');
+  assert.ok(faqPage, 'FAQ is registered in SEO_PAGES (sitemap + llms.txt)');
+  assert.equal(faqPage.path, '/faq');
+
+  // Static head mirrors SEO_PAGES; canonical keeps the clean route.
+  assert.match(faq, new RegExp(`<link rel="canonical" href="%SITE_URL%/faq" />`));
+  assert.match(faq, /<meta\s+name="description"[^>]*content="[^"]*Short answers about Paripatra[^"]*"/s);
+  assert.doesNotMatch(faq, /name="robots" content="noindex/);
+  assert.match(faq, /<h1>Frequently asked questions<\/h1>/);
+  assert.match(faq, /href="\/\?feed=loksewa"/, 'links the Loksewa feed');
+  assert.match(faq, /href="\/\?feed=ipo"/, 'links the IPO feed');
+  assert.match(faq, /href="\/\?department=Tender"/, 'links the tenders view');
+
+  // FAQPage JSON-LD parses and mirrors the visible questions.
+  const ldJson = faq.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(ldJson, 'FAQPage JSON-LD present');
+  const schema = JSON.parse(ldJson[1]);
+  assert.equal(schema['@type'], 'FAQPage');
+  assert.equal(schema.mainEntity.length, 5, 'five short questions remain after removals');
+  for (const question of schema.mainEntity) {
+    assert.equal(question['@type'], 'Question');
+    assert.ok(question.name.length > 0, 'question text present');
+    assert.ok(question.acceptedAnswer.text.length > 0, 'answer text present');
+    assert.ok(faq.includes(question.name), `visible heading mirrors schema: ${question.name}`);
+  }
+
+  // Clean-route wiring: Vercel rewrite + Vite dev/preview input entry.
+  const vercel = JSON.parse(await read('vercel.json'));
+  assert.deepEqual(vercel.rewrites, [{ source: '/faq', destination: '/faq.html' }]);
+  const viteConfig = await read('vite.config.ts');
+  assert.match(viteConfig, /faqCleanRoute/, 'dev/preview serve /faq locally');
+  assert.match(viteConfig, /\.\/faq\.html/, 'faq.html is a Vite build entry');
+
+  // Home page links to /faq for discovery (footer is React-rendered;
+  // the noscript nav + ItemList are the static equivalents).
+  const index = await read('index.html');
+  assert.match(index, /href="\/faq"/, 'noscript nav links /faq');
+  assert.match(index, /%SITE_URL%\/faq/, 'ItemList structured data lists /faq');
+  const main = await read('src/main.tsx');
+  assert.match(main, /<a href="\/faq">FAQ<\/a>/, 'footer links /faq beside GitHub');
+
+  // Sitemap + llms.txt pick /faq up from SEO_PAGES automatically.
+  const sitemap = buildSitemapXml('https://paripatra.example.com');
+  assert.ok(sitemap.includes('<loc>https://paripatra.example.com/faq</loc>'), 'sitemap lists /faq');
+});
+
 test('generated robots/sitemap/llms/catalog cover search + AI crawlers', () => {
   const siteUrl = 'https://paripatra.example.com';
 
@@ -199,4 +247,11 @@ test('built dist output substitutes configured site URL and emits discovery file
 
   const distCatalog = JSON.parse(await read('dist/.well-known/api-catalog'));
   assert.ok(Array.isArray(distCatalog.linkset));
+
+  // The /faq rewrite target is built with %SITE_URL% substituted.
+  const distFaq = await read('dist/faq.html');
+  assert.doesNotMatch(distFaq, /%SITE_URL%/);
+  assert.match(distFaq, new RegExp(`<link rel="canonical" href="${escapedBase}/faq" />`));
+  assert.match(distFaq, /<h1>Frequently asked questions<\/h1>/);
+  assert.ok(distSitemap.includes(`<loc>${expectedBase}/faq</loc>`), 'built sitemap lists /faq');
 });

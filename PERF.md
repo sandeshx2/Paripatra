@@ -76,6 +76,34 @@ was available to quantify its exact effect on LCP. The main JS entry grew by
 about 2.90 kB gzip versus baseline; the removed WOFF2 is about 395 times larger
 than that increase.
 
+## Session additions (PWA icons, /faq, Nepali calendar)
+
+Measured with `vite build` + gzip (Python `gzip.compress`, Node 24), HEAD
+`5c23ef6` baseline via a detached worktree vs the working tree:
+
+| Asset | HEAD | After | Delta |
+| --- | ---: | ---: | ---: |
+| All JS gzip | 86,436 B (84.41 KiB) | 89,606 B (87.51 KiB) | +3,170 B (+3.7%) |
+| CSS gzip | 4,244 B (4.14 KiB) | 5,225 B (5.10 KiB) | +981 B |
+
+Both remain inside the test-enforced budgets (JS < 100 KiB, CSS < 10 KiB
+gzipped) with ~12.5 KiB JS headroom. The Nepali Calendar API
+(`calender.sandeshx2.com`) measured from this environment at ~64 ms
+median for `/v1/today` (405 B, n=5) and ~70 ms for a month calendar
+(2,128 B, n=3); up to 42 day cells are formatted per calendar render.
+
+Formatter reuse in `src/nepali-calendar.ts`: constructing a fresh
+`Intl.DateTimeFormat` per formatted cell measured 1.586 ms median
+(p95 2.086 ms) per 42 cells vs 0.040 ms (p95 0.067 ms) with a cached
+formatter (21 passes, warm-up excluded, Node 24) — kept, following the
+formatter-reuse pattern above.
+
+| Idea | Baseline → Result | Verdict | Why |
+| --- | --- | --- | --- |
+| Static-import the calendar widget | JS 84.41 → 87.51 KiB gzip | kept | Above-fold dateline needs its height at first paint; lazy-loading to save ~3 KiB would shift the search row/feed down (CLS) for a chunk request. |
+| Cache `Intl.DateTimeFormat` per options shape | 1.586 → 0.040 ms per 42 cells | kept | ~40× on the measured path, identical output, tests green. |
+| Precache `/faq.html` + `/icon.svg` in the SW | +~13 KB raw at SW install | kept | One-time install fetch; no runtime request-count change. FAQ has no bundled JS. |
+
 ## Reproduce
 
 ```sh

@@ -105,15 +105,18 @@ test('StoryAccordion renders saved state, singular attachment, custom content, a
 });
 
 test('HTML entrypoints and serverless endpoint contracts hold', async () => {
-  const [indexHtml, feedFrameHtml, vercelEndpoints] = await Promise.all([
+  const [indexHtml, feedFrameHtml, faqHtml, vercelEndpoints] = await Promise.all([
     readFile(new URL('../index.html', import.meta.url), 'utf8'),
     readFile(new URL('../feed-frame.html', import.meta.url), 'utf8'),
+    readFile(new URL('../faq.html', import.meta.url), 'utf8'),
     readdir(new URL('../api/', import.meta.url)),
   ]);
 
   assert.match(indexHtml, /<html[^>]*\blang="ne"/);
   assert.match(indexHtml, /<div id="root"><\/div>/);
   assert.match(feedFrameHtml, /<main class="feed"[^>]*>/);
+  assert.match(faqHtml, /<html[^>]*\blang="ne"/);
+  assert.match(faqHtml, /<main>[\s\S]*<h1>Frequently asked questions<\/h1>/);
 
   assert.deepEqual(vercelEndpoints.sort(), ['ipo.ts', 'loksewa.ts', 'updates.ts']);
 });

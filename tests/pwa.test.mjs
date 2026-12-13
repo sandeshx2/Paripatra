@@ -20,6 +20,16 @@ test('manifest is installable: identity, display, icons and shortcuts', async ()
   assert.ok(['standalone', 'fullscreen', 'minimal-ui'].includes(manifest.display));
   assert.match(manifest.theme_color, /^#[0-9a-f]{6}$/i);
   assert.match(manifest.background_color, /^#[0-9a-f]{6}$/i);
+  // Installed-app icon is a white logo on black (splash matches it); the
+  // transparent maroon browser-tab favicon must not be the manifest icon.
+  assert.equal(manifest.background_color, '#000000', 'splash matches the black installed icon');
+  assert.ok(
+    manifest.icons.some((icon) => icon.src === '/icon.svg'),
+    'manifest SVG icon is the black-background /icon.svg, not favicon.svg',
+  );
+  const iconSvg = await read('public/icon.svg');
+  assert.match(iconSvg, /<rect[^>]+fill="#000000"/, 'icon.svg has a black background');
+  assert.match(iconSvg, /stroke:\s*#FFFFFF/, 'icon.svg logo strokes are white');
   assert.equal(manifest.prefer_related_applications, false);
 
   const sizes = manifest.icons.map((icon) => icon.sizes);
@@ -148,7 +158,9 @@ test('pure detection helpers classify iOS and standalone correctly', async () =>
 test('built dist includes the service worker, offline page and manifest', async () => {
   // `npm test` runs the production build before these tests.
   const distSw = await read('dist/sw.js');
-  assert.match(distSw, /paripatra-v2/);
+  assert.match(distSw, /paripatra-v4/);
+  assert.ok(distSw.includes('/icon.svg'), 'precaches the black-background SVG icon');
+  assert.ok(distSw.includes('/faq.html'), 'precaches the FAQ page for offline visits');
   assert.doesNotMatch(distSw, /__PWA_BUILD_ASSETS__/, 'token replaced at build time');
   // The emitted worker precaches this build's hashed JS/CSS (and those
   // files really exist in dist), so even a first visit works offline.

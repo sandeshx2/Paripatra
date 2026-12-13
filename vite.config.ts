@@ -94,6 +94,13 @@ function pwaServiceWorker(): Plugin {
     },
     generateBundle(_options, bundle) {
       const buildAssets = Object.values(bundle)
+        // Skip whitespace-only chunks: Vite does not emit the empty facade
+        // chunk of the script-less faq.html entry, so precaching it would
+        // fetch a 404 asset URL on every install.
+        .filter(
+          (entry) =>
+            entry.type === 'asset' || (entry.type === 'chunk' && entry.code.trim().length > 0),
+        )
         .map((entry) => entry.fileName)
         .filter((fileName) => /^assets\/.*\.(?:js|css)$/.test(fileName))
         .sort()
@@ -103,6 +110,40 @@ function pwaServiceWorker(): Plugin {
         throw new Error('pwaServiceWorker: BUILD_ASSETS token not found in sw.template.js');
       }
       this.emitFile({ type: 'asset', fileName: 'sw.js', source });
+    },
+  };
+}
+
+/**
+ * Serves the static FAQ entry (faq.html) at the clean /faq route locally:
+ * dev renders it through transformIndexHtml (so %SITE_URL% substitution
+ * and HMR match production), preview serves the built dist/faq.html.
+ * Production gets the same mapping from the vercel.json rewrite
+ * (/faq -> /faq.html), so crawlers and visitors see one canonical URL.
+ */
+function faqCleanRoute(): Plugin {
+  const isFaqRequest = (url: string | undefined) =>
+    new URL(url || '/', 'http://localhost').pathname === '/faq';
+  return {
+    name: 'faq-clean-route',
+    configureServer(server) {
+      server.middlewares.use(async (request, response, next) => {
+        if (!isFaqRequest(request.url)) return next();
+        response.statusCode = 200;
+        response.setHeader('Content-Type', 'text/html; charset=utf-8');
+        // Read fresh per request so edits to faq.html show up without a
+        // dev-server restart (a cached copy served the pre-edit page).
+        const template = readFileSync(new URL('./faq.html', import.meta.url), 'utf8');
+        response.end(await server.transformIndexHtml('/faq.html', template, request.originalUrl));
+      });
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((request, response, next) => {
+        if (!isFaqRequest(request.url)) return next();
+        response.statusCode = 200;
+        response.setHeader('Content-Type', 'text/html; charset=utf-8');
+        response.end(readFileSync(new URL('./dist/faq.html', import.meta.url), 'utf8'));
+      });
     },
   };
 }
@@ -150,13 +191,14 @@ function governmentUpdatesProxy(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), seoDiscoveryFiles(), pwaServiceWorker(), governmentUpdatesProxy()],
+  plugins: [react(), seoDiscoveryFiles(), pwaServiceWorker(), faqCleanRoute(), governmentUpdatesProxy()],
   server: { proxy: { '/api/price-watcher': 'http://127.0.0.1:4179' } },
   build: {
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         feedFrame: fileURLToPath(new URL('./feed-frame.html', import.meta.url)),
+        faq: fileURLToPath(new URL('./faq.html', import.meta.url)),
       },
     },
   },

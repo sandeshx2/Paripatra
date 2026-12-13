@@ -9,7 +9,6 @@ import React, {
 import { createRoot } from 'react-dom/client';
 import {
   ArrowUp,
-  ArrowUpRight,
   Bookmark,
   ChevronDown,
   FileText,
@@ -21,6 +20,7 @@ import {
 } from 'lucide-react';
 import { StoryAccordion } from './components/StoryAccordion';
 import { InstallApp } from './components/InstallApp';
+import { NepaliCalendar } from './components/NepaliCalendar';
 import { initInstallCapture, registerServiceWorker } from './pwa';
 import {
   isCombinedFeedReady,
@@ -1447,6 +1447,9 @@ function App() {
             )}
           </header>
 
+          {/* Nepali Calendar: today in Nepal at a glance, expands to BS month grid */}
+          <NepaliCalendar />
+
           {/* Quiet Search Row */}
           <div className="folio-search-row">
             <label className="search-field">
@@ -1606,12 +1609,11 @@ function App() {
             </span>
             <div className="folio-footer-links">
               <a href="https://github.com/sandeshx2/paripatra" target="_blank" rel="noreferrer">
-                <span>GitHub</span>
-                <ArrowUpRight className="ui-icon" aria-hidden="true" />
+                GitHub
               </a>
+              <a href="/faq">FAQ</a>
               <a href={externalFeedUrl} target="_blank" rel="noreferrer">
-                <span>Open original feed</span>
-                <ArrowUpRight className="ui-icon" aria-hidden="true" />
+                Open original feed
               </a>
             </div>
           </footer>

@@ -31,8 +31,9 @@ export function absoluteUrl(siteUrl, path) {
 
 /**
  * Indexable landing pages. Paths mirror the query-param routing in
- * src/main.tsx (syncUrlParams / getInitialRouteState). The personal
- * "saved" view is deliberately excluded (it is noindex at runtime).
+ * src/main.tsx (syncUrlParams / getInitialRouteState), except 'faq',
+ * which is the static faq.html entry served at the clean /faq route.
+ * The personal "saved" view is deliberately excluded (noindex runtime).
  */
 export const SEO_PAGES = [
   {
@@ -78,5 +79,18 @@ export const SEO_PAGES = [
       'Nepal government tender notices from e-GP / Bolpatra and federal procurement portals: construction, supply and service contracts with deadlines and documents.',
     keywords:
       'Nepal government tender notice, e-GP tender Nepal, Bolpatra tenders, procurement notice Nepal, सार्वजनिक खरिद सूचना, टेन्डर सूचना',
+  },
+  {
+    // Static crawlable page (faq.html, served at /faq) — keep its
+    // <title>/description in sync with the strings below.
+    key: 'faq',
+    path: '/faq',
+    priority: '0.7',
+    changefreq: 'monthly',
+    title: 'FAQ — Nepal Govt Notices, Loksewa, Tenders, IPO News | Paripatra',
+    description:
+      'Short answers about Paripatra: what it is, where its Nepal government notices, Loksewa vacancies, e-GP tenders and NEPSE IPO headlines come from, how to read Nepali notices in English with Chrome Translate, whether it is official, and how to install it as an app.',
+    keywords:
+      'Paripatra FAQ, Nepal government notices FAQ, Loksewa Aayog notices, sarkari jagir, e-GP tenders Nepal, NEPSE IPO news, MeroShare IPO, SEBON approvals, नेपाली सरकारी सूचना प्रश्नोत्तर',
   },
 ];

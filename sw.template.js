@@ -20,7 +20,7 @@
  *   - Other same-origin GETs (icons, manifest, images): cache-first.
  *   - Non-GET and cross-origin requests are left to the browser.
  */
-const CACHE_VERSION = 'paripatra-v2';
+const CACHE_VERSION = 'paripatra-v4';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const API_CACHE = `${CACHE_VERSION}-api`;
@@ -34,8 +34,10 @@ const PRECACHE_URLS = [
   ...BUILD_ASSETS,
   APP_SHELL_URL,
   OFFLINE_URL,
+  '/faq.html',
   '/manifest.webmanifest',
   '/favicon.svg',
+  '/icon.svg',
   '/icon-180.png',
   '/icon-192.png',
   '/icon-512.png',

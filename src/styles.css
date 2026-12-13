@@ -1,5 +1,6 @@
 :root {
   --primary: #7B001F;
+  --cal-holiday: #C81E1E;
   --on-primary: #FFFFFF;
   --primary-container: #9E1B32;
   --on-primary-container: #FFFFFF;
@@ -59,6 +60,7 @@
 html.dark,
 html[data-theme='dark'] {
   --primary: #FFB3B5;
+  --cal-holiday: #FF5252;
   --on-primary: #680019;
   --primary-container: #9E1B32;
   --on-primary-container: #FFEDEC;
@@ -723,6 +725,455 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+/* Nepali Calendar (see src/components/NepaliCalendar.tsx): a slim
+   "today in Nepal" bar above the search row that expands in place into
+   the BS month grid. Colours/radii/spacing reuse the story-card tokens. */
+.nepali-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-sm);
+  /* Mirror the search row's tightening so header/calendar/search gaps
+     are even (16px) instead of 32px above and 16px below. */
+  margin-top: -16px;
+}
+
+.nepali-calendar-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gutter-sm);
+}
+
+.nepali-calendar-bar {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: var(--gutter-sm);
+  width: 100%;
+  min-height: 36px;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+  background-color: var(--story-card-bg);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--ease-state);
+}
+
+.nepali-calendar-bar:hover:not(:disabled) {
+  background-color: var(--story-hover-bg);
+}
+
+.nepali-calendar-bar:disabled {
+  cursor: default;
+  color: var(--on-surface-variant);
+}
+
+.nepali-calendar-bar:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.nepali-cal-bar-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background-color: var(--surface-container);
+  color: var(--primary);
+}
+
+.nepali-cal-bar-icon .ui-icon {
+  font-size: 15px;
+}
+
+.nepali-cal-bar-texts {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.nepali-cal-bar-title {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 17px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nepali-cal-bar-sep {
+  margin: 0 2px;
+  color: var(--on-surface-variant);
+}
+
+.nepali-cal-bar-ne {
+  color: var(--on-surface-variant);
+  font-weight: 500;
+}
+
+.nepali-cal-bar-sub {
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nepali-cal-bar-chevron {
+  flex-shrink: 0;
+  color: var(--on-surface-variant);
+  font-size: 18px;
+  transition: transform var(--ease-enter);
+}
+
+.nepali-calendar-bar[aria-expanded='true'] .nepali-cal-bar-chevron {
+  transform: rotate(180deg);
+}
+
+.nepali-cal-retry-btn {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+}
+
+.nepali-cal-retry-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.nepali-calendar-panel {
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background-color: var(--story-card-bg);
+  animation: nepaliCalendarIn 220ms var(--ease-enter) both;
+}
+
+@keyframes nepaliCalendarIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.nepali-cal-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--gutter-sm);
+  margin-bottom: var(--gutter-sm);
+}
+
+.nepali-cal-nav-btn {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+}
+
+.nepali-cal-nav-btn .ui-icon {
+  font-size: 16px;
+}
+
+.nepali-cal-nav-btn:disabled {
+  cursor: not-allowed;
+}
+
+.nepali-cal-provisional {
+  margin: 0 0 var(--gutter-sm);
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--on-surface-variant);
+  text-align: center;
+}
+
+.nepali-cal-title {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nepali-cal-title-ne {
+  margin-left: 6px;
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nepali-cal-today-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  color: var(--primary);
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--ease-state),
+    border-color var(--ease-state);
+}
+
+.nepali-cal-today-btn:hover {
+  background-color: var(--story-hover-bg);
+  border-color: var(--primary);
+}
+
+.nepali-cal-today-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.nepali-cal-today-btn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.nepali-cal-grid {
+  animation: nepaliCalFade 220ms var(--ease-enter) backwards;
+}
+
+.nepali-cal-grid[data-direction='1'] {
+  animation-name: nepaliCalNext;
+}
+
+.nepali-cal-grid[data-direction='-1'] {
+  animation-name: nepaliCalPrev;
+}
+
+@keyframes nepaliCalFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nepaliCalNext {
+  from {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nepaliCalPrev {
+  from {
+    opacity: 0;
+    transform: translate3d(-12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.nepali-cal-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  table-layout: fixed;
+}
+
+.nepali-cal-table th {
+  padding: 0 0 2px;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+}
+
+.nepali-cal-table th.is-saturday {
+  color: var(--cal-holiday);
+}
+
+.nepali-cal-table th abbr {
+  text-decoration: none;
+}
+
+.nepali-cal-table td {
+  padding: 0;
+}
+
+.nepali-cal-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 100%;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-default);
+  background-color: transparent;
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--ease-state),
+    box-shadow var(--ease-state),
+    color var(--ease-state);
+}
+
+.nepali-cal-day:hover {
+  background-color: var(--story-hover-bg);
+}
+
+.nepali-cal-day:focus-visible {
+  /* Outline, not box-shadow: the inset selection ring owns the shadow,
+     so the focus ring must not be overridden on the selected cell. */
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.nepali-cal-day.is-saturday,
+.nepali-cal-day.has-holiday {
+  color: var(--cal-holiday);
+}
+
+.nepali-cal-day-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background-color: currentColor;
+}
+
+/* Non-colour cue for Saturdays (weekly holiday) when no named holiday
+   dot is present. */
+.nepali-cal-day-bar {
+  width: 10px;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background-color: currentColor;
+}
+
+.nepali-cal-day.is-today {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+}
+
+.nepali-cal-day.is-today:hover {
+  background-color: var(--primary);
+}
+
+.nepali-cal-day.is-selected {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.nepali-cal-day.is-today.is-selected {
+  box-shadow: inset 0 0 0 2px var(--on-primary);
+}
+
+.nepali-cal-detail {
+  min-height: 16px;
+  margin: var(--gutter-sm) 0 0;
+  padding-top: var(--gutter-sm);
+  border-top: 1px solid var(--outline-variant);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--on-surface-variant);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+
+.nepali-cal-detail-holiday {
+  color: var(--cal-holiday);
+  font-weight: 600;
+}
+
+.nepali-cal-detail-holiday-link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.nepali-cal-detail-holiday-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.nepali-cal-detail-holiday-link:focus-visible {
+  outline: none;
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.nepali-cal-detail-relative {
+  color: var(--on-surface);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nepali-cal-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gutter-sm);
+  padding: 16px 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--on-surface-variant);
+  text-align: center;
+}
+
+.nepali-cal-status p {
+  margin: 0;
+}
+
+@media (max-width: 479px) {
+  .nepali-calendar-panel {
+    padding: 10px;
+  }
+
+  .nepali-cal-day {
+    height: 32px;
+    font-size: 12px;
+  }
+}
+
 /* Feed List */
 .feed-panel {
   display: flex;
@@ -1120,14 +1571,15 @@ button {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--gutter-md);
+  gap: var(--gutter-lg);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .folio-footer a {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  color: var(--primary);
+  color: var(--on-surface);
   text-decoration: none;
   font-weight: 500;
 }
@@ -1244,11 +1696,17 @@ button {
   .icon-circle-btn,
   .story-summary,
   .save-story-btn,
-  .scroll-top-btn {
+  .scroll-top-btn,
+  .nepali-calendar-bar,
+  .nepali-cal-bar-chevron,
+  .nepali-cal-day,
+  .nepali-cal-today-btn {
     transition: none;
   }
   .spin,
   .skeleton-line,
+  .nepali-calendar-panel,
+  .nepali-cal-grid,
   .topic-filter-wrap,
   .feed-stage.is-exiting,
   .feed-stage.is-entering,

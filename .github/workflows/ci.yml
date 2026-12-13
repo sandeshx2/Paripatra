@@ -1,8 +1,9 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
+  # No push trigger: pushes to main are already verified by deploy.yml
+  # (which gates the production deploy). Running CI there too duplicated
+  # the identical verify job on every push.
   pull_request:
     branches: [main]
   workflow_dispatch:
