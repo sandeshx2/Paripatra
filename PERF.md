@@ -8,8 +8,8 @@ constructed a second formatter for stories older than seven days. It now reuses
 one formatter per date format. The standalone feed frame also reuses a
 module-level date formatter.
 
-The benchmark uses Node 22.23.1 on Linux x64, five warm-up passes, and 21 timed
-passes per sample. It normalizes synthetic 30-, 250-, and 1,000-item feeds and
+The benchmark uses Node 22.23.1 on Linux x64, five warm-up passes, and 63 timed
+passes per sample (three pooled rounds of 21) to damp single-spike noise. It normalizes synthetic 30-, 250-, and 1,000-item feeds and
 reports median and p95 elapsed time around synchronous work. Its current fixtures
 are one and 90 days old; the recorded A/B run used five and 96 days. Both sets
 exercise the same relative-date branches. Fetching, React rendering, browser
@@ -110,7 +110,17 @@ formatter-reuse pattern above.
 npm test
 npm run typecheck
 npm run perf:bench
+npm run perf:score
 ```
+
+`npm test` also runs the local performance-score guard. It measures feed
+normalization, cached calendar formatting, and production gzip sizes, then
+writes the baseline and run history to `PERF-SCORES.md` (gitignored). The first
+run saves the baseline; reruns compare against it and fail on asset growth,
+a >5x single-metric timing regression, or <80 composite/timing score. Use
+`PERF_UPDATE_BASELINE=1 npm run perf:score` to accept an intentional change.
+Set `PERF_SKIP_REAL=1` to skip only the real-benchmark test on a heavily
+loaded machine (the deterministic evaluator/history tests still run).
 
 `npm test` builds the production assets, checks date and normalization behavior,
 formatter reuse, recovered error status, request timeout behavior, combined-feed
