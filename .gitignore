@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# Local, machine-scoped performance score baseline + run history (written by tests).
+PERF-SCORES.md
 # Written only by standalone `node scripts/generate-seo.mjs`; the Vite
 # plugin owns the copies emitted into dist/ at build time.
 /public/robots.txt
