@@ -1,4 +1,4 @@
-# Paripatra
+# <img src="public/favicon.svg" width="40" height="40" align="center" alt=""> Paripatra
 
 A news reader for Nepal government notices, Loksewa vacancies, tenders, and IPO/FPO news (React + TypeScript + Vite).
 

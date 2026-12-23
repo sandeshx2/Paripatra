@@ -212,7 +212,7 @@ button {
 
 .folio-brand-stroke {
   stroke: currentColor;
-  stroke-width: 5.6;
+  stroke-width: 7;
   stroke-linecap: butt;
   stroke-linejoin: miter;
   stroke-miterlimit: 10;
@@ -233,11 +233,6 @@ button {
 .folio-brand:hover .folio-brand-stroke--2,
 .folio-brand:focus-visible .folio-brand-stroke--2 {
   animation-delay: 80ms;
-}
-
-.folio-brand:hover .folio-brand-stroke--3,
-.folio-brand:focus-visible .folio-brand-stroke--3 {
-  animation-delay: 160ms;
 }
 
 @keyframes folio-brand-draw {

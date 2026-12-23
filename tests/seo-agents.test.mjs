@@ -67,7 +67,7 @@ test('faq.html is a crawlable FAQ page at the clean /faq route', async () => {
 
   // Clean-route wiring: Vercel rewrite + Vite dev/preview input entry.
   const vercel = JSON.parse(await read('vercel.json'));
-  assert.deepEqual(vercel.rewrites, [{ source: '/faq', destination: '/faq.html' }]);
+  assert.ok(vercel.rewrites.some(rule => rule.source === '/faq' && rule.destination === '/faq.html'));
   const viteConfig = await read('vite.config.ts');
   assert.match(viteConfig, /faqCleanRoute/, 'dev/preview serve /faq locally');
   assert.match(viteConfig, /\.\/faq\.html/, 'faq.html is a Vite build entry');
@@ -90,7 +90,7 @@ test('generated robots/sitemap/llms/catalog cover search + AI crawlers', () => {
 
   const robots = buildRobotsTxt(siteUrl);
   assert.match(robots, /^User-agent: \*/m);
-  assert.match(robots, /Disallow: \/api\//);
+  assert.doesNotMatch(robots, /Disallow: \/api/);
   for (const bot of ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended']) {
     assert.match(robots, new RegExp(`User-agent: ${bot}\\nAllow: /`));
   }
@@ -254,4 +254,27 @@ test('built dist output substitutes configured site URL and emits discovery file
   assert.match(distFaq, new RegExp(`<link rel="canonical" href="${escapedBase}/faq" />`));
   assert.match(distFaq, /<h1>Frequently asked questions<\/h1>/);
   assert.ok(distSitemap.includes(`<loc>${expectedBase}/faq</loc>`), 'built sitemap lists /faq');
+});
+
+test('feed rewrites serve matching HTML before JavaScript runs', async () => {
+  const base = normalizeSiteUrl(process.env.VITE_SITE_URL) || DEFAULT_SITE_URL;
+  const { rewrites, headers } = JSON.parse(await read('vercel.json'));
+  assert.deepEqual(headers.find(rule => rule.source === '/api/(.*)').headers,
+    [{ key: 'X-Robots-Tag', value: 'noindex' }]);
+  for (const page of SEO_PAGES.filter(page => page.path.startsWith('/?'))) {
+    const [[key, value]] = new URL(page.path, base).searchParams;
+    const route = rewrites.find(rule => rule.source === '/' &&
+      rule.has.some(match => match.type === 'query' && match.key === key && match.value === value));
+    const html = await read('dist' + route.destination);
+    const title = page.title.replaceAll('&', '&amp;');
+    assert.ok(html.includes(`<title>${title}</title>`));
+    assert.match(html, /<div id="root"><\/div>/);
+    const fallback = html.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1];
+    assert.ok(fallback?.includes(`<h1>${title}</h1>`));
+    assert.ok(html.includes(`name="description"\n      content="${page.description}"`));
+    assert.deepEqual([...html.matchAll(/rel="canonical" href="([^"]+)"/g)].map(m => m[1]),
+      [base + page.path]);
+    assert.ok(html.includes(`property="og:url" content="${base}${page.path}"`));
+    assert.match(html, /<script type="module"[^>]*src="\/assets\//);
+  }
 });

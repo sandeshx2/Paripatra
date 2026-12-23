@@ -1298,28 +1298,16 @@ function App() {
                 fill="none"
                 aria-hidden="true"
               >
-                <defs>
-                  <clipPath id="paripatra-brand-cut">
-                    <polygon points="34,14 92,14 92,82.3 12,82.3 12,32 24.5,32" />
-                  </clipPath>
-                </defs>
-                <g clipPath="url(#paripatra-brand-cut)">
-                  <path
-                    className="folio-brand-stroke folio-brand-stroke--1"
-                    pathLength={1}
-                    d="M 29 20 L 68 20 L 80 41 L 67.5 62.5 L 44.5 62.5 L 34.4 80"
-                  />
-                  <path
-                    className="folio-brand-stroke folio-brand-stroke--2"
-                    pathLength={1}
-                    d="M 25 28 L 63.5 28 L 71 41 L 63 54.5 L 38 54.5 L 23.6 80"
-                  />
-                  <path
-                    className="folio-brand-stroke folio-brand-stroke--3"
-                    pathLength={1}
-                    d="M 29.5 44 L 25 36.5 L 58.5 36.5 L 61.5 41.5 L 58 47 L 33.5 47 L 19 72.5 L 23 79.5 L 36.2 79.5"
-                  />
-                </g>
+                <path
+                  className="folio-brand-stroke folio-brand-stroke--1"
+                  pathLength={1}
+                  d="M28 18H69L83 41 69 64H46L34 85"
+                />
+                <path
+                  className="folio-brand-stroke folio-brand-stroke--2"
+                  pathLength={1}
+                  d="M21 31H62L68 41 62 51H38L19 84"
+                />
               </svg>
               <span className="folio-brand-title">Paripatra</span>
             </a>

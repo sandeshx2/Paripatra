@@ -5,12 +5,33 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   DEFAULT_SITE_URL,
+  SEO_PAGES,
+  type SeoPage,
   buildApiCatalog,
   buildLlmsTxt,
   buildRobotsTxt,
   buildSitemapXml,
   normalizeSiteUrl,
 } from './scripts/generate-seo.mjs';
+
+// Reuse Vite's final HTML so each feed loads the same hashed JS and CSS.
+function feedHtml(html: string, page: SeoPage, siteUrl: string): string {
+  const escape = (value: string) =>
+    value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
+  const title = escape(page.title);
+  const description = escape(page.description);
+  const canonical = escape(siteUrl + page.path);
+  return html
+    .replace(/<title>.*?<\/title>/, () => `<title>${title}</title>`)
+    .replace(/(<link rel="canonical" href=")[^"]*"/, (_, prefix) => `${prefix}${canonical}"`)
+    .replace(/(<meta\s+(?:name|property)="((?:og:|twitter:)?(?:title|description)|og:url)"\s+content=")[^"]*"/g,
+      (_, prefix, key) => {
+        const value = key === 'og:url' ? canonical : key.endsWith('title') ? title : description;
+        return `${prefix}${value}"`;
+      })
+    .replace(/<header>[\s\S]*?<\/header>/, () =>
+      `<header><h1>${title}</h1><p>${description}</p></header>`);
+}
 
 /**
  * Emits the crawl/agent discovery files (robots.txt, sitemap.xml, llms.txt,
@@ -53,10 +74,25 @@ function seoDiscoveryFiles(): Plugin {
     transformIndexHtml(html) {
       return html.replaceAll('%SITE_URL%', siteUrl);
     },
-    generateBundle() {
-      for (const file of generatedFiles()) {
-        this.emitFile({ type: 'asset', fileName: file.fileName, source: file.source });
-      }
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        for (const file of generatedFiles()) {
+          this.emitFile({ type: 'asset', fileName: file.fileName, source: file.source });
+        }
+        const index = bundle['index.html'];
+        if (index?.type !== 'asset' || typeof index.source !== 'string') {
+          this.error('Missing built index.html for feed pages');
+        }
+        for (const page of SEO_PAGES) {
+          if (!page.path.startsWith('/?')) continue;
+          this.emitFile({
+            type: 'asset',
+            fileName: `${page.key}.html`,
+            source: feedHtml(index.source, page, siteUrl),
+          });
+        }
+      },
     },
   };
 }

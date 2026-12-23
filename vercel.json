@@ -1,7 +1,29 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/faq", "destination": "/faq.html" }],
+  "rewrites": [
+    { "source": "/faq", "destination": "/faq.html" },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "feed", "value": "ipo" }],
+      "destination": "/ipo.html"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "feed", "value": "loksewa" }],
+      "destination": "/loksewa.html"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "department", "value": "Tender" }],
+      "missing": [{ "type": "query", "key": "feed", "value": "saved" }],
+      "destination": "/tender.html"
+    }
+  ],
   "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    },
     {
       "source": "/(.*)",
       "headers": [

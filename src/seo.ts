@@ -7,9 +7,8 @@ import {
 import type { PrimaryFeed, TopicFilter } from './types';
 
 // Runtime SEO: keeps <title>, meta description, canonical and robots in sync
-// with the active feed view for JS-rendering clients. Crawlers that do not
-// execute JavaScript see the home metadata in index.html plus the <noscript>
-// section links.
+// with the active feed after client-side navigation. The build generates
+// matching initial metadata for every public feed URL.
 
 export { SITE_NAME };
 
