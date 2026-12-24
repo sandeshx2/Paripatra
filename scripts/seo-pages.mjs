@@ -33,7 +33,6 @@ export function absoluteUrl(siteUrl, path) {
  * Indexable landing pages. Paths mirror the query-param routing in
  * src/main.tsx (syncUrlParams / getInitialRouteState), except 'faq',
  * which is the static faq.html entry served at the clean /faq route.
- * The personal "saved" view is deliberately excluded (noindex runtime).
  */
 export const SEO_PAGES = [
   {

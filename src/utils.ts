@@ -1,6 +1,5 @@
 import type { BadgeVariant, RawFeedItem, StoryItem, TopicFilter } from './types';
 
-const SAVED_STORAGE_KEY = 'folio-nepal-saved-stories';
 let fullDateFormatter: Intl.DateTimeFormat | undefined;
 let shortDateFormatter: Intl.DateTimeFormat | undefined;
 
@@ -156,36 +155,4 @@ export function normalizeFeedItem(
     attachmentsCount: Array.isArray(raw.attachments) ? raw.attachments.length : 0,
     likesCount: Array.isArray(raw.likes) ? raw.likes.length : 0,
   };
-}
-
-export function loadSavedStories(): StoryItem[] {
-  try {
-    const raw = localStorage.getItem(SAVED_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter(
-        (item): item is StoryItem =>
-          typeof item === 'object' &&
-          item !== null &&
-          typeof (item as StoryItem).key === 'string' &&
-          typeof (item as StoryItem).title === 'string' &&
-          typeof (item as StoryItem).url === 'string',
-      )
-      .map((item) => ({
-        ...item,
-        url: sanitizeExternalUrl(item.url, 'https://nepal.gov.np/updates'),
-      }));
-  } catch {
-    return [];
-  }
-}
-
-export function persistSavedStories(stories: StoryItem[]): void {
-  try {
-    localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify(stories));
-  } catch {
-    // Saved headlines remain active in memory for this session.
-  }
 }

@@ -1,4 +1,5 @@
-export type PrimaryFeed = 'top' | 'latest' | 'ipo' | 'saved';
+export type AppSection = 'news' | 'reports';
+export type PrimaryFeed = 'top' | 'latest' | 'ipo';
 export type TopicFilter = 'all' | 'government' | 'tender' | 'loksewa' | 'ipo';
 export type FeedStatus = 'loading' | 'refreshing' | 'success' | 'error';
 export type BadgeVariant = 'policy' | 'ipo' | 'success';

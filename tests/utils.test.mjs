@@ -1,11 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  formatRelativeTime,
-  loadSavedStories,
-  normalizeFeedItem,
-  persistSavedStories,
-} from '../src/utils.ts';
+import { formatRelativeTime, normalizeFeedItem } from '../src/utils.ts';
 
 function withFixedNow(isoString, fn) {
   const originalNow = Date.now;
@@ -14,48 +9,6 @@ function withFixedNow(isoString, fn) {
     return fn();
   } finally {
     Date.now = originalNow;
-  }
-}
-
-function createMemoryStorage(overrides = {}) {
-  const store = new Map();
-  return {
-    getItem(key) {
-      if (overrides.getItem) return overrides.getItem(key);
-      return store.has(key) ? store.get(key) : null;
-    },
-    setItem(key, value) {
-      if (overrides.setItem) return overrides.setItem(key, value);
-      store.set(key, String(value));
-    },
-    removeItem(key) {
-      store.delete(key);
-    },
-    clear() {
-      store.clear();
-    },
-  };
-}
-
-function withMockLocalStorage(storage, fn) {
-  const original = globalThis.localStorage;
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: storage,
-    configurable: true,
-    writable: true,
-  });
-  try {
-    return fn(storage);
-  } finally {
-    if (original === undefined) {
-      delete globalThis.localStorage;
-    } else {
-      Object.defineProperty(globalThis, 'localStorage', {
-        value: original,
-        configurable: true,
-        writable: true,
-      });
-    }
   }
 }
 
@@ -194,59 +147,4 @@ test('normalizeFeedItem classifies department labels, tender promotion, and all 
     assert.equal(story.badgeVariant, variant);
     assert.equal(story.source, 'Sharesansar');
   });
-});
-
-test('loadSavedStories and persistSavedStories handle valid, corrupt, and unsafe storage data', () => {
-  withMockLocalStorage(createMemoryStorage(), () => {
-    assert.deepEqual(loadSavedStories(), []);
-
-    const validStory = normalizeFeedItem(
-      { id: 'save-1', title: 'Saved Notice', url: 'https://nepal.gov.np/updates/save-1' },
-      'government',
-      0,
-    );
-    persistSavedStories([validStory]);
-    assert.deepEqual(loadSavedStories(), JSON.parse(JSON.stringify([validStory])));
-  });
-
-  withMockLocalStorage(
-    createMemoryStorage({ getItem: () => '{not valid json' }),
-    () => {
-      assert.deepEqual(loadSavedStories(), []);
-    },
-  );
-
-  withMockLocalStorage(
-    createMemoryStorage({ getItem: () => JSON.stringify({ not: 'an-array' }) }),
-    () => {
-      assert.deepEqual(loadSavedStories(), []);
-    },
-  );
-
-  const mixedPayload = [
-    null,
-    'string-item',
-    { key: 'missing-title', url: 'https://nepal.gov.np/1' },
-    { key: 'xss-item', title: 'XSS', url: 'javascript:alert(1)' },
-  ];
-  withMockLocalStorage(
-    createMemoryStorage({ getItem: () => JSON.stringify(mixedPayload) }),
-    () => {
-      const loaded = loadSavedStories();
-      assert.equal(loaded.length, 1);
-      assert.equal(loaded[0].key, 'xss-item');
-      assert.equal(loaded[0].url, 'https://nepal.gov.np/updates');
-    },
-  );
-
-  withMockLocalStorage(
-    createMemoryStorage({
-      setItem: () => {
-        throw new Error('QuotaExceededError');
-      },
-    }),
-    () => {
-      assert.doesNotThrow(() => persistSavedStories([]));
-    },
-  );
 });

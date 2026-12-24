@@ -2,14 +2,8 @@
   --primary: #7B001F;
   --cal-holiday: #C81E1E;
   --on-primary: #FFFFFF;
-  --primary-container: #9E1B32;
-  --on-primary-container: #FFFFFF;
-  --secondary: #4059AA;
-  --on-secondary: #FFFFFF;
   --secondary-container: #DCE1FF;
   --on-secondary-container: #1D3989;
-  --tertiary: #00423C;
-  --on-tertiary: #FFFFFF;
   --tertiary-container: #005C53;
   --on-tertiary-container: #FFFFFF;
   --error: #BA1A1A;
@@ -22,11 +16,9 @@
   --surface-container-low: #F2F4F6;
   --surface-container: #ECEEF0;
   --surface-container-high: #E6E8EA;
-  --surface-container-highest: #E0E3E5;
   --on-surface: #191C1E;
   --surface-variant: #FDDADA;
   --on-surface-variant: #594141;
-  --outline: #8C7071;
   --outline-variant: rgba(224, 191, 191, 0.4);
 
   --tab-active-bg: var(--surface-container-lowest);
@@ -51,7 +43,6 @@
 
   --font-display: 'Wix Madefor Display', 'Noto Sans Devanagari', sans-serif;
   --font-body: 'Instrument Sans', 'Noto Sans Devanagari', sans-serif;
-  --font-mono: 'Spline Sans Mono', monospace;
 
   --ease-state: 100ms ease-out;
   --ease-enter: 220ms cubic-bezier(0.2, 0, 0, 1);
@@ -62,14 +53,8 @@ html[data-theme='dark'] {
   --primary: #FFB3B5;
   --cal-holiday: #FF5252;
   --on-primary: #680019;
-  --primary-container: #9E1B32;
-  --on-primary-container: #FFEDEC;
-  --secondary: #B6C4FF;
-  --on-secondary: #05297A;
   --secondary-container: #264191;
   --on-secondary-container: #DCE1FF;
-  --tertiary: #8CD4C8;
-  --on-tertiary: #003731;
   --tertiary-container: #005C53;
   --on-tertiary-container: #B5FFF2;
   --error: #FFB4AB;
@@ -82,11 +67,9 @@ html[data-theme='dark'] {
   --surface-container-low: #191C1E;
   --surface-container: #1D2022;
   --surface-container-high: #272A2C;
-  --surface-container-highest: #323537;
   --on-surface: #E0E3E5;
   --surface-variant: #594141;
   --on-surface-variant: #E0BFBF;
-  --outline: #A7898A;
   --outline-variant: rgba(89, 65, 65, 0.4);
 
   --tab-active-bg: var(--surface-container);
@@ -105,6 +88,9 @@ html[data-theme='dark'] {
 
 html {
   scroll-behavior: smooth;
+  /* Reserve the scrollbar gutter so switching to short sections (Reports)
+     never shifts the centered top bar horizontally. */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -138,10 +124,6 @@ button {
   height: 1em;
   vertical-align: middle;
   flex-shrink: 0;
-}
-
-.ui-icon.is-filled {
-  fill: currentColor;
 }
 
 .skip-link {
@@ -192,6 +174,23 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: var(--gutter-md);
+}
+
+@media (min-width: 768px) {
+  .folio-topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .folio-topbar > nav {
+    justify-self: center;
+  }
+}
+
+/* Main section switcher (News / Reports): centered and slightly larger. */
+.folio-topbar .pill-tablist {
+  gap: 6px;
+  padding: 5px;
 }
 
 .folio-brand {
@@ -314,16 +313,16 @@ button {
   display: inline-flex;
   align-items: center;
   gap: var(--gutter-sm);
-  padding: var(--gutter-xs) var(--gutter-md);
+  padding: 6px 20px;
   border: 0;
   border-radius: var(--radius-full);
   background-color: transparent;
   color: var(--on-surface-variant);
   font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 16px;
+  line-height: 22px;
   letter-spacing: 0.1px;
-  font-weight: 500;
+  font-weight: 600;
   transition: background-color var(--ease-state), color 180ms ease-out;
 }
 
@@ -346,28 +345,11 @@ button {
 .icon-circle-btn:focus-visible,
 .story-summary:focus-visible,
 .story-action-link:focus-visible,
-.save-story-btn:focus-visible,
 .load-more-btn:focus-visible,
 .search-clear-btn:focus-visible,
 .scroll-top-btn:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--primary);
-}
-
-.badge-numeric {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  padding: 2px 6px;
-  border-radius: var(--radius-full);
-  background-color: var(--surface-container-high);
-  color: var(--on-surface-variant);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
 }
 
 .badge-dot {
@@ -383,26 +365,29 @@ button {
 }
 
 .topbar-utilities {
+  position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--gutter-sm);
+  margin-left: auto;
+  min-width: 0;
+  max-width: 100%;
 }
 
-.edition-stamp {
-  display: none;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--on-surface-variant);
-  font-variant-numeric: tabular-nums;
-}
-
-@media (min-width: 640px) {
-  .edition-stamp {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
+/* Calendar lives in the top bar: compact bar, dropdown month grid. */
+.nepali-calendar-panel,
+.feed-filter-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  background-color: var(--story-card-bg);
+  border-radius: var(--radius-lg);
+  animation: nepaliCalendarIn 220ms var(--ease-enter) both;
+  border: 1px solid var(--outline-variant);
+  box-shadow: 0 12px 32px rgba(16, 20, 21, 0.16);
 }
 
 .icon-circle-btn {
@@ -569,6 +554,14 @@ button {
   cursor: pointer;
 }
 
+/* Main section content fade when switching between News and Reports */
+.section-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-xl);
+  animation: fadeIn 220ms ease-out both;
+}
+
 /* Header & Topic Filter Bar */
 .folio-header {
   display: flex;
@@ -658,22 +651,23 @@ button {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--gutter-sm);
-  flex: 1 1 260px;
-  padding: 8px 14px;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
   border-radius: var(--radius-full);
-  background-color: var(--story-card-bg);
-  border: 1px solid var(--outline-variant);
-  transition: border-color var(--ease-state);
+  background-color: var(--surface-container);
+  transition: background-color var(--ease-state);
 }
 
 .search-field:focus-within {
-  border-color: var(--primary);
+  background-color: var(--surface-container-high);
 }
 
 .search-field .ui-icon {
-  font-size: 18px;
-  color: var(--on-surface-variant);
+  font-size: 17px;
+  color: var(--primary);
   flex-shrink: 0;
 }
 
@@ -683,14 +677,23 @@ button {
   border: 0;
   outline: none;
   background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
   font-size: 14px;
   line-height: 20px;
   color: var(--on-surface);
+  caret-color: var(--primary);
+}
+
+.search-field input:focus,
+.search-field input:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 .search-field input::placeholder {
   color: var(--on-surface-variant);
-  opacity: 0.78;
+  opacity: 0.72;
 }
 
 .search-clear-btn {
@@ -712,24 +715,45 @@ button {
   color: var(--primary);
 }
 
-.feed-count-note {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--on-surface-variant);
-  font-variant-numeric: tabular-nums;
+/* Feed filter beside the search bar (Top / Latest / IPO) */
+.feed-filter-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.feed-filter-btn {
+  width: auto;
+  height: 40px;
+  padding: 0 14px;
+  gap: 6px;
+  background-color: var(--topic-active-bg);
+  color: var(--primary);
+  font: 600 13px var(--font-body);
+}
+
+.feed-filter-menu {
+  min-width: 184px;
+  padding: 6px;
+}
+
+.feed-filter-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.feed-filter-option:hover {
+  background-color: var(--story-hover-bg);
 }
 
 /* Nepali Calendar (see src/components/NepaliCalendar.tsx): a slim
-   "today in Nepal" bar above the search row that expands in place into
-   the BS month grid. Colours/radii/spacing reuse the story-card tokens. */
+   "today in Nepal" bar in the top bar that expands into the BS month
+   grid. Colours/radii/spacing reuse the story-card tokens. */
 .nepali-calendar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gutter-sm);
-  /* Mirror the search row's tightening so header/calendar/search gaps
-     are even (16px) instead of 32px above and 16px below. */
-  margin-top: -16px;
+  min-width: 0;
 }
 
 .nepali-calendar-row {
@@ -743,10 +767,10 @@ button {
   flex: 1;
   min-width: 0;
   align-items: center;
-  gap: var(--gutter-sm);
-  width: 100%;
+  gap: 4px;
+  max-width: min(280px, 44vw);
   min-height: 36px;
-  padding: 5px 12px 5px 6px;
+  padding: 5px 10px 5px 8px;
   border: 1px solid var(--outline-variant);
   border-radius: var(--radius-lg);
   background-color: var(--story-card-bg);
@@ -777,8 +801,8 @@ button {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   border-radius: var(--radius-full);
   background-color: var(--surface-container);
   color: var(--primary);
@@ -803,16 +827,6 @@ button {
   letter-spacing: 0.1px;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.nepali-cal-bar-sep {
-  margin: 0 2px;
-  color: var(--on-surface-variant);
-}
-
-.nepali-cal-bar-ne {
-  color: var(--on-surface-variant);
-  font-weight: 500;
 }
 
 .nepali-cal-bar-sub {
@@ -848,10 +862,8 @@ button {
 }
 
 .nepali-calendar-panel {
+  width: min(340px, calc(100vw - 40px));
   padding: 12px;
-  border-radius: var(--radius-lg);
-  background-color: var(--story-card-bg);
-  animation: nepaliCalendarIn 220ms var(--ease-enter) both;
 }
 
 @keyframes nepaliCalendarIn {
@@ -957,7 +969,7 @@ button {
 }
 
 .nepali-cal-grid {
-  animation: nepaliCalFade 220ms var(--ease-enter) backwards;
+  animation: fadeIn 220ms var(--ease-enter) backwards;
 }
 
 .nepali-cal-grid[data-direction='1'] {
@@ -968,7 +980,7 @@ button {
   animation-name: nepaliCalPrev;
 }
 
-@keyframes nepaliCalFade {
+@keyframes fadeIn {
   from {
     opacity: 0;
   }
@@ -1119,6 +1131,10 @@ button {
 .nepali-cal-detail-holiday {
   color: var(--cal-holiday);
   font-weight: 600;
+}
+
+.nepali-cal-detail-line {
+  display: block;
 }
 
 .nepali-cal-detail-holiday-link {
@@ -1284,14 +1300,14 @@ button {
 }
 
 .story-sep {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 12px;
   line-height: 16px;
   color: var(--on-surface-variant);
 }
 
 .story-time {
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 12px;
   line-height: 16px;
   color: var(--on-surface-variant);
@@ -1385,34 +1401,8 @@ button {
   text-decoration: underline;
 }
 
-.story-action-link .ui-icon,
-.save-story-btn .ui-icon {
+.story-action-link .ui-icon {
   font-size: 17px;
-}
-
-.save-story-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--gutter-xs);
-  padding: 2px 4px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  font-family: var(--font-body);
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.2px;
-  font-weight: 500;
-  color: var(--on-surface-variant);
-  transition: color var(--ease-state);
-}
-
-.save-story-btn:hover {
-  color: var(--primary);
-}
-
-.save-story-btn.is-saved {
-  color: var(--primary);
 }
 
 /* Empty / Error / Loading States */
@@ -1459,6 +1449,13 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: var(--gutter-md);
+}
+
+/* Reports section (/reports) — manually curated reports from src/reports.ts */
+.reports-soon {
+  display: grid;
+  place-items: center;
+  min-height: 280px;
 }
 
 .folio-retry-btn {
@@ -1537,7 +1534,7 @@ button {
   align-items: center;
   gap: var(--gutter-md);
   padding-top: var(--gutter-sm);
-  font-family: var(--font-mono);
+  font-family: var(--font-body);
   font-size: 12px;
   line-height: 16px;
   color: var(--on-surface-variant);
@@ -1690,7 +1687,6 @@ button {
   .pill-indicator.is-animated,
   .icon-circle-btn,
   .story-summary,
-  .save-story-btn,
   .scroll-top-btn,
   .nepali-calendar-bar,
   .nepali-cal-bar-chevron,
@@ -1702,6 +1698,8 @@ button {
   .skeleton-line,
   .nepali-calendar-panel,
   .nepali-cal-grid,
+  .feed-filter-menu,
+  .section-view,
   .topic-filter-wrap,
   .feed-stage.is-exiting,
   .feed-stage.is-entering,

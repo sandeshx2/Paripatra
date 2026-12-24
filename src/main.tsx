@@ -6,12 +6,13 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { buildNewsUrl, parseRoute } from './routes';
 import { createRoot } from 'react-dom/client';
 import {
   ArrowUp,
-  Bookmark,
   ChevronDown,
   FileText,
+  Filter,
   LoaderCircle,
   Moon,
   RefreshCw,
@@ -21,6 +22,7 @@ import {
 import { StoryAccordion } from './components/StoryAccordion';
 import { InstallApp } from './components/InstallApp';
 import { NepaliCalendar } from './components/NepaliCalendar';
+import { ReportsSection } from './components/ReportsSection';
 import { initInstallCapture, registerServiceWorker } from './pwa';
 import {
   isCombinedFeedReady,
@@ -29,6 +31,7 @@ import {
 } from './feed-readiness';
 import { withFeedRequestTimeout } from './feed-request';
 import type {
+  AppSection,
   FeedResponse,
   FeedStatus,
   LoksewaResponse,
@@ -37,7 +40,7 @@ import type {
   StoryItem,
   TopicFilter,
 } from './types';
-import { loadSavedStories, normalizeFeedItem, persistSavedStories } from './utils';
+import { normalizeFeedItem } from './utils';
 import { applyViewSeo } from './seo';
 import './styles.css';
 
@@ -126,18 +129,17 @@ const FEED_META: Record<
       'Open MeroShare issues, SEBON approvals, and Sharesansar IPO/FPO coverage.',
     showFilters: false,
   },
-  saved: {
-    heading: 'Saved headlines',
-    subheading: 'Briefings you bookmarked for follow-up reading.',
-    showFilters: false,
-  },
 };
 
-const PRIMARY_TABS: ReadonlyArray<readonly [PrimaryFeed, string]> = [
-  ['top', 'Top'],
+const SECTIONS: ReadonlyArray<readonly [AppSection, string]> = [
+  ['news', 'News'],
+  ['reports', 'Reports'],
+];
+
+const FEED_OPTIONS: ReadonlyArray<readonly [PrimaryFeed, string]> = [
   ['latest', 'Latest'],
+  ['top', 'Top'],
   ['ipo', 'IPO'],
-  ['saved', 'Saved'],
 ];
 
 const TOPIC_FILTERS: ReadonlyArray<readonly [TopicFilter, string]> = [
@@ -146,16 +148,6 @@ const TOPIC_FILTERS: ReadonlyArray<readonly [TopicFilter, string]> = [
   ['tender', 'Tender'],
   ['loksewa', 'Loksewa'],
 ];
-
-function getInitialRouteState(): { feed: PrimaryFeed; topic: TopicFilter } {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('feed') === 'ipo') return { feed: 'ipo', topic: 'ipo' };
-  if (params.get('feed') === 'saved') return { feed: 'saved', topic: 'all' };
-  if (params.get('feed') === 'loksewa') return { feed: 'latest', topic: 'loksewa' };
-  if (params.get('department') === 'Tender') return { feed: 'latest', topic: 'tender' };
-  if (params.get('sort') === 'top') return { feed: 'top', topic: 'all' };
-  return { feed: 'top', topic: 'all' };
-}
 
 function dedupeStories(stories: StoryItem[]): StoryItem[] {
   const seen = new Set<string>();
@@ -197,7 +189,6 @@ function prefersReducedMotion(): boolean {
 }
 
 function isViewReady(feed: PrimaryFeed, topic: TopicFilter, slices: FeedSlices): boolean {
-  if (feed === 'saved') return true;
   if (feed === 'ipo' || topic === 'ipo') return slices.ipo.attempted;
   if (topic === 'loksewa') return slices.loksewa.attempted;
   if (topic === 'tender') return slices.tender.attempted;
@@ -213,15 +204,11 @@ function resolveViewState(
   feed: PrimaryFeed,
   topic: TopicFilter,
   slices: FeedSlices,
-  savedStories: StoryItem[],
 ): {
   stories: StoryItem[];
   canLoadMore: boolean;
   hasError: boolean;
 } {
-  if (feed === 'saved') {
-    return { stories: savedStories, canLoadMore: false, hasError: false };
-  }
   if (feed === 'ipo' || topic === 'ipo') {
     return {
       stories: slices.ipo.stories,
@@ -267,7 +254,7 @@ function resolveViewState(
   };
 }
 
-function useSlidingPill<T extends string>(activeKey: T, depsKey?: string) {
+function useSlidingPill<T extends string>(activeKey: T) {
   const listRef = useRef<HTMLDivElement | null>(null);
   const buttonRefs = useRef<Map<T, HTMLButtonElement>>(new Map());
   const hasMeasuredRef = useRef(false);
@@ -311,7 +298,7 @@ function useSlidingPill<T extends string>(activeKey: T, depsKey?: string) {
 
   useLayoutEffect(() => {
     measure(true);
-  }, [measure, depsKey]);
+  }, [measure]);
 
   useEffect(() => {
     const container = listRef.current;
@@ -350,17 +337,18 @@ interface TopicFilterBarProps {
 }
 
 function TopicFilterBar({ activeTopic, onSelectTopic }: TopicFilterBarProps) {
-  const { listRef, setButtonRef, pill } = useSlidingPill(activeTopic);
+  const activeKey: TopicFilter = activeTopic === 'ipo' ? 'all' : activeTopic;
+  const { listRef, setButtonRef, pill } = useSlidingPill<TopicFilter>(activeKey);
 
   return (
     <div className="topic-filter-wrap">
       <div
         ref={listRef}
         role="tablist"
-        aria-label="Filter headlines by topic"
+        aria-label="Filter headlines"
         className={`pill-tablist${pill.ready ? ' has-indicator' : ''}`}
         onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
-          const idx = TOPIC_FILTERS.findIndex(([key]) => key === activeTopic);
+          const idx = TOPIC_FILTERS.findIndex(([key]) => key === activeKey);
           let nextIdx = idx;
           if (event.key === 'ArrowRight') nextIdx = (idx + 1) % TOPIC_FILTERS.length;
           else if (event.key === 'ArrowLeft')
@@ -370,9 +358,9 @@ function TopicFilterBar({ activeTopic, onSelectTopic }: TopicFilterBarProps) {
           else return;
 
           event.preventDefault();
-          const nextTopic = TOPIC_FILTERS[nextIdx][0];
-          onSelectTopic(nextTopic);
-          document.getElementById(`topic-tab-${nextTopic}`)?.focus();
+          const nextTab = TOPIC_FILTERS[nextIdx][0];
+          onSelectTopic(nextTab);
+          document.getElementById(`topic-tab-${nextTab}`)?.focus();
         }}
       >
         <span
@@ -386,21 +374,21 @@ function TopicFilterBar({ activeTopic, onSelectTopic }: TopicFilterBarProps) {
             transform: `translate3d(${pill.left}px, ${pill.top}px, 0)`,
           }}
         />
-        {TOPIC_FILTERS.map(([topicKey, topicLabel]) => {
-          const selected = activeTopic === topicKey;
+        {TOPIC_FILTERS.map(([tabKey, tabLabel]) => {
+          const selected = activeKey === tabKey;
           return (
             <button
-              key={topicKey}
-              ref={setButtonRef(topicKey)}
-              id={`topic-tab-${topicKey}`}
+              key={tabKey}
+              ref={setButtonRef(tabKey)}
+              id={`topic-tab-${tabKey}`}
               type="button"
               role="tab"
               aria-selected={selected}
               tabIndex={selected ? 0 : -1}
               className={`topic-filter-btn${selected ? ' is-active' : ''}`}
-              onClick={() => onSelectTopic(topicKey)}
+              onClick={() => onSelectTopic(tabKey)}
             >
-              {topicLabel}
+              {tabLabel}
             </button>
           );
         })}
@@ -409,8 +397,105 @@ function TopicFilterBar({ activeTopic, onSelectTopic }: TopicFilterBarProps) {
   );
 }
 
+interface FeedFilterMenuProps {
+  activeFeed: PrimaryFeed;
+  status: FeedStatus;
+  topCount: number;
+  ipoCount: number;
+  onSelectFeed: (feed: PrimaryFeed) => void;
+}
+
+function FeedFilterMenu({
+  activeFeed,
+  status,
+  topCount,
+  ipoCount,
+  onSelectFeed,
+}: FeedFilterMenuProps) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const currentLabel = FEED_OPTIONS.find(([key]) => key === activeFeed)?.[1] ?? 'Latest';
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (!wrapRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div
+      className="feed-filter-wrap"
+      ref={wrapRef}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <button
+        ref={buttonRef}
+        type="button"
+        className="icon-circle-btn feed-filter-btn"
+        aria-label={`Feed filter: ${currentLabel}`}
+        title={`Feed filter: ${currentLabel}`}
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <Filter className="ui-icon" aria-hidden="true" />
+        <span>{currentLabel}</span>
+      </button>
+      {open && (
+        <div className="feed-filter-menu" role="group" aria-label="Choose feed">
+          {FEED_OPTIONS.map(([key, label]) => {
+            const selected = activeFeed === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={selected}
+                className={`topic-filter-btn feed-filter-option${selected ? ' is-active' : ''}`}
+                onClick={() => {
+                  onSelectFeed(key);
+                  setOpen(false);
+                  buttonRef.current?.focus();
+                }}
+              >
+                <span>{label}</span>
+                {key === 'latest' ? (
+                  <span
+                    aria-label={status === 'error' ? 'Feed offline' : 'Live updates'}
+                    className={`badge-dot${status === 'error' ? ' is-error' : ''}`}
+                  />
+                ) : (
+                  <span className="story-badge story-badge--policy">
+                    {key === 'top' ? topCount : ipoCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function App() {
-  const initialRoute = useMemo(() => getInitialRouteState(), []);
+  const initialRoute = useMemo(() => parseRoute(window.location), []);
+  const [activeSection, setActiveSection] = useState<AppSection>(initialRoute.section);
   const [activeFeed, setActiveFeed] = useState<PrimaryFeed>(initialRoute.feed);
   const [activeTopic, setActiveTopic] = useState<TopicFilter>(initialRoute.topic);
 
@@ -428,14 +513,10 @@ function App() {
   const inFlightRef = useRef<Partial<Record<SliceKey, Promise<boolean>>>>({});
   const mountedRef = useRef(true);
 
-  const [status, setStatus] = useState<FeedStatus>(
-    initialRoute.feed === 'saved' ? 'success' : 'loading',
-  );
+  const [status, setStatus] = useState<FeedStatus>('loading');
   const [loadingMore, setLoadingMore] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [query, setQuery] = useState('');
 
-  const [savedStories, setSavedStories] = useState<StoryItem[]>(() => loadSavedStories());
   const [openKeys, setOpenKeys] = useState<Set<string>>(() => new Set());
   const [showScrollTop, setShowScrollTop] = useState(false);
 
@@ -472,10 +553,6 @@ function App() {
   }, [theme]);
 
   useEffect(() => {
-    persistSavedStories(savedStories);
-  }, [savedStories]);
-
-  useEffect(() => {
     const updateScrollTop = () => setShowScrollTop(window.scrollY > 360);
     updateScrollTop();
     window.addEventListener('scroll', updateScrollTop, { passive: true });
@@ -496,11 +573,11 @@ function App() {
     activeViewKeyRef.current = `${activeFeed}:${activeTopic}`;
   }, [activeFeed, activeTopic]);
 
-  // Keep title/canonical/robots in sync for JS-rendering clients (Saved
-  // stays noindex); non-JS crawlers get the home metadata + <noscript> links.
+  // Keep title/canonical/robots in sync for JS-rendering clients; non-JS
+  // crawlers get the home metadata + <noscript> links.
   useEffect(() => {
-    applyViewSeo(activeFeed, activeTopic);
-  }, [activeFeed, activeTopic]);
+    applyViewSeo(activeFeed, activeTopic, activeSection);
+  }, [activeFeed, activeTopic, activeSection]);
 
   useEffect(() => {
     displayedViewRef.current = displayedView;
@@ -533,27 +610,12 @@ function App() {
     }
   }, []);
 
-  const syncUrlParams = useCallback((feed: PrimaryFeed, topic: TopicFilter) => {
-    const params = new URLSearchParams(window.location.search);
-    params.delete('sort');
-    params.delete('department');
-    params.delete('feed');
-
-    if (feed === 'ipo') params.set('feed', 'ipo');
-    else if (feed === 'saved') params.set('feed', 'saved');
-    else {
-      if (feed === 'top') params.set('sort', 'top');
-      if (topic === 'tender') params.set('department', 'Tender');
-      if (topic === 'loksewa') params.set('feed', 'loksewa');
-    }
-
-    const qs = params.toString();
-    window.history.replaceState(
-      {},
-      '',
-      `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`,
-    );
-  }, []);
+  const syncUrlParams = useCallback(
+    (feed: PrimaryFeed, topic: TopicFilter) => {
+      window.history.replaceState({}, '', buildNewsUrl(feed, topic) + window.location.hash);
+    },
+    [],
+  );
 
   const fetchUpdatesSlice = useCallback(
     async ({ department, cursor }: { department?: string; cursor?: string | null }) => {
@@ -724,14 +786,9 @@ function App() {
       topic: TopicFilter,
       {
         force = false,
-        updateTimestamp = true,
         waitForAll = false,
-      }: { force?: boolean; updateTimestamp?: boolean; waitForAll?: boolean } = {},
+      }: { force?: boolean; waitForAll?: boolean } = {},
     ): Promise<boolean> => {
-      if (feed === 'saved') {
-        return true;
-      }
-
       let ok = false;
       let combinedTasks: Promise<boolean>[] | undefined;
       if (feed === 'ipo' || topic === 'ipo') {
@@ -754,26 +811,6 @@ function App() {
         }
       }
 
-      if (
-        ok &&
-        updateTimestamp &&
-        mountedRef.current &&
-        activeViewKeyRef.current === `${feed}:${topic}`
-      ) {
-        const commitLastUpdated = () => {
-          if (
-            mountedRef.current &&
-            activeViewKeyRef.current === `${feed}:${topic}`
-          ) {
-            setLastUpdated(new Date());
-          }
-        };
-        if (combinedTasks && !waitForAll) {
-          void Promise.all(combinedTasks).then(commitLastUpdated);
-        } else {
-          commitLastUpdated();
-        }
-      }
       return ok;
     },
     [ensureSlice],
@@ -783,10 +820,6 @@ function App() {
     async ({ force = false, background = false }: { force?: boolean; background?: boolean } = {}) => {
       const feed = activeFeed;
       const topic = activeTopic;
-      if (feed === 'saved') {
-        setStatus('success');
-        return;
-      }
 
       const wasReady = isViewReady(feed, topic, slicesRef.current);
       setStatus(background || wasReady ? 'refreshing' : 'loading');
@@ -794,44 +827,44 @@ function App() {
       const ok = await ensureViewData(feed, topic, { force, waitForAll: true });
       if (!mountedRef.current || activeViewKeyRef.current !== `${feed}:${topic}`) return;
 
-      const resolved = resolveViewState(feed, topic, slicesRef.current, savedStories);
+      const resolved = resolveViewState(feed, topic, slicesRef.current);
       const ready = isViewReady(feed, topic, slicesRef.current);
       setStatus(ready ? (ok || !resolved.hasError ? 'success' : 'error') : 'loading');
     },
-    [activeFeed, activeTopic, ensureViewData, savedStories],
+    [activeFeed, activeTopic, ensureViewData],
   );
 
-  // Initial bootstrap + background prefetch of sibling sections so switches feel instant
+  // Load news on section entry. Filter changes are handled by navigateView.
   useEffect(() => {
+    if (activeSection !== 'news') return;
     let cancelled = false;
     let prefetchTimer: number | null = null;
 
     const bootstrap = async () => {
-      const { feed, topic } = initialRoute;
-      if (feed !== 'saved') {
-        setStatus('loading');
-        const ok = await ensureViewData(feed, topic);
-        if (
-          cancelled ||
-          !mountedRef.current ||
-          activeViewKeyRef.current !== `${feed}:${topic}`
-        ) {
-          return;
-        }
+      const feed = activeFeed;
+      const topic = activeTopic;
+      setStatus('loading');
+      const ok = await ensureViewData(feed, topic);
+      if (
+        cancelled ||
+        !mountedRef.current ||
+        activeViewKeyRef.current !== `${feed}:${topic}`
+      ) {
+        return;
+      }
 
-        const resolved = resolveViewState(feed, topic, slicesRef.current, savedStories);
-        const ready = isViewReady(feed, topic, slicesRef.current);
-        setStatus(ready ? (ok || !resolved.hasError ? 'success' : 'error') : 'loading');
+      const resolved = resolveViewState(feed, topic, slicesRef.current);
+      const ready = isViewReady(feed, topic, slicesRef.current);
+      setStatus(ready ? (ok || !resolved.hasError ? 'success' : 'error') : 'loading');
 
-        if (ready && !prefersReducedMotion() && !initialEntryStartedRef.current) {
-          initialEntryStartedRef.current = true;
-          setSwitchDirection(1);
-          setAnimateHeaderOnSwitch(false);
-          setSwitchPhase('entering');
-          enterTimerRef.current = window.setTimeout(() => {
-            if (mountedRef.current) setSwitchPhase('idle');
-          }, ENTER_DURATION_MS);
-        }
+      if (ready && !prefersReducedMotion() && !initialEntryStartedRef.current) {
+        initialEntryStartedRef.current = true;
+        setSwitchDirection(1);
+        setAnimateHeaderOnSwitch(false);
+        setSwitchPhase('entering');
+        enterTimerRef.current = window.setTimeout(() => {
+          if (mountedRef.current) setSwitchPhase('idle');
+        }, ENTER_DURATION_MS);
       }
 
       prefetchTimer = window.setTimeout(() => {
@@ -851,26 +884,26 @@ function App() {
       cancelled = true;
       if (prefetchTimer !== null) window.clearTimeout(prefetchTimer);
     };
-    // Run once on initial mount
+    // Capture the selected feed only when entering News.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [activeSection]);
 
   // Periodic background refresh every 5 minutes
   useEffect(() => {
-    if (activeFeed === 'saved') return;
+    if (activeSection !== 'news') return;
     const intervalId = window.setInterval(
       () => void refreshActiveView({ force: true, background: true }),
       SLICE_TTL_MS,
     );
     return () => window.clearInterval(intervalId);
-  }, [activeFeed, activeTopic, refreshActiveView]);
+  }, [activeSection, activeFeed, refreshActiveView]);
 
   const enterNewView = useCallback(
     (nextFeed: PrimaryFeed, nextTopic: TopicFilter, token: number, animate: boolean) => {
       if (!mountedRef.current || transitionTokenRef.current !== token) return;
       clearTransitionTimers();
 
-      const resolved = resolveViewState(nextFeed, nextTopic, slicesRef.current, savedStories);
+      const resolved = resolveViewState(nextFeed, nextTopic, slicesRef.current);
       const ready = isViewReady(nextFeed, nextTopic, slicesRef.current);
 
       const nextDisplayedView = { feed: nextFeed, topic: nextTopic };
@@ -891,7 +924,7 @@ function App() {
         }
       }, ENTER_DURATION_MS);
     },
-    [clearTransitionTimers, savedStories],
+    [clearTransitionTimers],
   );
 
   const navigateView = useCallback(
@@ -900,8 +933,8 @@ function App() {
 
       let dir: 1 | -1 = 1;
       if (nextFeed !== activeFeed) {
-        const prevIdx = PRIMARY_TABS.findIndex(([key]) => key === activeFeed);
-        const nextIdx = PRIMARY_TABS.findIndex(([key]) => key === nextFeed);
+        const prevIdx = FEED_OPTIONS.findIndex(([key]) => key === activeFeed);
+        const nextIdx = FEED_OPTIONS.findIndex(([key]) => key === nextFeed);
         dir = nextIdx >= prevIdx ? 1 : -1;
       } else {
         const prevIdx = TOPIC_FILTERS.findIndex(([key]) => key === activeTopic);
@@ -1006,19 +1039,38 @@ function App() {
     ],
   );
 
+  useEffect(() => {
+    const onPopState = () => {
+      const route = parseRoute(window.location);
+      setActiveSection(route.section);
+      if (route.section === 'news') {
+        navigateView(route.feed, route.topic);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [navigateView]);
+
+  const handleSectionChange = useCallback(
+    (nextSection: AppSection) => {
+      if (nextSection === activeSection) return;
+      setActiveSection(nextSection);
+      window.history.pushState(
+        {},
+        '',
+        nextSection === 'reports' ? '/reports' : buildNewsUrl(activeFeed, activeTopic),
+      );
+    },
+    [activeSection, activeFeed, activeTopic],
+  );
+
   // If skeletons appeared during a slow load and the fetch just finished, crossfade into stories
   useEffect(() => {
     if (
-      displayedView.feed !== 'saved' &&
       activeViewKeyRef.current === `${displayedView.feed}:${displayedView.topic}` &&
       isViewReady(displayedView.feed, displayedView.topic, slices)
     ) {
-      const resolved = resolveViewState(
-        displayedView.feed,
-        displayedView.topic,
-        slices,
-        savedStories,
-      );
+      const resolved = resolveViewState(displayedView.feed, displayedView.topic, slices);
       const readyStatus = resolveReadyFeedStatus(status, resolved.hasError);
       if (!readyStatus) return;
       setStatus(readyStatus);
@@ -1036,11 +1088,11 @@ function App() {
         }, ENTER_DURATION_MS);
       }
     }
-  }, [displayedView, savedStories, slices, status]);
+  }, [displayedView, slices, status]);
 
   const handleFeedChange = useCallback(
     (nextFeed: PrimaryFeed) => {
-      const nextTopic = nextFeed !== 'ipo' && activeTopic === 'ipo' ? 'all' : activeTopic;
+      const nextTopic = nextFeed === 'ipo' ? 'ipo' : activeTopic === 'ipo' ? 'all' : activeTopic;
       navigateView(nextFeed, nextTopic);
     },
     [activeTopic, navigateView],
@@ -1048,7 +1100,8 @@ function App() {
 
   const handleTopicChange = useCallback(
     (nextTopic: TopicFilter) => {
-      navigateView(activeFeed, nextTopic);
+      const nextFeed = activeFeed === 'ipo' ? 'latest' : activeFeed;
+      navigateView(nextFeed, nextTopic);
     },
     [activeFeed, navigateView],
   );
@@ -1160,19 +1213,6 @@ function App() {
     }
   };
 
-  const savedKeys = useMemo(
-    () => new Set(savedStories.map((story) => story.key)),
-    [savedStories],
-  );
-
-  const toggleSaveStory = useCallback((story: StoryItem) => {
-    setSavedStories((current) => {
-      const exists = current.some((item) => item.key === story.key);
-      if (exists) return current.filter((item) => item.key !== story.key);
-      return [story, ...current];
-    });
-  }, []);
-
   const toggleOpenStory = useCallback((key: string) => {
     setOpenKeys((current) => {
       const next = new Set(current);
@@ -1187,22 +1227,15 @@ function App() {
     [slices.gov.stories, slices.ipo.stories],
   );
 
-  const primaryBadgeKey = `${combinedAllCount}:${slices.ipo.stories.length}:${savedStories.length}:${status === 'error' ? 1 : 0}`;
   const {
-    listRef: primaryListRef,
-    setButtonRef: setPrimaryButtonRef,
-    pill: primaryPill,
-  } = useSlidingPill(activeFeed, primaryBadgeKey);
+    listRef: sectionListRef,
+    setButtonRef: setSectionButtonRef,
+    pill: sectionPill,
+  } = useSlidingPill(activeSection);
 
   const resolvedDisplayed = useMemo(
-    () =>
-      resolveViewState(
-        displayedView.feed,
-        displayedView.topic,
-        slices,
-        savedStories,
-      ),
-    [displayedView.feed, displayedView.topic, savedStories, slices],
+    () => resolveViewState(displayedView.feed, displayedView.topic, slices),
+    [displayedView.feed, displayedView.topic, slices],
   );
 
   const visibleStories = useMemo(() => {
@@ -1249,13 +1282,6 @@ function App() {
       })
     : isViewReady(displayedView.feed, displayedView.topic, slices);
 
-  const editionTimeText = useMemo(() => {
-    if (status === 'error' && !lastUpdated) return 'Offline';
-    if (!lastUpdated) return 'Connecting…';
-    const time = lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    return `Updated ${time}`;
-  }, [lastUpdated, status]);
-
   const externalFeedUrl =
     displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
       ? SHARESANSAR_IPO_URL
@@ -1286,9 +1312,10 @@ function App() {
           <div className="folio-topbar">
             <a
               className="folio-brand"
-              href="#top"
+              href="/"
               onClick={(event) => {
                 event.preventDefault();
+                handleSectionChange('news');
                 navigateView('top', 'all');
               }}
             >
@@ -1312,69 +1339,55 @@ function App() {
               <span className="folio-brand-title">Paripatra</span>
             </a>
 
-            <nav aria-label="Primary feeds">
+            <nav aria-label="Sections">
               <div
-                ref={primaryListRef}
+                ref={sectionListRef}
                 role="tablist"
-                aria-label="News feeds"
-                className={`pill-tablist${primaryPill.ready ? ' has-indicator' : ''}`}
+                aria-label="App sections"
+                className={`pill-tablist${sectionPill.ready ? ' has-indicator' : ''}`}
                 onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
-                  const idx = PRIMARY_TABS.findIndex(([key]) => key === activeFeed);
+                  const idx = SECTIONS.findIndex(([key]) => key === activeSection);
                   let nextIdx = idx;
-                  if (event.key === 'ArrowRight') nextIdx = (idx + 1) % PRIMARY_TABS.length;
+                  if (event.key === 'ArrowRight') nextIdx = (idx + 1) % SECTIONS.length;
                   else if (event.key === 'ArrowLeft')
-                    nextIdx = (idx - 1 + PRIMARY_TABS.length) % PRIMARY_TABS.length;
+                    nextIdx = (idx - 1 + SECTIONS.length) % SECTIONS.length;
                   else if (event.key === 'Home') nextIdx = 0;
-                  else if (event.key === 'End') nextIdx = PRIMARY_TABS.length - 1;
+                  else if (event.key === 'End') nextIdx = SECTIONS.length - 1;
                   else return;
 
                   event.preventDefault();
-                  const nextKey = PRIMARY_TABS[nextIdx][0];
-                  handleFeedChange(nextKey);
-                  document.getElementById(`tab-${nextKey}`)?.focus();
+                  const nextKey = SECTIONS[nextIdx][0];
+                  handleSectionChange(nextKey);
+                  document.getElementById(`section-tab-${nextKey}`)?.focus();
                 }}
               >
                 <span
                   aria-hidden="true"
-                  className={`pill-indicator${primaryPill.ready ? ' is-ready' : ''}${
-                    primaryPill.animated ? ' is-animated' : ''
+                  className={`pill-indicator${sectionPill.ready ? ' is-ready' : ''}${
+                    sectionPill.animated ? ' is-animated' : ''
                   }`}
                   style={{
-                    width: `${primaryPill.width}px`,
-                    height: `${primaryPill.height}px`,
-                    transform: `translate3d(${primaryPill.left}px, ${primaryPill.top}px, 0)`,
+                    width: `${sectionPill.width}px`,
+                    height: `${sectionPill.height}px`,
+                    transform: `translate3d(${sectionPill.left}px, ${sectionPill.top}px, 0)`,
                   }}
                 />
-                {PRIMARY_TABS.map(([key, label]) => {
-                  const selected = activeFeed === key;
+                {SECTIONS.map(([key, label]) => {
+                  const selected = activeSection === key;
                   return (
                     <button
                       key={key}
-                      ref={setPrimaryButtonRef(key)}
-                      id={`tab-${key}`}
+                      ref={setSectionButtonRef(key)}
+                      id={`section-tab-${key}`}
                       type="button"
                       role="tab"
                       aria-selected={selected}
-                      aria-controls={`panel-${key}`}
+                      aria-controls="feed-content"
                       tabIndex={selected ? 0 : -1}
                       className={`feed-tab${selected ? ' is-active' : ''}`}
-                      onClick={() => handleFeedChange(key)}
+                      onClick={() => handleSectionChange(key)}
                     >
                       <span>{label}</span>
-                      {key === 'latest' ? (
-                        <span
-                          aria-label={status === 'error' ? 'Feed offline' : 'Live updates'}
-                          className={`badge-dot${status === 'error' ? ' is-error' : ''}`}
-                        />
-                      ) : (
-                        <span className="badge-numeric">
-                          {key === 'top'
-                            ? combinedAllCount
-                            : key === 'ipo'
-                              ? slices.ipo.stories.length
-                              : savedStories.length}
-                        </span>
-                      )}
                     </button>
                   );
                 })}
@@ -1382,23 +1395,8 @@ function App() {
             </nav>
 
             <div className="topbar-utilities">
-              <span className="edition-stamp">{editionTimeText}</span>
               <InstallApp />
-              <button
-                type="button"
-                className="icon-circle-btn"
-                aria-label="Refresh headlines"
-                title="Refresh headlines"
-                disabled={status === 'loading' || status === 'refreshing'}
-                onClick={() => void refreshActiveView({ force: true, background: true })}
-              >
-                <RefreshCw
-                  className={`ui-icon${
-                    status === 'refreshing' || status === 'loading' ? ' spin' : ''
-                  }`}
-                  aria-hidden="true"
-                />
-              </button>
+              <NepaliCalendar />
               <button
                 type="button"
                 className="icon-circle-btn"
@@ -1415,194 +1413,192 @@ function App() {
             </div>
           </div>
 
-          {/* Canvas Header + Topic Sub-Filter */}
-          <header className="folio-header">
-            <div
-              key={displayedView.feed}
-              className={`folio-header-copy${headerPhaseClass}`}
-              style={stageStyle}
-            >
-              <h1 id="feed-heading" className="folio-heading">
-                {displayedMeta.heading}
-              </h1>
-              <p id="feed-subheading" className="folio-subheading">
-                {displayedMeta.subheading}
-              </p>
-            </div>
-
-            {activeMeta.showFilters && (
-              <TopicFilterBar activeTopic={activeTopic} onSelectTopic={handleTopicChange} />
-            )}
-          </header>
-
-          {/* Nepali Calendar: today in Nepal at a glance, expands to BS month grid */}
-          <NepaliCalendar />
-
-          {/* Quiet Search Row */}
-          <div className="folio-search-row">
-            <label className="search-field">
-              <Search className="ui-icon" aria-hidden="true" />
-              <input
-                type="text"
-                name="search-headlines"
-                autoComplete="off"
-                spellCheck={false}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search headlines, ministries, or IPO companies…"
-                aria-label="Search headlines"
-              />
-              {query && (
-                <button
-                  type="button"
-                  className="search-clear-btn"
-                  onClick={() => setQuery('')}
-                  aria-label="Clear search"
-                >
-                  ×
-                </button>
-              )}
-            </label>
-            <span className="feed-count-note" aria-live="polite">
-              {visibleStories.length} {visibleStories.length === 1 ? 'headline' : 'headlines'}
-            </span>
-          </div>
-
-          {/* Feed Panel */}
-          <section
-            ref={feedPanelRef}
-            id={`panel-${activeFeed}`}
+          <div
+            key={activeSection}
+            id="feed-content"
             role="tabpanel"
-            aria-labelledby={`tab-${activeFeed}`}
-            aria-busy={
-              status === 'loading' || switchPhase === 'holding' || !isDisplayedReady
-            }
-            className="feed-panel"
-            style={panelMinHeight !== null ? { minHeight: `${panelMinHeight}px` } : undefined}
+            aria-labelledby={`section-tab-${activeSection}`}
+            className="section-view"
           >
-            <div id="feed-content" />
-
-            <div
-              key={`${displayedView.feed}:${displayedView.topic}`}
-              className={`feed-stage${stagePhaseClass}`}
-              style={stageStyle}
-            >
-              {!isDisplayedReady && visibleStories.length === 0 && (
-                <>
-                  {[0, 1, 2, 3].map((slot) => (
-                    <div key={slot} className="story-skeleton" aria-hidden="true">
-                      <div className="skeleton-line is-short" />
-                      <div className="skeleton-line is-wide" />
-                    </div>
-                  ))}
-                </>
-              )}
-
-              {isDisplayedReady &&
-                resolvedDisplayed.hasError &&
-                visibleStories.length === 0 &&
-                displayedView.feed !== 'saved' && (
-                  <div className="folio-error-state" role="alert">
-                    <span>
-                      {displayedView.topic === 'loksewa'
-                        ? 'The Public Service Commission feed is currently unavailable.'
-                        : displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
-                          ? 'Unable to reach the Sharesansar IPO/FPO feed right now.'
-                          : 'Unable to reach the official updates feed right now.'}
-                    </span>
-                    <button
-                      type="button"
-                      className="folio-retry-btn"
-                      onClick={() => void refreshActiveView({ force: true })}
-                    >
-                      <RefreshCw className="ui-icon" aria-hidden="true" />
-                      <span>Try again</span>
-                    </button>
-                  </div>
-                )}
-
-              {displayedView.feed === 'saved' && visibleStories.length === 0 && (
-                <div className="folio-empty-state">
-                  <Bookmark className="ui-icon" aria-hidden="true" />
-                  <p className="folio-empty-title">
-                    {query ? 'No saved headlines match your search' : 'No saved headlines yet'}
-                  </p>
-                  <p className="folio-empty-desc">
-                    {query
-                      ? `Nothing in your saved list matches “${query}”. Clear your search to see all saved briefings.`
-                      : 'Expand any headline in Top, Latest, or IPO and select Save headline to keep it here for later reading.'}
-                  </p>
-                </div>
-              )}
-
-              {displayedView.feed !== 'saved' &&
-                isDisplayedReady &&
-                !resolvedDisplayed.hasError &&
-                visibleStories.length === 0 && (
-                  <div className="folio-empty-state">
-                    <FileText className="ui-icon" aria-hidden="true" />
-                    <p className="folio-empty-title">No headlines found</p>
-                    <p className="folio-empty-desc">
-                      {query
-                        ? `No briefings match “${query}”. Try a different keyword or switch topic filters.`
-                        : 'There are currently no briefings in this view.'}
+            {activeSection === 'reports' ? (
+              <ReportsSection />
+            ) : (
+              <>
+                {/* Canvas Header + Topic Sub-Filter */}
+                <header className="folio-header">
+                  <div
+                    key={displayedView.feed}
+                    className={`folio-header-copy${headerPhaseClass}`}
+                    style={stageStyle}
+                  >
+                    <h1 id="feed-heading" className="folio-heading">
+                      {displayedMeta.heading}
+                    </h1>
+                    <p id="feed-subheading" className="folio-subheading">
+                      {displayedMeta.subheading}
                     </p>
                   </div>
-                )}
 
-              {visibleStories.map((story) => (
-                <StoryAccordion
-                  key={story.key}
-                  story={story}
-                  isOpen={openKeys.has(story.key)}
-                  isSaved={savedKeys.has(story.key)}
-                  onToggleOpen={toggleOpenStory}
-                  onToggleSave={toggleSaveStory}
-                />
-              ))}
+                  {activeMeta.showFilters && (
+                    <TopicFilterBar activeTopic={activeTopic} onSelectTopic={handleTopicChange} />
+                  )}
+                </header>
 
-              {visibleStories.length > 0 && canLoadMore && (
-                <div className="load-more-wrap">
-                  <button
-                    type="button"
-                    className="load-more-btn"
-                    disabled={loadingMore}
-                    onClick={() => void handleLoadMore()}
-                  >
-                    <span>{loadingMore ? 'Loading more…' : 'Load more headlines'}</span>
-                    {loadingMore ? (
-                      <LoaderCircle className="ui-icon spin" aria-hidden="true" />
-                    ) : (
-                      <ChevronDown className="ui-icon" aria-hidden="true" />
+                {/* Quiet Search Row with Feed Filter */}
+                <div className="folio-search-row">
+                  <label className="search-field">
+                    <Search className="ui-icon" aria-hidden="true" />
+                    <input
+                      type="text"
+                      name="search-headlines"
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={query}
+                      onChange={(event) => setQuery(event.target.value)}
+                      placeholder="Search headlines, ministries, or IPO companies…"
+                      aria-label="Search headlines"
+                    />
+                    {query && (
+                      <button
+                        type="button"
+                        className="search-clear-btn"
+                        onClick={() => setQuery('')}
+                        aria-label="Clear search"
+                      >
+                        ×
+                      </button>
                     )}
-                  </button>
+                  </label>
+                  <FeedFilterMenu
+                    activeFeed={activeFeed}
+                    status={status}
+                    topCount={combinedAllCount}
+                    ipoCount={slices.ipo.stories.length}
+                    onSelectFeed={handleFeedChange}
+                  />
                 </div>
-              )}
 
-              {visibleStories.length > 0 && !canLoadMore && displayedView.feed !== 'saved' && (
-                <div className="feed-end">
-                  <span />
-                  ALL CAUGHT UP
-                  <span />
-                </div>
-              )}
-            </div>
-          </section>
+                {/* Feed Panel */}
+                <section
+                  ref={feedPanelRef}
+                  id={`panel-${activeFeed}`}
+                  aria-labelledby="feed-heading"
+                  aria-busy={
+                    status === 'loading' || switchPhase === 'holding' || !isDisplayedReady
+                  }
+                  className="feed-panel"
+                  style={panelMinHeight !== null ? { minHeight: `${panelMinHeight}px` } : undefined}
+                >
+                  <div
+                    key={`${displayedView.feed}:${displayedView.topic}`}
+                    className={`feed-stage${stagePhaseClass}`}
+                    style={stageStyle}
+                  >
+                    {!isDisplayedReady && visibleStories.length === 0 && (
+                      <>
+                        {[0, 1, 2, 3].map((slot) => (
+                          <div key={slot} className="story-skeleton" aria-hidden="true">
+                            <div className="skeleton-line is-short" />
+                            <div className="skeleton-line is-wide" />
+                          </div>
+                        ))}
+                      </>
+                    )}
+
+                    {isDisplayedReady &&
+                      resolvedDisplayed.hasError &&
+                      visibleStories.length === 0 && (
+                        <div className="folio-error-state" role="alert">
+                          <span>
+                            {displayedView.topic === 'loksewa'
+                              ? 'The Public Service Commission feed is currently unavailable.'
+                              : displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
+                                ? 'Unable to reach the Sharesansar IPO/FPO feed right now.'
+                                : 'Unable to reach the official updates feed right now.'}
+                          </span>
+                          <button
+                            type="button"
+                            className="folio-retry-btn"
+                            onClick={() => void refreshActiveView({ force: true })}
+                          >
+                            <RefreshCw className="ui-icon" aria-hidden="true" />
+                            <span>Try again</span>
+                          </button>
+                        </div>
+                      )}
+
+                    {isDisplayedReady &&
+                      !resolvedDisplayed.hasError &&
+                      visibleStories.length === 0 && (
+                        <div className="folio-empty-state">
+                          <FileText className="ui-icon" aria-hidden="true" />
+                          <p className="folio-empty-title">No headlines found</p>
+                          <p className="folio-empty-desc">
+                            {query
+                              ? `No briefings match “${query}”. Try a different keyword or switch topic filters.`
+                              : 'There are currently no briefings in this view.'}
+                          </p>
+                        </div>
+                      )}
+
+                    {visibleStories.map((story) => (
+                      <StoryAccordion
+                        key={story.key}
+                        story={story}
+                        isOpen={openKeys.has(story.key)}
+                        onToggleOpen={toggleOpenStory}
+                      />
+                    ))}
+
+                    {visibleStories.length > 0 && canLoadMore && (
+                      <div className="load-more-wrap">
+                        <button
+                          type="button"
+                          className="load-more-btn"
+                          disabled={loadingMore}
+                          onClick={() => void handleLoadMore()}
+                        >
+                          <span>{loadingMore ? 'Loading more…' : 'Load more headlines'}</span>
+                          {loadingMore ? (
+                            <LoaderCircle className="ui-icon spin" aria-hidden="true" />
+                          ) : (
+                            <ChevronDown className="ui-icon" aria-hidden="true" />
+                          )}
+                        </button>
+                      </div>
+                    )}
+
+                    {visibleStories.length > 0 && !canLoadMore && (
+                      <div className="feed-end">
+                        <span />
+                        ALL CAUGHT UP
+                        <span />
+                      </div>
+                    )}
+                  </div>
+                </section>
+              </>
+            )}
+          </div>
 
           <footer className="folio-footer">
             <span>
-              {displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
-                ? 'Source: Sharesansar IPO/FPO coverage'
-                : 'Sources: nepal.gov.np & Sharesansar'}
+              {activeSection === 'reports'
+                ? 'Reports — curated by Paripatra'
+                : displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
+                  ? 'Source: Sharesansar IPO/FPO coverage'
+                  : 'Sources: nepal.gov.np & Sharesansar'}
             </span>
             <div className="folio-footer-links">
               <a href="https://github.com/sandeshx2/paripatra" target="_blank" rel="noreferrer">
                 GitHub
               </a>
               <a href="/faq">FAQ</a>
-              <a href={externalFeedUrl} target="_blank" rel="noreferrer">
-                Open original feed
-              </a>
+              {activeSection === 'news' && (
+                <a href={externalFeedUrl} target="_blank" rel="noreferrer">
+                  Open original feed
+                </a>
+              )}
             </div>
           </footer>
         </div>

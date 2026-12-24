@@ -105,7 +105,6 @@ test('generated robots/sitemap/llms/catalog cover search + AI crawlers', () => {
       `sitemap lists ${page.path}`,
     );
   }
-  assert.doesNotMatch(sitemap, /feed=saved/);
 
   const llms = buildLlmsTxt(siteUrl);
   assert.ok(llms.startsWith('# Paripatra'));
@@ -160,12 +159,12 @@ test('manifest, headers and feed-frame hygiene hold', async () => {
   assert.match(feedFrame, /<title>Paripatra feed frame<\/title>/);
 });
 
-test('runtime seo.ts uses shared SEO_PAGES, defaults to production URL and noindexes Saved', async () => {
+test('runtime seo.ts uses shared SEO_PAGES and defaults to production URL', async () => {
   assert.equal(DEFAULT_SITE_URL, 'https://paripatra.sandeshx2.com');
   const seo = await read('src/seo.ts');
   assert.match(seo, /from '\.\.\/scripts\/seo-pages\.mjs'/);
   assert.match(seo, /DEFAULT_SITE_URL/);
-  assert.match(seo, /noindex, nofollow/);
+  assert.match(seo, /index, follow/);
   assert.match(seo, /VITE_SITE_URL/);
 });
 
@@ -219,10 +218,6 @@ test('runtime applyViewSeo maps each view to its canonical/title/robots', async 
 
     applyViewSeo('top', 'all');
     assert.equal(canonical(), `${SITE_BASE}/`);
-
-    applyViewSeo('saved', 'all');
-    assert.equal(canonical(), `${SITE_BASE}/?feed=saved`);
-    assert.equal(metaContent('robots'), 'noindex, nofollow');
   } finally {
     delete globalThis.document;
   }

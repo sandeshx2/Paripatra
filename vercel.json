@@ -2,6 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/faq", "destination": "/faq.html" },
+    { "source": "/reports", "destination": "/index.html" },
+    { "source": "/reports/", "destination": "/index.html" },
     {
       "source": "/",
       "has": [{ "type": "query", "key": "feed", "value": "ipo" }],
@@ -15,7 +17,6 @@
     {
       "source": "/",
       "has": [{ "type": "query", "key": "department", "value": "Tender" }],
-      "missing": [{ "type": "query", "key": "feed", "value": "saved" }],
       "destination": "/tender.html"
     }
   ],

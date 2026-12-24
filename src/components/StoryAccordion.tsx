@@ -1,21 +1,17 @@
 import React from 'react';
-import { ArrowUpRight, Bookmark, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, ChevronDown } from 'lucide-react';
 import type { StoryItem } from '../types';
 
 interface StoryAccordionProps {
   story: StoryItem;
   isOpen: boolean;
-  isSaved: boolean;
   onToggleOpen: (key: string) => void;
-  onToggleSave: (story: StoryItem) => void;
 }
 
 export function StoryAccordion({
   story,
   isOpen,
-  isSaved,
   onToggleOpen,
-  onToggleSave,
 }: StoryAccordionProps) {
   const badgeClass =
     story.badgeVariant === 'ipo'
@@ -87,18 +83,6 @@ export function StoryAccordion({
               <span>Read original source</span>
               <ArrowUpRight className="ui-icon" aria-hidden="true" />
             </a>
-            <button
-              type="button"
-              className={`save-story-btn${isSaved ? ' is-saved' : ''}`}
-              aria-pressed={isSaved}
-              onClick={() => onToggleSave(story)}
-            >
-              <Bookmark
-                className={`ui-icon${isSaved ? ' is-filled' : ''}`}
-                aria-hidden="true"
-              />
-              <span>{isSaved ? 'Saved' : 'Save headline'}</span>
-            </button>
           </div>
         </div>
       </div>

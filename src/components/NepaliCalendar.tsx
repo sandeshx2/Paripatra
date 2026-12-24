@@ -19,7 +19,6 @@ import {
   googleSearchForHoliday,
   holidayNames,
   earliestNavigableBsMonth,
-  formatAdDate,
   isAfterBsMonth,
   isBeforeBsMonth,
   isSupportedBsMonth,
@@ -43,7 +42,7 @@ const WEEKDAY_HEADERS = [
 ] as const;
 
 /**
- * "Today in Nepal" bar above the search row, expanding into the BS month
+ * "Today in Nepal" bar in the top bar, expanding into the BS month
  * calendar (src/nepali-calendar.ts, backed by the owner's Nepali Calendar
  * API). Collapsed it answers "what day is it in Nepal today" at a glance —
  * weekday + BS date, Nepali date, and the AD equivalent — without opening
@@ -441,17 +440,7 @@ function NepaliCalendarInner() {
           <span className="nepali-cal-bar-texts" lang="en">
             {todayState === 'ready' && today ? (
               <span className="nepali-cal-bar-title">
-                {today.weekdayEn} · {today.formattedEn}
-                <span className="nepali-cal-bar-sep" aria-hidden="true">
-                  {' | '}
-                </span>
-                <span className="nepali-cal-bar-ne" lang="ne">
-                  {today.weekdayNe} · {today.formattedNe} ·{' '}
-                  <span lang="en">
-                    {formatAdDate(today.ad)}
-                    {today.isSaturday ? ' · Saturday holiday' : ''}
-                  </span>
-                </span>
+                {today.weekdayEn} · {today.bsDate.day} {today.bsDate.monthEn}
               </span>
             ) : (
               <>
@@ -628,42 +617,44 @@ function NepaliCalendarInner() {
             {!selectedParts && 'Select a day to see its weekday and holiday.'}
             {selectedParts && (
               <>
-                {selectedParts.main} ·{' '}
-                {selectedHolidayNames.length ? (
-                  <>
-                    Holiday:{' '}
-                    {selectedHolidayNames.map((name, index) => (
-                      <span key={`${name}-${index}`}>
-                        <a
-                          className="nepali-cal-detail-holiday nepali-cal-detail-holiday-link"
-                          href={googleSearchForHoliday(name)}
-                          target="_blank"
-                          rel="noreferrer"
-                          aria-label={`Search Google for what is ${name} (opens in a new tab)`}
-                        >
-                          {name}
-                        </a>
-                        {index < selectedHolidayNames.length - 1 ? ', ' : ''}
-                      </span>
-                    ))}
-                  </>
-                ) : (
-                  <span
-                    className={
-                      selectedParts.dayType === 'Working day'
-                        ? undefined
-                        : 'nepali-cal-detail-holiday'
-                    }
-                  >
-                    {selectedParts.dayType}
-                  </span>
-                )}
-                {selectedParts.relative && (
-                  <>
-                    <span aria-hidden="true">{' | '}</span>
-                    <span className="nepali-cal-detail-relative">{selectedParts.relative}</span>
-                  </>
-                )}
+                <span className="nepali-cal-detail-line">{selectedParts.main}</span>
+                <span className="nepali-cal-detail-line">
+                  {selectedHolidayNames.length ? (
+                    <>
+                      Holiday:{' '}
+                      {selectedHolidayNames.map((name, index) => (
+                        <span key={`${name}-${index}`}>
+                          <a
+                            className="nepali-cal-detail-holiday nepali-cal-detail-holiday-link"
+                            href={googleSearchForHoliday(name)}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`Search Google for what is ${name} (opens in a new tab)`}
+                          >
+                            {name}
+                          </a>
+                          {index < selectedHolidayNames.length - 1 ? ', ' : ''}
+                        </span>
+                      ))}
+                    </>
+                  ) : (
+                    <span
+                      className={
+                        selectedParts.dayType === 'Working day'
+                          ? undefined
+                          : 'nepali-cal-detail-holiday'
+                      }
+                    >
+                      {selectedParts.dayType}
+                    </span>
+                  )}
+                  {selectedParts.relative && (
+                    <>
+                      <span aria-hidden="true">{' | '}</span>
+                      <span className="nepali-cal-detail-relative">{selectedParts.relative}</span>
+                    </>
+                  )}
+                </span>
               </>
             )}
           </p>

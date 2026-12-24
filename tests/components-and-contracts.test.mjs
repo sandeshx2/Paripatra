@@ -52,9 +52,7 @@ test('StoryAccordion renders badge variants, open state, details, and safe exter
           categoryLabel: 'IPO · Open',
         }),
         isOpen: true,
-        isSaved: false,
         onToggleOpen: () => {},
-        onToggleSave: () => {},
       }),
     );
 
@@ -66,14 +64,13 @@ test('StoryAccordion renders badge variants, open state, details, and safe exter
     assert.match(html, /Published 6 Dec 2026/);
     assert.match(html, /Market update published via Office of the Prime Minister\./);
     assert.match(html, /target="_blank" rel="noreferrer"/);
-    assert.match(html, /aria-pressed="false"/);
-    assert.match(html, /Save headline/);
+    assert.doesNotMatch(html, /save-story-btn|Save headline/);
   } finally {
     await close();
   }
 });
 
-test('StoryAccordion renders saved state, singular attachment, custom content, and omits Recently posted', async () => {
+test('StoryAccordion renders collapsed state, singular attachment, custom content, and omits Recently posted', async () => {
   const { StoryAccordion, close } = await loadStoryAccordion();
   try {
     const html = renderToStaticMarkup(
@@ -85,9 +82,7 @@ test('StoryAccordion renders saved state, singular attachment, custom content, a
           badgeVariant: 'success',
         }),
         isOpen: false,
-        isSaved: true,
         onToggleOpen: () => {},
-        onToggleSave: () => {},
       }),
     );
 
@@ -96,9 +91,7 @@ test('StoryAccordion renders saved state, singular attachment, custom content, a
     assert.match(html, /Custom circular summary text\./);
     assert.match(html, /1 official attachment available at the source\./);
     assert.doesNotMatch(html, /Published Recently posted/);
-    assert.match(html, /save-story-btn is-saved/);
-    assert.match(html, /aria-pressed="true"/);
-    assert.match(html, /Saved/);
+    assert.doesNotMatch(html, /save-story-btn|Save headline/);
   } finally {
     await close();
   }

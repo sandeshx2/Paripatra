@@ -4,7 +4,7 @@ import {
   SITE_NAME,
   normalizeSiteUrl,
 } from '../scripts/seo-pages.mjs';
-import type { PrimaryFeed, TopicFilter } from './types';
+import type { AppSection, PrimaryFeed, TopicFilter } from './types';
 
 // Runtime SEO: keeps <title>, meta description, canonical and robots in sync
 // with the active feed after client-side navigation. The build generates
@@ -16,7 +16,14 @@ const envSiteUrl = normalizeSiteUrl(import.meta.env?.VITE_SITE_URL as string | u
 
 export const SITE_BASE = envSiteUrl || DEFAULT_SITE_URL;
 
-type LandingKey = 'home' | 'latest' | 'ipo' | 'loksewa' | 'tender' | 'government' | 'saved';
+type LandingKey =
+  | 'home'
+  | 'latest'
+  | 'ipo'
+  | 'loksewa'
+  | 'tender'
+  | 'government'
+  | 'reports';
 
 const sharedViews = Object.fromEntries(
   SEO_PAGES.map((page) => [
@@ -39,15 +46,20 @@ const VIEW_SEO: Record<LandingKey, { title: string; description: string; path: s
       'Official policy updates, circulars and directives from Singha Durbar ministries and nepal.gov.np, including NRB directives and cabinet decisions.',
     path: '/',
   },
-  saved: {
-    title: 'Saved headlines — Paripatra',
-    description: 'Your bookmarked Nepal government notices, Loksewa vacancies and IPO headlines.',
-    path: '/?feed=saved',
+  reports: {
+    title: 'Reports — Nepal Economic Status & Policy Briefings | Paripatra',
+    description:
+      'In-depth reports on Nepal economic status, fiscal policy and governance, manually curated by Paripatra.',
+    path: '/reports',
   },
 };
 
-function resolveLanding(feed: PrimaryFeed, topic: TopicFilter): LandingKey {
-  if (feed === 'saved') return 'saved';
+function resolveLanding(
+  feed: PrimaryFeed,
+  topic: TopicFilter,
+  section: AppSection = 'news',
+): LandingKey {
+  if (section === 'reports') return 'reports';
   if (feed === 'ipo' || topic === 'ipo') return 'ipo';
   if (topic === 'loksewa') return 'loksewa';
   if (topic === 'tender') return 'tender';
@@ -65,10 +77,13 @@ function upsertMeta(selector: string, attr: 'name' | 'property', key: string, co
   el.setAttribute('content', content);
 }
 
-export function applyViewSeo(feed: PrimaryFeed, topic: TopicFilter): void {
-  const landing = resolveLanding(feed, topic);
+export function applyViewSeo(
+  feed: PrimaryFeed,
+  topic: TopicFilter,
+  section: AppSection = 'news',
+): void {
+  const landing = resolveLanding(feed, topic, section);
   const view = VIEW_SEO[landing] ?? VIEW_SEO.home;
-  const isSaved = landing === 'saved';
   const canonical = `${SITE_BASE}${view.path}`;
 
   document.title = view.title;
@@ -77,9 +92,7 @@ export function applyViewSeo(feed: PrimaryFeed, topic: TopicFilter): void {
     'meta[name="robots"]',
     'name',
     'robots',
-    isSaved
-      ? 'noindex, nofollow'
-      : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+    'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
   );
   upsertMeta('meta[property="og:title"]', 'property', 'og:title', view.title);
   upsertMeta('meta[property="og:description"]', 'property', 'og:description', view.description);

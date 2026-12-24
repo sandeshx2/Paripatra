@@ -1,0 +1,34 @@
+import type { AppSection, PrimaryFeed, TopicFilter } from './types';
+
+interface Route {
+  section: AppSection;
+  feed: PrimaryFeed;
+  topic: TopicFilter;
+}
+
+export function parseRoute({ pathname, search }: Pick<Location, 'pathname' | 'search'>): Route {
+  if (pathname.replace(/\/+$/, '') === '/reports') {
+    return { section: 'reports', feed: 'top', topic: 'all' };
+  }
+
+  const params = new URLSearchParams(search);
+  if (params.get('feed') === 'ipo') return { section: 'news', feed: 'ipo', topic: 'ipo' };
+
+  let topic: TopicFilter = 'all';
+  if (params.get('feed') === 'loksewa') topic = 'loksewa';
+  else if (params.get('department') === 'Tender') topic = 'tender';
+  else if (params.get('topic') === 'government') topic = 'government';
+
+  const sort = params.get('sort');
+  const feed = sort === 'latest' || (sort !== 'top' && topic !== 'all') ? 'latest' : 'top';
+  return { section: 'news', feed, topic };
+}
+
+export function buildNewsUrl(feed: PrimaryFeed, topic: TopicFilter): string {
+  if (feed === 'ipo') return '/?feed=ipo';
+  const params = new URLSearchParams({ sort: feed });
+  if (topic === 'government') params.set('topic', topic);
+  if (topic === 'tender') params.set('department', 'Tender');
+  if (topic === 'loksewa') params.set('feed', 'loksewa');
+  return `/?${params}`;
+}
