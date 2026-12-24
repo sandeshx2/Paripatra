@@ -12,13 +12,13 @@ import {
   ArrowUp,
   ChevronDown,
   FileText,
-  Filter,
   LoaderCircle,
   Moon,
   RefreshCw,
   Search,
   Sun,
 } from 'lucide-react';
+import { FeedSelect } from './components/FeedSelect';
 import { StoryAccordion } from './components/StoryAccordion';
 import { InstallApp } from './components/InstallApp';
 import { NepaliCalendar } from './components/NepaliCalendar';
@@ -29,24 +29,17 @@ import {
   resolveReadyFeedStatus,
   waitForAnyFeedSuccess,
 } from './feed-readiness';
-import { withFeedRequestTimeout } from './feed-request';
+import { dedupeStories, fetchPage, refreshPage, type FeedPage, type SliceKey } from './feed-pages';
 import type {
   AppSection,
-  FeedResponse,
   FeedStatus,
-  LoksewaResponse,
   PrimaryFeed,
-  RawFeedItem,
   StoryItem,
   TopicFilter,
 } from './types';
-import { normalizeFeedItem } from './utils';
 import { applyViewSeo } from './seo';
 import './styles.css';
 
-const UPDATES_URL = '/api/updates';
-const LOKSEWA_URL = '/api/loksewa';
-const IPO_URL = '/api/ipo';
 const OFFICIAL_PORTAL_URL = 'https://nepal.gov.np';
 const SHARESANSAR_IPO_URL = 'https://www.sharesansar.com/category/ipo-fpo-news';
 const SLICE_TTL_MS = 5 * 60 * 1000;
@@ -54,36 +47,18 @@ const EXIT_DURATION_MS = 130;
 const HOLD_GRACE_MS = 240;
 const ENTER_DURATION_MS = 240;
 
-type SliceKey = 'gov' | 'ipo' | 'tender' | 'loksewa';
 type SwitchPhase = 'idle' | 'exiting' | 'holding' | 'entering';
 
-interface CursorSliceState {
-  stories: StoryItem[];
-  cursor: string | null;
+interface SliceState extends FeedPage {
   loaded: boolean;
   attempted: boolean;
   error: boolean;
   fetchedAt: number;
 }
 
-interface LoksewaSliceState {
-  stories: StoryItem[];
-  page: number;
-  hasMore: boolean;
-  loaded: boolean;
-  attempted: boolean;
-  error: boolean;
-  fetchedAt: number;
-}
+type FeedSlices = Record<SliceKey, SliceState>;
 
-interface FeedSlices {
-  gov: CursorSliceState;
-  ipo: CursorSliceState;
-  tender: CursorSliceState;
-  loksewa: LoksewaSliceState;
-}
-
-const INITIAL_CURSOR_SLICE: CursorSliceState = {
+const EMPTY_SLICE: SliceState = {
   stories: [],
   cursor: null,
   loaded: false,
@@ -93,41 +68,40 @@ const INITIAL_CURSOR_SLICE: CursorSliceState = {
 };
 
 const INITIAL_SLICES: FeedSlices = {
-  gov: { ...INITIAL_CURSOR_SLICE },
-  ipo: { ...INITIAL_CURSOR_SLICE },
-  tender: { ...INITIAL_CURSOR_SLICE },
-  loksewa: {
-    stories: [],
-    page: 1,
-    hasMore: false,
-    loaded: false,
-    attempted: false,
-    error: false,
-    fetchedAt: 0,
-  },
+  gov: { ...EMPTY_SLICE },
+  ipo: { ...EMPTY_SLICE },
+  tender: { ...EMPTY_SLICE },
+  loksewa: { ...EMPTY_SLICE },
 };
 
-const FEED_META: Record<
-  PrimaryFeed,
-  { heading: string; subheading: string; showFilters: boolean }
+const TOPIC_META: Record<
+  TopicFilter,
+  { heading: string; subheading: string; sortable: boolean }
 > = {
-  top: {
-    heading: 'Top briefings',
-    subheading:
-      'Nepal government policy updates, tenders, Loksewa notices, and Sharesansar IPO filings. Click any headline to expand its brief.',
-    showFilters: true,
+  all: {
+    heading: 'News briefings',
+    subheading: 'Government notices, tenders, Loksewa updates and IPO news from Nepal.',
+    sortable: true,
   },
-  latest: {
-    heading: 'Latest wire',
-    subheading:
-      'Chronological updates from Singha Durbar ministries, Public Service Commission, and Sharesansar.',
-    showFilters: true,
+  government: {
+    heading: 'Government notices',
+    subheading: 'Policy updates, circulars and announcements from Nepal’s ministries.',
+    sortable: true,
+  },
+  tender: {
+    heading: 'Tender notices',
+    subheading: 'Public procurement notices and invitations to bid from government offices.',
+    sortable: true,
+  },
+  loksewa: {
+    heading: 'Loksewa notices',
+    subheading: 'Vacancies, exam schedules and results from the Public Service Commission.',
+    sortable: false,
   },
   ipo: {
-    heading: 'NEPSE IPOs & filings',
-    subheading:
-      'Open MeroShare issues, SEBON approvals, and Sharesansar IPO/FPO coverage.',
-    showFilters: false,
+    heading: 'NEPSE IPO news',
+    subheading: 'MeroShare issues, SEBON approvals and IPO/FPO news from Sharesansar.',
+    sortable: false,
   },
 };
 
@@ -136,28 +110,20 @@ const SECTIONS: ReadonlyArray<readonly [AppSection, string]> = [
   ['reports', 'Reports'],
 ];
 
-const FEED_OPTIONS: ReadonlyArray<readonly [PrimaryFeed, string]> = [
-  ['latest', 'Latest'],
-  ['top', 'Top'],
-  ['ipo', 'IPO'],
+type FeedSort = Exclude<PrimaryFeed, 'ipo'>;
+
+const SORT_OPTIONS: ReadonlyArray<readonly [FeedSort, string]> = [
+  ['top', 'Trending'],
+  ['latest', 'Newest first'],
 ];
 
 const TOPIC_FILTERS: ReadonlyArray<readonly [TopicFilter, string]> = [
   ['all', 'All'],
   ['government', 'Government'],
-  ['tender', 'Tender'],
+  ['tender', 'Tenders'],
   ['loksewa', 'Loksewa'],
+  ['ipo', 'IPO'],
 ];
-
-function dedupeStories(stories: StoryItem[]): StoryItem[] {
-  const seen = new Set<string>();
-  return stories.filter((story) => {
-    const dedupeKey = story.url || story.key;
-    if (seen.has(dedupeKey)) return false;
-    seen.add(dedupeKey);
-    return true;
-  });
-}
 
 function sortStories(stories: StoryItem[], feed: PrimaryFeed): StoryItem[] {
   if (feed === 'top') {
@@ -172,14 +138,6 @@ function sortStories(stories: StoryItem[], feed: PrimaryFeed): StoryItem[] {
   return stories;
 }
 
-function appendUniqueStories(current: StoryItem[], incoming: StoryItem[]): StoryItem[] {
-  const existing = new Set(current.map((story) => story.url || story.key));
-  const additions = dedupeStories(incoming).filter(
-    (story) => !existing.has(story.url || story.key),
-  );
-  return additions.length > 0 ? [...current, ...additions] : current;
-}
-
 function prefersReducedMotion(): boolean {
   try {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -188,11 +146,15 @@ function prefersReducedMotion(): boolean {
   }
 }
 
+function sliceKeys(feed: PrimaryFeed, topic: TopicFilter): SliceKey[] {
+  if (feed === 'ipo') return ['ipo'];
+  if (topic === 'all') return ['gov', 'ipo'];
+  return [topic === 'government' ? 'gov' : topic];
+}
+
 function isViewReady(feed: PrimaryFeed, topic: TopicFilter, slices: FeedSlices): boolean {
-  if (feed === 'ipo' || topic === 'ipo') return slices.ipo.attempted;
-  if (topic === 'loksewa') return slices.loksewa.attempted;
-  if (topic === 'tender') return slices.tender.attempted;
-  if (topic === 'government') return slices.gov.attempted;
+  const keys = sliceKeys(feed, topic);
+  if (keys.length === 1) return slices[keys[0]].attempted;
   return isCombinedFeedReady({
     hasStories: slices.gov.stories.length > 0 || slices.ipo.stories.length > 0,
     govAttempted: slices.gov.attempted,
@@ -200,57 +162,19 @@ function isViewReady(feed: PrimaryFeed, topic: TopicFilter, slices: FeedSlices):
   });
 }
 
-function resolveViewState(
-  feed: PrimaryFeed,
-  topic: TopicFilter,
-  slices: FeedSlices,
-): {
-  stories: StoryItem[];
-  canLoadMore: boolean;
-  hasError: boolean;
-} {
-  if (feed === 'ipo' || topic === 'ipo') {
-    return {
-      stories: slices.ipo.stories,
-      canLoadMore: Boolean(slices.ipo.cursor),
-      hasError: !slices.ipo.loaded && slices.ipo.error,
-    };
+function resolveViewState(feed: PrimaryFeed, topic: TopicFilter, slices: FeedSlices) {
+  const sources = sliceKeys(feed, topic).map(key => slices[key]);
+  let stories = sources[0].stories;
+  if (sources.length > 1) {
+    stories = sortStories(dedupeStories([...stories, ...sources[1].stories]), feed);
+  } else if (topic === 'government' || topic === 'tender') {
+    stories = sortStories(stories.filter(story => story.topic === topic), feed);
   }
-  if (topic === 'loksewa') {
-    return {
-      stories: slices.loksewa.stories,
-      canLoadMore: slices.loksewa.hasMore,
-      hasError: !slices.loksewa.loaded && slices.loksewa.error,
-    };
-  }
-  if (topic === 'tender') {
-    return {
-      stories: sortStories(
-        slices.tender.stories.filter((story) => story.topic === 'tender'),
-        feed,
-      ),
-      canLoadMore: Boolean(slices.tender.cursor),
-      hasError: !slices.tender.loaded && slices.tender.error,
-    };
-  }
-  if (topic === 'government') {
-    return {
-      stories: sortStories(
-        slices.gov.stories.filter((story) => story.topic === 'government'),
-        feed,
-      ),
-      canLoadMore: Boolean(slices.gov.cursor),
-      hasError: !slices.gov.loaded && slices.gov.error,
-    };
-  }
-
-  const combined = dedupeStories([...slices.gov.stories, ...slices.ipo.stories]);
-  const bothFailed =
-    !slices.gov.loaded && !slices.ipo.loaded && slices.gov.error && slices.ipo.error;
   return {
-    stories: sortStories(combined, feed),
-    canLoadMore: Boolean(slices.gov.cursor || slices.ipo.cursor),
-    hasError: bothFailed,
+    stories,
+    canLoadMore: sources.some(source => source.cursor),
+    hasError: sources.every(source => !source.loaded && source.error),
+    stale: sources.some(source => source.stale),
   };
 }
 
@@ -337,18 +261,24 @@ interface TopicFilterBarProps {
 }
 
 function TopicFilterBar({ activeTopic, onSelectTopic }: TopicFilterBarProps) {
-  const activeKey: TopicFilter = activeTopic === 'ipo' ? 'all' : activeTopic;
-  const { listRef, setButtonRef, pill } = useSlidingPill<TopicFilter>(activeKey);
+  const { listRef, setButtonRef, pill } = useSlidingPill<TopicFilter>(activeTopic);
 
   return (
     <div className="topic-filter-wrap">
+      <span id="topic-label">Topic</span>
+      <FeedSelect
+        id="topic"
+        options={TOPIC_FILTERS}
+        value={activeTopic}
+        onChange={onSelectTopic}
+      />
       <div
         ref={listRef}
         role="tablist"
-        aria-label="Filter headlines"
+        aria-labelledby="topic-label"
         className={`pill-tablist${pill.ready ? ' has-indicator' : ''}`}
         onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
-          const idx = TOPIC_FILTERS.findIndex(([key]) => key === activeKey);
+          const idx = TOPIC_FILTERS.findIndex(([key]) => key === activeTopic);
           let nextIdx = idx;
           if (event.key === 'ArrowRight') nextIdx = (idx + 1) % TOPIC_FILTERS.length;
           else if (event.key === 'ArrowLeft')
@@ -375,7 +305,7 @@ function TopicFilterBar({ activeTopic, onSelectTopic }: TopicFilterBarProps) {
           }}
         />
         {TOPIC_FILTERS.map(([tabKey, tabLabel]) => {
-          const selected = activeKey === tabKey;
+          const selected = activeTopic === tabKey;
           return (
             <button
               key={tabKey}
@@ -384,6 +314,7 @@ function TopicFilterBar({ activeTopic, onSelectTopic }: TopicFilterBarProps) {
               type="button"
               role="tab"
               aria-selected={selected}
+              aria-controls="headlines"
               tabIndex={selected ? 0 : -1}
               className={`topic-filter-btn${selected ? ' is-active' : ''}`}
               onClick={() => onSelectTopic(tabKey)}
@@ -397,107 +328,15 @@ function TopicFilterBar({ activeTopic, onSelectTopic }: TopicFilterBarProps) {
   );
 }
 
-interface FeedFilterMenuProps {
-  activeFeed: PrimaryFeed;
-  status: FeedStatus;
-  topCount: number;
-  ipoCount: number;
-  onSelectFeed: (feed: PrimaryFeed) => void;
-}
-
-function FeedFilterMenu({
-  activeFeed,
-  status,
-  topCount,
-  ipoCount,
-  onSelectFeed,
-}: FeedFilterMenuProps) {
-  const [open, setOpen] = useState(false);
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const currentLabel = FEED_OPTIONS.find(([key]) => key === activeFeed)?.[1] ?? 'Latest';
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!wrapRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setOpen(false);
-        buttonRef.current?.focus();
-      }
-    };
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [open]);
-
-  return (
-    <div
-      className="feed-filter-wrap"
-      ref={wrapRef}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
-    >
-      <button
-        ref={buttonRef}
-        type="button"
-        className="icon-circle-btn feed-filter-btn"
-        aria-label={`Feed filter: ${currentLabel}`}
-        title={`Feed filter: ${currentLabel}`}
-        aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-      >
-        <Filter className="ui-icon" aria-hidden="true" />
-        <span>{currentLabel}</span>
-      </button>
-      {open && (
-        <div className="feed-filter-menu" role="group" aria-label="Choose feed">
-          {FEED_OPTIONS.map(([key, label]) => {
-            const selected = activeFeed === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={selected}
-                className={`topic-filter-btn feed-filter-option${selected ? ' is-active' : ''}`}
-                onClick={() => {
-                  onSelectFeed(key);
-                  setOpen(false);
-                  buttonRef.current?.focus();
-                }}
-              >
-                <span>{label}</span>
-                {key === 'latest' ? (
-                  <span
-                    aria-label={status === 'error' ? 'Feed offline' : 'Live updates'}
-                    className={`badge-dot${status === 'error' ? ' is-error' : ''}`}
-                  />
-                ) : (
-                  <span className="story-badge story-badge--policy">
-                    {key === 'top' ? topCount : ipoCount}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function App() {
   const initialRoute = useMemo(() => parseRoute(window.location), []);
   const [activeSection, setActiveSection] = useState<AppSection>(initialRoute.section);
-  const [activeFeed, setActiveFeed] = useState<PrimaryFeed>(initialRoute.feed);
+  // IPO has a dedicated feed URL. Keep the selected sort when switching back.
+  const [activeSort, setActiveSort] = useState<FeedSort>(
+    initialRoute.feed === 'ipo' ? 'latest' : initialRoute.feed,
+  );
   const [activeTopic, setActiveTopic] = useState<TopicFilter>(initialRoute.topic);
+  const activeFeed = activeTopic === 'ipo' ? 'ipo' : activeSort;
 
   const [displayedView, setDisplayedView] = useState<{
     feed: PrimaryFeed;
@@ -617,71 +456,6 @@ function App() {
     [],
   );
 
-  const fetchUpdatesSlice = useCallback(
-    async ({ department, cursor }: { department?: string; cursor?: string | null }) => {
-      const params = new URLSearchParams();
-      if (department) params.set('department', department);
-      if (cursor) params.set('cursor', cursor);
-      return withFeedRequestTimeout(async (signal) => {
-        const response = await fetch(`${UPDATES_URL}${params.size ? `?${params}` : ''}`, {
-          headers: { Accept: 'application/json' },
-          signal,
-        });
-        if (!response.ok) throw new Error(`Updates request failed (${response.status})`);
-        const data = (await response.json()) as FeedResponse | RawFeedItem[];
-        const rawItems = Array.isArray(data) ? data : data.items;
-        if (!Array.isArray(rawItems)) throw new Error('Unexpected updates response');
-        const approved = rawItems.filter((item) => !item.status || item.status === 'APPROVED');
-        const origin = department === 'Tender' ? 'tender' : 'government';
-        return {
-          stories: approved.map((item, idx) => normalizeFeedItem(item, origin, idx)),
-          nextCursor: Array.isArray(data) ? null : data.nextCursor ?? null,
-        };
-      });
-    },
-    [],
-  );
-
-  const fetchIpoSlice = useCallback(
-    async ({ cursor }: { cursor?: string | null }) => {
-      const params = new URLSearchParams();
-      if (cursor) params.set('cursor', cursor);
-      return withFeedRequestTimeout(async (signal) => {
-        const response = await fetch(`${IPO_URL}${params.size ? `?${params}` : ''}`, {
-          headers: { Accept: 'application/json' },
-          signal,
-        });
-        if (!response.ok) throw new Error(`IPO request failed (${response.status})`);
-        const data = (await response.json()) as FeedResponse;
-        if (!Array.isArray(data.items)) throw new Error('Unexpected IPO response');
-        return {
-          stories: data.items.map((item, idx) => normalizeFeedItem(item, 'ipo', idx)),
-          nextCursor: data.nextCursor ?? null,
-        };
-      });
-    },
-    [],
-  );
-
-  const fetchLoksewaSlice = useCallback(
-    async ({ page }: { page: number }) => {
-      return withFeedRequestTimeout(async (signal) => {
-        const response = await fetch(`${LOKSEWA_URL}?page=${page}`, {
-          headers: { Accept: 'application/json' },
-          signal,
-        });
-        if (!response.ok) throw new Error(`Loksewa request failed (${response.status})`);
-        const data = (await response.json()) as LoksewaResponse;
-        const rawItems = data.items || data.notices || [];
-        return {
-          stories: rawItems.map((item, idx) => normalizeFeedItem(item, 'loksewa', idx)),
-          hasMore: Boolean(data.hasMore),
-        };
-      });
-    },
-    [],
-  );
-
   const ensureSlice = useCallback(
     async (
       key: SliceKey,
@@ -697,60 +471,17 @@ function App() {
 
       const task = (async (): Promise<boolean> => {
         try {
-          if (key === 'gov') {
-            const result = await fetchUpdatesSlice({});
-            updateSlices((prev) => ({
-              ...prev,
-              gov: {
-                stories: result.stories,
-                cursor: result.nextCursor,
-                loaded: true,
-                attempted: true,
-                error: false,
-                fetchedAt: Date.now(),
-              },
-            }));
-          } else if (key === 'tender') {
-            const result = await fetchUpdatesSlice({ department: 'Tender' });
-            updateSlices((prev) => ({
-              ...prev,
-              tender: {
-                stories: result.stories,
-                cursor: result.nextCursor,
-                loaded: true,
-                attempted: true,
-                error: false,
-                fetchedAt: Date.now(),
-              },
-            }));
-          } else if (key === 'ipo') {
-            const result = await fetchIpoSlice({});
-            updateSlices((prev) => ({
-              ...prev,
-              ipo: {
-                stories: result.stories,
-                cursor: result.nextCursor,
-                loaded: true,
-                attempted: true,
-                error: false,
-                fetchedAt: Date.now(),
-              },
-            }));
-          } else {
-            const result = await fetchLoksewaSlice({ page: 1 });
-            updateSlices((prev) => ({
-              ...prev,
-              loksewa: {
-                stories: result.stories,
-                page: 1,
-                hasMore: result.hasMore,
-                loaded: true,
-                attempted: true,
-                error: false,
-                fetchedAt: Date.now(),
-              },
-            }));
-          }
+          const result = await fetchPage(key, null, force);
+          updateSlices((prev) => ({
+            ...prev,
+            [key]: {
+              ...refreshPage(prev[key], result),
+              loaded: true,
+              attempted: true,
+              error: false,
+              fetchedAt: result.stale ? 0 : Date.now(),
+            },
+          }));
           return true;
         } catch (error) {
           if (!quiet) {
@@ -762,6 +493,7 @@ function App() {
               ...prev[key],
               attempted: true,
               error: !prev[key].loaded,
+              stale: prev[key].loaded,
             },
           }));
           return false;
@@ -777,7 +509,7 @@ function App() {
       inFlightRef.current[key] = trackedTask;
       return trackedTask;
     },
-    [fetchIpoSlice, fetchLoksewaSlice, fetchUpdatesSlice, updateSlices],
+    [updateSlices],
   );
 
   const ensureViewData = useCallback(
@@ -789,29 +521,9 @@ function App() {
         waitForAll = false,
       }: { force?: boolean; waitForAll?: boolean } = {},
     ): Promise<boolean> => {
-      let ok = false;
-      let combinedTasks: Promise<boolean>[] | undefined;
-      if (feed === 'ipo' || topic === 'ipo') {
-        ok = await ensureSlice('ipo', { force });
-      } else if (topic === 'loksewa') {
-        ok = await ensureSlice('loksewa', { force });
-      } else if (topic === 'tender') {
-        ok = await ensureSlice('tender', { force });
-      } else if (topic === 'government') {
-        ok = await ensureSlice('gov', { force });
-      } else {
-        combinedTasks = [
-          ensureSlice('gov', { force }),
-          ensureSlice('ipo', { force }),
-        ];
-        ok = await waitForAnyFeedSuccess(combinedTasks);
-        if (waitForAll) {
-          const results = await Promise.all(combinedTasks);
-          ok = results.some(Boolean);
-        }
-      }
-
-      return ok;
+      const tasks = sliceKeys(feed, topic).map(key => ensureSlice(key, { force }));
+      if (tasks.length === 1) return tasks[0];
+      return waitForAll ? (await Promise.all(tasks)).some(Boolean) : waitForAnyFeedSuccess(tasks);
     },
     [ensureSlice],
   );
@@ -868,7 +580,8 @@ function App() {
       }
 
       prefetchTimer = window.setTimeout(() => {
-        if (cancelled || !mountedRef.current) return;
+        const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+        if (cancelled || !mountedRef.current || document.hidden || connection?.saveData) return;
         const targets: SliceKey[] = ['gov', 'ipo', 'tender', 'loksewa'];
         for (const key of targets) {
           if (!slicesRef.current[key].attempted) {
@@ -891,12 +604,21 @@ function App() {
   // Periodic background refresh every 5 minutes
   useEffect(() => {
     if (activeSection !== 'news') return;
-    const intervalId = window.setInterval(
-      () => void refreshActiveView({ force: true, background: true }),
-      SLICE_TTL_MS,
-    );
-    return () => window.clearInterval(intervalId);
-  }, [activeSection, activeFeed, refreshActiveView]);
+    const refresh = () => {
+      if (!document.hidden) void refreshActiveView({ force: true, background: true });
+    };
+    const refreshIfVisible = () => {
+      if (!document.hidden) void refreshActiveView({ background: true });
+    };
+    const intervalId = window.setInterval(refresh, SLICE_TTL_MS);
+    document.addEventListener('visibilitychange', refreshIfVisible);
+    window.addEventListener('online', refreshIfVisible);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', refreshIfVisible);
+      window.removeEventListener('online', refreshIfVisible);
+    };
+  }, [activeSection, refreshActiveView]);
 
   const enterNewView = useCallback(
     (nextFeed: PrimaryFeed, nextTopic: TopicFilter, token: number, animate: boolean) => {
@@ -931,19 +653,12 @@ function App() {
     (nextFeed: PrimaryFeed, nextTopic: TopicFilter) => {
       if (nextFeed === activeFeed && nextTopic === activeTopic) return;
 
-      let dir: 1 | -1 = 1;
-      if (nextFeed !== activeFeed) {
-        const prevIdx = FEED_OPTIONS.findIndex(([key]) => key === activeFeed);
-        const nextIdx = FEED_OPTIONS.findIndex(([key]) => key === nextFeed);
-        dir = nextIdx >= prevIdx ? 1 : -1;
-      } else {
-        const prevIdx = TOPIC_FILTERS.findIndex(([key]) => key === activeTopic);
-        const nextIdx = TOPIC_FILTERS.findIndex(([key]) => key === nextTopic);
-        dir = nextIdx >= prevIdx ? 1 : -1;
-      }
+      const prevIdx = TOPIC_FILTERS.findIndex(([key]) => key === activeTopic);
+      const nextIdx = TOPIC_FILTERS.findIndex(([key]) => key === nextTopic);
+      const forward = nextTopic === activeTopic ? nextFeed === 'latest' : nextIdx > prevIdx;
 
-      const headerChanged = nextFeed !== displayedViewRef.current.feed;
-      setActiveFeed(nextFeed);
+      const headerChanged = nextTopic !== displayedViewRef.current.topic;
+      if (nextFeed !== 'ipo') setActiveSort(nextFeed);
       setActiveTopic(nextTopic);
       activeViewKeyRef.current = `${nextFeed}:${nextTopic}`;
       syncUrlParams(nextFeed, nextTopic);
@@ -974,7 +689,7 @@ function App() {
         return;
       }
 
-      setSwitchDirection(dir);
+      setSwitchDirection(forward ? 1 : -1);
       setAnimateHeaderOnSwitch(headerChanged);
 
       // If previous panel was already faded out in holding, skip repeating exit animation
@@ -1090,124 +805,36 @@ function App() {
     }
   }, [displayedView, slices, status]);
 
-  const handleFeedChange = useCallback(
-    (nextFeed: PrimaryFeed) => {
-      const nextTopic = nextFeed === 'ipo' ? 'ipo' : activeTopic === 'ipo' ? 'all' : activeTopic;
-      navigateView(nextFeed, nextTopic);
-    },
-    [activeTopic, navigateView],
-  );
-
-  const handleTopicChange = useCallback(
-    (nextTopic: TopicFilter) => {
-      const nextFeed = activeFeed === 'ipo' ? 'latest' : activeFeed;
-      navigateView(nextFeed, nextTopic);
-    },
-    [activeFeed, navigateView],
-  );
+  const handleTopicChange = (nextTopic: TopicFilter) => {
+    navigateView(nextTopic === 'ipo' ? 'ipo' : activeSort, nextTopic);
+  };
 
   const handleLoadMore = async () => {
     if (loadingMore) return;
-    const targetFeed = displayedView.feed;
-    const targetTopic = displayedView.topic;
-    const requestViewKey = `${targetFeed}:${targetTopic}`;
+    const keys = sliceKeys(displayedView.feed, displayedView.topic);
     setLoadingMore(true);
     try {
-      if (targetFeed === 'ipo' || targetTopic === 'ipo') {
-        const cursor = slicesRef.current.ipo.cursor;
+      await Promise.all(keys.map(async (key) => {
+        const { cursor } = slicesRef.current[key];
         if (!cursor) return;
-        const result = await fetchIpoSlice({ cursor });
-        if (!mountedRef.current) return;
-        updateSlices((prev) => ({
-          ...prev,
-          ipo: {
-            ...prev.ipo,
-            stories: appendUniqueStories(prev.ipo.stories, result.stories),
-            cursor: result.nextCursor,
-          },
-        }));
-        return;
-      }
-
-      if (targetTopic === 'loksewa') {
-        const { hasMore, page } = slicesRef.current.loksewa;
-        if (!hasMore) return;
-        const nextPage = page + 1;
-        const result = await fetchLoksewaSlice({ page: nextPage });
-        if (!mountedRef.current) return;
-        updateSlices((prev) => ({
-          ...prev,
-          loksewa: {
-            ...prev.loksewa,
-            stories: appendUniqueStories(prev.loksewa.stories, result.stories),
-            page: nextPage,
-            hasMore: result.hasMore,
-          },
-        }));
-        return;
-      }
-
-      if (targetTopic === 'tender') {
-        const cursor = slicesRef.current.tender.cursor;
-        if (!cursor) return;
-        const result = await fetchUpdatesSlice({ department: 'Tender', cursor });
-        if (!mountedRef.current) return;
-        updateSlices((prev) => ({
-          ...prev,
-          tender: {
-            ...prev.tender,
-            stories: appendUniqueStories(prev.tender.stories, result.stories),
-            cursor: result.nextCursor,
-          },
-        }));
-        return;
-      }
-
-      if (targetTopic === 'government') {
-        const cursor = slicesRef.current.gov.cursor;
-        if (!cursor) return;
-        const result = await fetchUpdatesSlice({ cursor });
-        if (!mountedRef.current) return;
-        updateSlices((prev) => ({
-          ...prev,
-          gov: {
-            ...prev.gov,
-            stories: appendUniqueStories(prev.gov.stories, result.stories),
-            cursor: result.nextCursor,
-          },
-        }));
-        return;
-      }
-
-      const govCursor = slicesRef.current.gov.cursor;
-      const ipoCursor = slicesRef.current.ipo.cursor;
-      const [govSettled, ipoSettled] = await Promise.allSettled([
-        govCursor ? fetchUpdatesSlice({ cursor: govCursor }) : Promise.resolve(null),
-        ipoCursor ? fetchIpoSlice({ cursor: ipoCursor }) : Promise.resolve(null),
-      ]);
-      if (!mountedRef.current || activeViewKeyRef.current !== requestViewKey) return;
-
-      updateSlices((prev) => {
-        let nextGov = prev.gov;
-        let nextIpo = prev.ipo;
-        if (govSettled.status === 'fulfilled' && govSettled.value) {
-          nextGov = {
-            ...prev.gov,
-            stories: appendUniqueStories(prev.gov.stories, govSettled.value.stories),
-            cursor: govSettled.value.nextCursor,
-          };
+        try {
+          const result = await fetchPage(key, cursor);
+          // A simultaneous refresh may have replaced the page we were extending.
+          if (!mountedRef.current || slicesRef.current[key].cursor !== cursor) return;
+          updateSlices((prev) => ({
+            ...prev,
+            [key]: {
+              ...prev[key],
+              stories: dedupeStories([...prev[key].stories, ...result.stories]),
+              cursor: result.cursor,
+              paged: true,
+              stale: prev[key].stale || result.stale,
+            },
+          }));
+        } catch (error) {
+          console.error(`Unable to load more ${key} stories:`, error);
         }
-        if (ipoSettled.status === 'fulfilled' && ipoSettled.value) {
-          nextIpo = {
-            ...prev.ipo,
-            stories: appendUniqueStories(prev.ipo.stories, ipoSettled.value.stories),
-            cursor: ipoSettled.value.nextCursor,
-          };
-        }
-        return { ...prev, gov: nextGov, ipo: nextIpo };
-      });
-    } catch (error) {
-      console.error('Unable to load more stories:', error);
+      }));
     } finally {
       if (mountedRef.current) setLoadingMore(false);
     }
@@ -1221,11 +848,6 @@ function App() {
       return next;
     });
   }, []);
-
-  const combinedAllCount = useMemo(
-    () => dedupeStories([...slices.gov.stories, ...slices.ipo.stories]).length,
-    [slices.gov.stories, slices.ipo.stories],
-  );
 
   const {
     listRef: sectionListRef,
@@ -1269,8 +891,7 @@ function App() {
 
   const canLoadMore = resolvedDisplayed.canLoadMore;
 
-  const activeMeta = FEED_META[activeFeed];
-  const displayedMeta = FEED_META[displayedView.feed];
+  const displayedMeta = TOPIC_META[displayedView.topic];
   const isCombinedAllView =
     displayedView.topic === 'all' &&
     (displayedView.feed === 'top' || displayedView.feed === 'latest');
@@ -1424,10 +1045,9 @@ function App() {
               <ReportsSection />
             ) : (
               <>
-                {/* Canvas Header + Topic Sub-Filter */}
                 <header className="folio-header">
                   <div
-                    key={displayedView.feed}
+                    key={displayedView.topic}
                     className={`folio-header-copy${headerPhaseClass}`}
                     style={stageStyle}
                   >
@@ -1438,13 +1058,8 @@ function App() {
                       {displayedMeta.subheading}
                     </p>
                   </div>
-
-                  {activeMeta.showFilters && (
-                    <TopicFilterBar activeTopic={activeTopic} onSelectTopic={handleTopicChange} />
-                  )}
                 </header>
 
-                {/* Quiet Search Row with Feed Filter */}
                 <div className="folio-search-row">
                   <label className="search-field">
                     <Search className="ui-icon" aria-hidden="true" />
@@ -1455,7 +1070,7 @@ function App() {
                       spellCheck={false}
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
-                      placeholder="Search headlines, ministries, or IPO companies…"
+                      placeholder="Search headlines or sources…"
                       aria-label="Search headlines"
                     />
                     {query && (
@@ -1469,19 +1084,28 @@ function App() {
                       </button>
                     )}
                   </label>
-                  <FeedFilterMenu
-                    activeFeed={activeFeed}
-                    status={status}
-                    topCount={combinedAllCount}
-                    ipoCount={slices.ipo.stories.length}
-                    onSelectFeed={handleFeedChange}
-                  />
+                  <div className="feed-controls">
+                    <TopicFilterBar activeTopic={activeTopic} onSelectTopic={handleTopicChange} />
+                    {TOPIC_META[activeTopic].sortable && (
+                      <div className="feed-sort">
+                        <label id="sort-label" htmlFor="sort">
+                          Sort by
+                        </label>
+                        <FeedSelect
+                          id="sort"
+                          options={SORT_OPTIONS}
+                          value={activeSort}
+                          onChange={(sort) => navigateView(sort, activeTopic)}
+                        />
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {/* Feed Panel */}
                 <section
                   ref={feedPanelRef}
-                  id={`panel-${activeFeed}`}
+                  id="headlines"
                   aria-labelledby="feed-heading"
                   aria-busy={
                     status === 'loading' || switchPhase === 'holding' || !isDisplayedReady
@@ -1494,6 +1118,11 @@ function App() {
                     className={`feed-stage${stagePhaseClass}`}
                     style={stageStyle}
                   >
+                    {resolvedDisplayed.stale && (
+                      <p className="folio-subheading" role="status">
+                        Showing saved headlines. Recent updates may be missing.
+                      </p>
+                    )}
                     {!isDisplayedReady && visibleStories.length === 0 && (
                       <>
                         {[0, 1, 2, 3].map((slot) => (

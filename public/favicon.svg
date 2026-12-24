@@ -8,7 +8,7 @@
       stroke-miterlimit: 10;
     }
     @media (prefers-color-scheme: dark) {
-      .mark { stroke: #FFB3B5; }
+      .mark { stroke: #FFFFFF; }
     }
   </style>
   <g>

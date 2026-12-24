@@ -104,6 +104,44 @@ formatter-reuse pattern above.
 | Cache `Intl.DateTimeFormat` per options shape | 1.586 → 0.040 ms per 42 cells | kept | ~40× on the measured path, identical output, tests green. |
 | Precache `/faq.html` + `/icon.svg` in the SW | +~13 KB raw at SW install | kept | One-time install fetch; no runtime request-count change. FAQ has no bundled JS. |
 
+## Feed, offline storage and PDF review · 2026-12-24
+
+These are local production-build checks with fixed responses. They measure
+work in Chromium and upstream request counts. Production latency, CDN hit
+rates and field Core Web Vitals were not measured.
+
+| Check | Before | After | Decision |
+| --- | --- | --- | --- |
+| Toggle one story among 200 | 4.3 ms | 0.7 ms | Keep memoized rows. Only the changed story needs to render. |
+| Five-minute refresh after two 100-story pages | 100 stories | 200 stories | Keep older pages and the next cursor when the new first page overlaps. Reset on a disconnected or exhausted feed. |
+| Government view with Save-Data enabled | 4 requests | 1 request | Skip speculative feeds. A hidden refresh tick also went from one request to zero. |
+| Ten concurrent identical Tender requests on one server instance | 10 upstream calls | 1 upstream call | Share the pending promise and clear it on either success or failure. |
+| 100 distinct cursors after one initial feed, plus 50 navigation variants | 102 API entries and 60 shell entries in the template harness, including a forbidden response | 25 API entries and 10 shell entries | Keep up to 24 extra pages and protect the four landing feeds. Reuse the installed shell for navigation. |
+| Three iframe opens of one 527,993-byte PDF | 3 upstream reads, 1,583,979 bytes | 1 read, 527,993 bytes | Allow up to five minutes of private HTTP caching for verified files, subject to the source policy. |
+| Use the preview URL for Download | One extra request | One extra request | Reverted. Chromium still fetched the download separately. Keep attachment disposition for downloads. |
+| Retry a rejected viewer import on reopen | Failed import persisted | Remounting the lazy component still failed | Dropped lazy loading. Shipping the native dialog and its styles in the hashed main entry removes two requests on first open. Documents still load on demand. |
+| Main JS with esbuild vs Terser | 91,348 B gzip, 1.42 s build | 89,567 B gzip, 2.54 s build | Keep the existing Terser setting. Three alternating in-memory builds showed a 1,781 B transfer saving at a cost of about 1.1 s per build. |
+
+For the toggle check, load two fixture pages, wait a frame before each click
+and observe the change to the details element's open attribute. Discard five
+warm-up clicks, then take the median of 20 clicks per round over three rounds.
+The round medians were 4.3, 4.5 and 4.2 ms before and 0.7 ms in all three
+rounds after. This measures click-to-DOM time and excludes painting.
+
+Compared with the pre-review build, the main entry grew by 198 B gzip and
+main CSS by 3 B. The former 660 B JS and 691 B CSS viewer chunks no longer
+ship separately. A build test checks that every client chunk is covered by
+the existing asset budgets. The service worker also skips the 2,011 B gzip
+standalone feed-frame script on install.
+
+The worker uses a saved feed on network failure. For upstream 5xx responses,
+it only uses a snapshot dated within the last day. The UI labels saved
+headlines and retries after reconnecting. The browser check exercised offline
+navigation, the FAQ, the saved-headlines label and recovery on reconnect.
+The edge header requests a 240-second lifetime with 60 seconds for background
+revalidation within the existing five-minute window. Verify hit rates and
+response age on a deployed instance before tuning that split.
+
 ## Reproduce
 
 ```sh

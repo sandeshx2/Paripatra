@@ -4,11 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#F7F9FB" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#101415" media="(prefers-color-scheme: dark)" />
-    <title>FAQ — Nepal Govt Notices, Loksewa, Tenders, IPO News | Paripatra</title>
+    <meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)" />
+    <title>Paripatra FAQ | Finding and reading notices</title>
     <meta
       name="description"
-      content="Short answers about Paripatra: what it is, where its Nepal government notices, Loksewa vacancies, e-GP tenders and NEPSE IPO headlines come from, how to read Nepali notices in English with Chrome Translate, whether it is official, and how to install it as an app."
+      content="Find older notices on Paripatra, check deadlines at the source, open PDF attachments, read notices in English and install the app."
     />
     <meta name="author" content="Paripatra" />
     <meta
@@ -22,10 +22,10 @@
     <meta property="og:site_name" content="Paripatra" />
     <meta property="og:locale" content="ne_NP" />
     <meta property="og:locale:alternate" content="en_US" />
-    <meta property="og:title" content="FAQ — Nepal Govt Notices, Loksewa, Tenders, IPO News | Paripatra" />
+    <meta property="og:title" content="Paripatra FAQ | Finding and reading notices" />
     <meta
       property="og:description"
-      content="Short answers: what Paripatra is, where its Nepal government notices, Loksewa vacancies, tenders and IPO headlines come from, how to read them in English in Chrome, and how to install the app."
+      content="Find older notices on Paripatra, check deadlines at the source, open PDF attachments, read notices in English and install the app."
     />
     <meta property="og:url" content="%SITE_URL%/faq" />
     <meta property="og:image" content="%SITE_URL%/og-image.png" />
@@ -39,10 +39,10 @@
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="FAQ — Nepal Govt Notices, Loksewa, Tenders, IPO News | Paripatra" />
+    <meta name="twitter:title" content="Paripatra FAQ | Finding and reading notices" />
     <meta
       name="twitter:description"
-      content="Short answers: what Paripatra is, where its Nepal government notices, Loksewa vacancies, tenders and IPO headlines come from, how to read them in English in Chrome, and how to install the app."
+      content="Find older notices on Paripatra, check deadlines at the source, open PDF attachments, read notices in English and install the app."
     />
     <meta name="twitter:image" content="%SITE_URL%/og-image.png" />
     <meta
@@ -69,46 +69,46 @@
         "@context": "https://schema.org",
         "@type": "FAQPage",
         "url": "%SITE_URL%/faq",
-        "inLanguage": ["ne", "en"],
+        "inLanguage": "en",
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "What is Paripatra?",
+            "name": "Is Paripatra a government website?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A free reader for Nepal govt notices, Loksewa jobs, tenders and IPO news — every headline links to its original notice."
+              "text": "No. Paripatra is a free, independent reader. We get government notices, Loksewa updates and tenders from nepal.gov.np and IPO news from Sharesansar."
             }
           },
           {
             "@type": "Question",
-            "name": "Where does the information on Paripatra come from?",
+            "name": "Why can’t I find an older notice?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Headlines from nepal.gov.np, the PSC, e-GP/Bolpatra and Sharesansar, each linked back to the original notice."
+              "text": "Search covers the notices you’ve loaded for the selected topic. Clear your search, choose Load more headlines at the bottom of the feed, then search again."
             }
           },
           {
             "@type": "Question",
-            "name": "How do I read the notices in English?",
+            "name": "Where can I read the full notice?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Most notices are in Nepali — in Chrome, use the translate icon in the address bar to read them in English."
+              "text": "Open a headline and choose Read original source to check deadlines and requirements. If you see View PDF, you can read the attachment here. Use Open original PDF if the preview fails."
             }
           },
           {
             "@type": "Question",
-            "name": "Is Paripatra an official government website?",
+            "name": "Can I read notices in English?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No — it's an independent reader, not a government site, so confirm deadlines on the original notice."
+              "text": "Some notices include an English title. To translate the page, choose English in your browser’s translation menu. Scanned PDFs may stay in Nepali."
             }
           },
           {
             "@type": "Question",
-            "name": "Can I install Paripatra as an app on my phone or computer?",
+            "name": "How do I install Paripatra?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes — Install app in Chrome/Edge, or Safari Share → Add to Home Screen, and it opens full-screen like an app."
+              "text": "Open the news feed and choose Install app if you see it. On an iPhone or iPad, open the feed in Safari, tap Share and choose Add to Home Screen."
             }
           }
         ]
@@ -121,15 +121,19 @@
         --surface: #F7F9FB;
         --on-surface: #191C1E;
         --on-surface-variant: #594141;
+        --nav-link: #474747;
+        --nav-hover: var(--on-surface);
         --outline-variant: rgba(224, 191, 191, 0.4);
       }
       html.dark,
       html[data-theme='dark'] {
         --primary: #FFB3B5;
-        --surface: #101415;
-        --on-surface: #E0E3E5;
-        --on-surface-variant: #E0BFBF;
-        --outline-variant: rgba(89, 65, 65, 0.4);
+        --surface: #131313;
+        --on-surface: #F2F1EE;
+        --on-surface-variant: #BEBEBE;
+        --nav-link: var(--on-surface);
+        --nav-hover: color-mix(in srgb, var(--on-surface) 75%, black);
+        --outline-variant: #303030;
         color-scheme: dark;
       }
       * { box-sizing: border-box; }
@@ -143,7 +147,14 @@
         line-height: 23px;
         -webkit-font-smoothing: antialiased;
       }
-      a { color: var(--primary); }
+      a { color: var(--primary); text-decoration: none; transition: color 100ms ease-out; }
+      a:hover { color: color-mix(in srgb, var(--primary) 75%, black); }
+      :is(.faq-topbar, .faq-footer) a { color: var(--nav-link); }
+      :is(.faq-topbar, .faq-footer) a:hover { color: var(--nav-hover); }
+      a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+      @media (prefers-reduced-motion: reduce) {
+        a { transition: none; }
+      }
       .faq-page { max-width: 46rem; margin: 0 auto; padding: 20px 20px 32px; }
       @media (min-width: 1024px) { .faq-page { padding: 32px 48px; } }
       .faq-topbar {
@@ -152,31 +163,27 @@
       }
       .faq-brand {
         display: inline-flex; align-items: center; gap: 8px;
-        color: var(--on-surface); text-decoration: none;
         font-family: 'Wix Madefor Display', 'Noto Sans Devanagari', sans-serif;
         font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -0.025em;
       }
       .faq-brand img { width: 22px; height: 22px; }
+      html.dark .faq-brand img { filter: brightness(0) invert(1); }
+      html:not(.dark) .faq-brand img { color-scheme: light; }
       .faq-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 14px; line-height: 20px; font-weight: 500; }
-      .faq-nav a { color: var(--on-surface); text-decoration: none; }
-      .faq-nav a:hover { text-decoration: underline; }
       h1 {
         margin: 32px 0 8px; font-size: 28px; line-height: 36px; font-weight: 700;
         letter-spacing: -0.25px; text-wrap: balance;
       }
-      .faq-intro { margin: 0 0 8px; color: var(--on-surface-variant); max-width: 65ch; }
       .faq-item { padding: 20px 0; border-bottom: 1px solid var(--outline-variant); }
       .faq-item h2 { margin: 0 0 8px; font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: -0.1px; text-wrap: pretty; }
       .faq-item p { margin: 0; color: var(--on-surface-variant); max-width: 65ch; text-wrap: pretty; }
-      .faq-item p a { font-weight: 500; }
+      .faq-item p a, .faq-item strong { font-weight: 600; }
       .faq-footer {
         display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
         gap: 8px; padding-top: 16px; font-size: 12px; line-height: 16px; color: var(--on-surface-variant);
       }
-      .faq-footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; font-size: 14px; line-height: 20px; }
-      .faq-footer-links a { color: var(--on-surface); text-decoration: none; font-weight: 500; }
-      .faq-footer-links a:hover { text-decoration: underline; }
-      ::selection { background: var(--outline-variant); }
+      .faq-footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; font-size: 14px; line-height: 20px; font-weight: 500; }
+      ::selection { background: rgb(59 130 246 / 35%); }
     </style>
     <script>
       (() => {
@@ -194,7 +201,7 @@
       })();
     </script>
   </head>
-  <body>
+  <body lang="en">
     <div class="faq-page">
       <header class="faq-topbar">
         <a class="faq-brand" href="/">
@@ -211,55 +218,56 @@
 
       <main>
         <h1>Frequently asked questions</h1>
-        <p class="faq-intro">
-          Short answers on what Paripatra is, where its notices come from, how to read
-          them in English, and how to install the app.
-        </p>
 
         <section class="faq-item">
-          <h2>What is Paripatra?</h2>
+          <h2>Is Paripatra a government website?</h2>
           <p>
-            A free reader for Nepal govt notices, Loksewa jobs, tenders and IPO news — every
-            headline links to its original notice.
+            No. Paripatra is a free, independent reader. We get government notices, Loksewa updates
+            and tenders from <a href="https://nepal.gov.np/updates">nepal.gov.np</a> and IPO news
+            from <a href="https://www.sharesansar.com/category/ipo-fpo-news">Sharesansar</a>.
           </p>
         </section>
 
         <section class="faq-item">
-          <h2>Where does the information on Paripatra come from?</h2>
+          <h2>Why can’t I find an older notice?</h2>
           <p>
-            Headlines from <a href="https://nepal.gov.np/updates">nepal.gov.np</a>, the PSC,
-            e-GP/Bolpatra and <a href="https://www.sharesansar.com/category/ipo-fpo-news">Sharesansar</a>,
-            each linked back to the original notice.
+            Search covers the notices you’ve loaded for the selected topic. Clear your search,
+            choose <strong>Load more headlines</strong> at the bottom of the feed, then search again.
           </p>
         </section>
 
         <section class="faq-item">
-          <h2>How do I read the notices in English?</h2>
+          <h2>Where can I read the full notice?</h2>
           <p>
-            Most notices are in Nepali — in Chrome, use the translate icon in the address bar to
-            read them in English.
+            Open a headline and choose <strong>Read original source</strong> to check deadlines and
+            requirements. If you see <strong>View PDF</strong>, you can read the attachment here.
+            Use <strong>Open original PDF</strong> if the preview fails.
           </p>
         </section>
 
         <section class="faq-item">
-          <h2>Is Paripatra an official government website?</h2>
+          <h2>Can I read notices in English?</h2>
           <p>
-            No — it's an independent reader, not a government site, so confirm deadlines on the
-            original notice.
+            Some notices include an English title. To translate the page, choose English in your
+            browser’s translation menu. Scanned PDFs may stay in Nepali.
           </p>
         </section>
 
         <section class="faq-item">
-          <h2>Can I install Paripatra as an app on my phone or computer?</h2>
+          <h2>How do I install Paripatra?</h2>
           <p>
-            Yes — Install app in Chrome/Edge, or Safari Share → Add to Home Screen, and it opens
-            full-screen like an app.
+            Open the <a href="/">news feed</a> and choose <strong>Install app</strong> if you see it.
+            On an iPhone or iPad, open the feed in Safari, tap <strong>Share</strong> and choose
+            <strong>Add to Home Screen</strong>.
           </p>
         </section>
       </main>
 
       <footer class="faq-footer">
-        <span>Sources: nepal.gov.np &amp; Sharesansar</span>
+        <span>
+          Sources: <a href="https://nepal.gov.np/updates">nepal.gov.np</a> &amp;
+          <a href="https://www.sharesansar.com/category/ipo-fpo-news">Sharesansar</a>
+        </span>
         <div class="faq-footer-links">
           <a href="https://github.com/sandeshx2/paripatra" target="_blank" rel="noreferrer">GitHub</a>
           <a href="/">Open Paripatra</a>

@@ -169,3 +169,39 @@ test('fetchIpoFeed caps results at 30 items, supports alternate rel=next orderin
     assert.deepEqual(payload, { items: [], nextCursor: null });
   });
 });
+
+test('only concurrent reads of the same canonical feed share an upstream request', async () => {
+  const calls = [];
+  await withMockFetch(async url => {
+    calls.push(String(url));
+    return new Response('{"items":[]}');
+  }, async () => {
+    await Promise.all([
+      fetchOfficialFeed('updates', '?cursor=abc&department=Tender&utm_source=x'),
+      fetchOfficialFeed('updates', '?department=Tender&cursor=abc'),
+      fetchOfficialFeed('updates', '?cursor=abc'),
+      fetchOfficialFeed('loksewa', '?utm_source=x&page=4'),
+    ]);
+    await fetchOfficialFeed('updates', '?cursor=abc');
+  });
+  assert.deepEqual(calls, [
+    'https://nepal.gov.np/api/updates?department=Tender&cursor=abc',
+    'https://nepal.gov.np/api/updates?cursor=abc',
+    'https://nepal.gov.np/api/loksewa?page=4',
+    'https://nepal.gov.np/api/updates?cursor=abc',
+  ]);
+});
+
+test('a failed in-flight scrape is released for retry', async () => {
+  let calls = 0;
+  await withMockFetch(async () => {
+    calls++;
+    throw new Error('offline');
+  }, async () => {
+    const results = await Promise.allSettled([fetchIpoFeed(), fetchIpoFeed('?ref=1')]);
+    assert.ok(results.every(r => r.status === 'rejected'));
+    assert.equal(calls, 1);
+    await assert.rejects(fetchIpoFeed(), /offline/);
+    assert.equal(calls, 2);
+  });
+});

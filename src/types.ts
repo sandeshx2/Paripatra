@@ -31,6 +31,11 @@ export interface LoksewaResponse extends FeedResponse {
   hasMore?: boolean;
 }
 
+export interface PdfAttachment {
+  path: string;
+  name: string;
+}
+
 export interface StoryItem {
   key: string;
   title: string;
@@ -45,5 +50,6 @@ export interface StoryItem {
   timestamp: number;
   url: string;
   attachmentsCount: number;
+  pdfs?: PdfAttachment[];
   likesCount: number;
 }

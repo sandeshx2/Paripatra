@@ -1,6 +1,6 @@
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  CalendarDays,
+  CalendarRange,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -434,7 +434,7 @@ function NepaliCalendarInner() {
             {todayState === 'loading' ? (
               <LoaderCircle className="ui-icon spin" aria-hidden="true" />
             ) : (
-              <CalendarDays className="ui-icon" aria-hidden="true" />
+              <CalendarRange className="ui-icon" aria-hidden="true" />
             )}
           </span>
           <span className="nepali-cal-bar-texts" lang="en">

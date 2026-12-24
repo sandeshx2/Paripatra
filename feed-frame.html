@@ -37,10 +37,9 @@
         border-radius: 16px;
         background: var(--surface, #fff);
         box-shadow: 0 1px 2px rgb(16 27 23 / 4%);
-        transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+        transition: box-shadow .18s ease, transform .18s ease;
       }
       .update-card:hover {
-        border-color: color-mix(in srgb, var(--accent, #c0322b) 34%, var(--border, #f1dfdc));
         box-shadow: 0 1px 2px rgb(16 27 23 / 5%), 0 16px 36px -22px rgb(16 27 23 / 30%);
         transform: translateY(-1px);
       }
@@ -119,7 +118,7 @@
         text-underline-offset: 3px;
         cursor: pointer;
       }
-      .read-more:hover { text-decoration-color: currentColor; }
+      .read-more:hover { text-decoration: none; }
       .card-footer {
         display: flex;
         align-items: center;
@@ -151,20 +150,22 @@
         font-size: 12.5px;
         font-weight: 650;
         text-decoration: none;
-        transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+        transition: background-color .16s ease, color .16s ease, box-shadow .16s ease;
       }
       .card-open:hover {
         background: var(--accent, #c0322b);
-        border-color: var(--accent, #c0322b);
+        border-color: transparent;
         color: var(--on-accent, #fff);
+        box-shadow: 0 4px 14px rgb(0 0 0 / 28%);
       }
+      html[data-theme='dark'] .card-open:hover { box-shadow: 0 4px 16px rgb(0 0 0 / 65%); }
       .card-open svg { transition: transform .16s ease; }
       .card-open:hover svg { transform: translate(1px, -1px); }
       .card-open:focus-visible, .read-more:focus-visible {
         outline: 2px solid var(--accent, #c0322b);
         outline-offset: 3px;
       }
-      ::selection { background: color-mix(in srgb, var(--accent, #c0322b) 24%, transparent); color: inherit; }
+      ::selection { background: rgb(59 130 246 / 35%); }
       @media (max-width: 600px) {
         .feed { gap: 10px; }
         .update-card { grid-template-columns: 30px minmax(0, 1fr); gap: 10px; padding: 18px 14px 14px; border-radius: 14px; }

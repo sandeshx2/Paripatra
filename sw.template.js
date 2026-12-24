@@ -1,34 +1,23 @@
 /*
- * Paripatra service worker TEMPLATE — makes the site installable (PWA)
- * and usable offline after the first visit.
- *
- * The Vite plugin `pwaServiceWorker` in vite.config.ts replaces the
- * BUILD_ASSETS token below with this build's hashed JS/CSS files and
- * emits the result as dist/sw.js (in dev it serves the template as-is
- * with an empty asset list). Precaching the build assets — not just the
- * stable shell URLs — is what lets a first visit work fully offline.
- *
- * Bump CACHE_VERSION whenever this file's logic changes; activation
- * deletes every cache that is not in CURRENT_CACHES.
- *
- * Strategies:
- *   - Navigations: network-first (fresh index.html after each deploy),
- *     falling back to the cached app shell, then /offline.html.
- *   - /assets/* (Vite content-hashed, immutable): cache-first.
- *   - /api/* (live feeds): network-first, falling back to the last
- *     successful response so headlines stay readable offline.
- *   - Other same-origin GETs (icons, manifest, images): cache-first.
- *   - Non-GET and cross-origin requests are left to the browser.
+ * Vite injects the files and revision of the offline shell. Each build can
+ * install alongside the active shell without replacing its HTML mid-update.
+ * Bump CACHE_VERSION for changes to the feed cache format or policy.
  */
-const CACHE_VERSION = 'paripatra-v4';
-const STATIC_CACHE = `${CACHE_VERSION}-static`;
-const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
+const CACHE_VERSION = 'paripatra-v5';
+const STATIC_CACHE = `${CACHE_VERSION}-static-__PWA_SHELL_REVISION__`;
 const API_CACHE = `${CACHE_VERSION}-api`;
-const CURRENT_CACHES = [STATIC_CACHE, RUNTIME_CACHE, API_CACHE];
+const MAX_EXTRA_PAGES = 24;
+const FIRST_PAGES = new Set([
+  '/api/updates', '/api/updates?department=Tender', '/api/ipo', '/api/loksewa?page=1',
+]);
+const FEEDS = {
+  '/api/updates': ['department', 'cursor', 'limit'],
+  '/api/ipo': ['cursor'],
+  '/api/loksewa': ['page'],
+};
 
 const OFFLINE_URL = '/offline.html';
 const APP_SHELL_URL = '/';
-// Replaced at build time with this build's hashed /assets/*.js|css files.
 const BUILD_ASSETS = /*__PWA_BUILD_ASSETS__*/[];
 const PRECACHE_URLS = [
   ...BUILD_ASSETS,
@@ -45,116 +34,127 @@ const PRECACHE_URLS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    (async () => {
-      const cache = await caches.open(STATIC_CACHE);
-      // Precache individually so one failed URL never blocks installation.
-      await Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(url)));
-      await self.skipWaiting();
-    })(),
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(STATIC_CACHE);
+    const reload = (path) => new Request(new URL(path, self.location.origin), { cache: 'reload' });
+    // A broken deploy must not replace the previous working shell.
+    await cache.addAll([APP_SHELL_URL, ...BUILD_ASSETS].map(reload));
+    await Promise.allSettled(PRECACHE_URLS
+      .filter((path) => path !== APP_SHELL_URL && !BUILD_ASSETS.includes(path))
+      .map((path) => cache.add(reload(path))));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    (async () => {
-      const cacheNames = await caches.keys();
-      await Promise.all(
-        cacheNames
-          .filter((name) => !CURRENT_CACHES.includes(name))
-          .map((name) => caches.delete(name)),
-      );
-      if (self.registration.navigationPreload) {
-        try {
-          await self.registration.navigationPreload.enable();
-        } catch {
-          // Navigation preload is a progressive enhancement only.
-        }
+  event.waitUntil((async () => {
+    const cacheNames = await caches.keys();
+    await Promise.all(cacheNames
+      .filter((name) => /^paripatra-v\d+-/.test(name) && name !== STATIC_CACHE && name !== API_CACHE)
+      .map((name) => caches.delete(name)));
+    if (self.registration.navigationPreload) {
+      try {
+        await self.registration.navigationPreload.enable();
+      } catch {
+        // Navigation preload is a progressive enhancement only.
       }
-      await self.clients.claim();
-    })(),
-  );
+    }
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
-function isCacheable(response) {
-  return response && response.ok && (response.type === 'basic' || response.type === 'default');
+function match(cacheName, path) {
+  return caches.match(path, { cacheName }).catch(() => undefined);
 }
 
-// A failed cache write (quota, a Vary:* response, ...) must never turn a
-// successful network response into an error the page sees.
-async function putSafely(cache, request, response) {
-  if (!isCacheable(response)) return;
+async function putSafely(key, response) {
   try {
-    await cache.put(request, response.clone());
+    const cache = await caches.open(API_CACHE);
+    if (!response) {
+      await cache.delete(key);
+      return;
+    }
+    await cache.put(key, response);
+    if (FIRST_PAGES.has(key)) return;
+    const extra = (await cache.keys()).filter(({ url }) => {
+      const { pathname, search } = new URL(url);
+      return !FIRST_PAGES.has(pathname + search);
+    });
+    await Promise.all(extra.slice(0, -MAX_EXTRA_PAGES).map((request) => cache.delete(request)));
   } catch {
-    // Caching is best-effort; the network response is returned regardless.
+    // Quota, storage permissions and Vary:* must never block the network result.
   }
 }
 
-async function networkFirst(request, cacheName, fallbackRequest, networkPromise) {
-  const cache = await caches.open(cacheName);
+function snapshot(cached) {
+  const headers = new Headers(cached.headers);
+  headers.set('X-Paripatra-Snapshot', '1');
+  headers.set('Cache-Control', 'no-store');
+  return new Response(cached.body, { headers });
+}
+
+async function feedResponse(event, key) {
+  let response;
   try {
-    const preloaded = networkPromise ? await networkPromise : undefined;
-    const response = preloaded || (await fetch(request));
-    await putSafely(cache, request, response);
-    return response;
+    response = await fetch(event.request);
   } catch (error) {
-    const cached =
-      (await cache.match(request)) ||
-      (fallbackRequest ? await cache.match(fallbackRequest) : undefined);
-    if (cached) return cached;
+    const cached = await match(API_CACHE, key);
+    if (cached) return snapshot(cached);
     throw error;
   }
+  if (response.status >= 500) {
+    const cached = await match(API_CACHE, key);
+    // Brief outages can use recent headlines. Only show older snapshots offline.
+    if (cached && Date.now() - Date.parse(cached.headers.get('date')) < 86_400_000) return snapshot(cached);
+  }
+  const policy = response.headers.get('cache-control') || '';
+  if (response.status === 200 && !response.redirected &&
+      /^application\/json\b/i.test(response.headers.get('content-type') || '')) {
+    // A formerly public feed may now forbid storage. Retire its old snapshot.
+    const restricted = /\b(no-store|private|no-cache)\b/i.test(policy);
+    event.waitUntil(putSafely(key, restricted ? null : response.clone()));
+  }
+  return response;
 }
 
-async function cacheFirst(request, cacheNames) {
-  for (const cacheName of cacheNames) {
-    const cached = await caches.match(request, { cacheName });
-    if (cached) return cached;
+async function navigationResponse(event, pathname) {
+  let response;
+  try {
+    response = (await event.preloadResponse?.catch(() => undefined)) || await fetch(event.request);
+    if (response.status < 500) return response;
+  } catch {
+    // Fall through to the installed shell when offline.
   }
-  const response = await fetch(request);
-  await putSafely(await caches.open(RUNTIME_CACHE), request, response);
-  return response;
+  const shell = pathname === '/faq' || pathname === '/faq.html' ? '/faq.html' : APP_SHELL_URL;
+  return (await match(STATIC_CACHE, shell)) || response || (await match(STATIC_CACHE, OFFLINE_URL)) ||
+    new Response('You are offline.', { status: 503 });
 }
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET') return;
-
+  if (request.method !== 'GET' || request.cache === 'no-store' ||
+      /\bno-store\b/i.test(request.headers.get('cache-control') || '')) return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
   if (url.pathname.startsWith('/api/')) {
-    event.respondWith(networkFirst(request, API_CACHE));
-    return;
+    // Only public feeds are eligible. PDF scans and other APIs bypass Cache Storage.
+    const fields = FEEDS[url.pathname];
+    if (!fields || request.headers.has('authorization')) return;
+    const params = new URLSearchParams();
+    for (const field of fields) {
+      const value = url.searchParams.get(field);
+      if (value) params.set(field, value);
+    }
+    const key = url.pathname + (params.size ? '?' + params : '');
+    event.respondWith(feedResponse(event, key));
+  } else if (request.mode === 'navigate') {
+    event.respondWith(navigationResponse(event, url.pathname));
+  } else if (!url.search && PRECACHE_URLS.includes(url.pathname)) {
+    event.respondWith(match(STATIC_CACHE, request).then((cached) => cached || fetch(request)));
   }
-
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      (async () => {
-        try {
-          const preload = event.preloadResponse
-            ? event.preloadResponse.catch(() => undefined)
-            : undefined;
-          return await networkFirst(request, STATIC_CACHE, APP_SHELL_URL, preload);
-        } catch {
-          const offline = await caches.match(OFFLINE_URL, { cacheName: STATIC_CACHE });
-          return (
-            offline || new Response('You are offline.', { status: 503, headers: { 'Content-Type': 'text/plain' } })
-          );
-        }
-      })(),
-    );
-    return;
-  }
-
-  // Vite assets under /assets/ are content-hashed and immutable; icons and
-  // the manifest are precached above. Cache-first is safe for both.
-  event.respondWith(cacheFirst(request, [STATIC_CACHE, RUNTIME_CACHE]));
 });

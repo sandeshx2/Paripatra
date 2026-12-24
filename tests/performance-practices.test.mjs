@@ -285,6 +285,12 @@ test('production bundles meet per-entry gzip budgets and ship no font files', as
   }
 
   const distFiles = await listDistFiles();
+  const budgetedFiles = new Set([...javascriptFiles, ...cssFiles].map(name => 'dist/assets/' + name));
+  assert.deepEqual(
+    distFiles.filter(file => /\.(?:js|css)$/.test(file) && file !== 'dist/sw.js' && !budgetedFiles.has(file)),
+    [],
+    'every client chunk must be covered by the asset cache policy and gzip budgets',
+  );
   const shippedFonts = distFiles.filter((file) => /\.(?:woff2?|ttf|otf|eot)$/i.test(file));
   assert.deepEqual(
     shippedFonts,

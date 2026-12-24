@@ -111,5 +111,29 @@ test('HTML entrypoints and serverless endpoint contracts hold', async () => {
   assert.match(faqHtml, /<html[^>]*\blang="ne"/);
   assert.match(faqHtml, /<main>[\s\S]*<h1>Frequently asked questions<\/h1>/);
 
-  assert.deepEqual(vercelEndpoints.sort(), ['ipo.ts', 'loksewa.ts', 'updates.ts']);
+  assert.deepEqual(vercelEndpoints.sort(), ['ipo.ts', 'loksewa.ts', 'pdf.ts', 'updates.ts']);
+});
+
+test('notices offer an in-site action for each PDF and retain the source link', async () => {
+  const { StoryAccordion, close } = await loadStoryAccordion();
+  try {
+    const html = renderToStaticMarkup(React.createElement(StoryAccordion, {
+      story: makeStory({
+        attachmentsCount: 3,
+        pdfs: [
+          { path: '/api/updates/1/attachments/a', name: 'A.pdf' },
+          { path: '/api/updates/1/attachments/b', name: 'B.pdf' },
+        ],
+      }),
+      isOpen: true,
+      onToggleOpen: () => {},
+    }));
+    assert.match(html, /View PDF 1/);
+    assert.match(html, /View PDF 2/);
+    assert.match(html, /1 official attachment available at the source/);
+    assert.match(html, /Read original source/);
+    assert.doesNotMatch(html, /<dialog/);
+  } finally {
+    await close();
+  }
 });

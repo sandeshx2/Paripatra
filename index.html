@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#F7F9FB" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#101415" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)" />
     <!-- PWA / installable app: standalone on Android/desktop Chrome via the
          manifest + service worker (sw.template.js, registered in src/pwa.ts);
          on iOS Safari these meta tags make "Add to Home Screen" open
@@ -20,7 +20,7 @@
       }
       html.dark,
       html[data-theme='dark'] {
-        background: #101415;
+        background: #131313;
         color-scheme: dark;
       }
       body {
@@ -168,7 +168,7 @@
               { "@type": "ListItem", "position": 2, "name": "NEPSE IPO news, SEBON approvals and MeroShare schedules", "url": "%SITE_URL%/?feed=ipo" },
               { "@type": "ListItem", "position": 3, "name": "Loksewa Aayog notices and Nepal government job vacancies", "url": "%SITE_URL%/?feed=loksewa" },
               { "@type": "ListItem", "position": 4, "name": "Nepal government e-GP tenders and procurement notices", "url": "%SITE_URL%/?department=Tender" },
-              { "@type": "ListItem", "position": 5, "name": "Paripatra FAQ — what it is, where notices come from, reading in English and app install", "url": "%SITE_URL%/faq" }
+              { "@type": "ListItem", "position": 5, "name": "Paripatra FAQ", "url": "%SITE_URL%/faq" }
             ]
           }
         ]
@@ -200,7 +200,7 @@
           <li><a href="/?feed=loksewa">Loksewa Aayog notices — PSC exam &amp; sarkari jagir vacancies</a></li>
           <li><a href="/?department=Tender">Nepal government tenders — e-GP / Bolpatra procurement notices</a></li>
           <li><a href="/reports">Paripatra reports — economic status and policy briefings</a></li>
-          <li><a href="/faq">Paripatra FAQ — what it is, where notices come from, reading in English and app install</a></li>
+          <li><a href="/faq">Paripatra FAQ</a></li>
         </ul>
       </nav>
       <section>

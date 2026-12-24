@@ -101,6 +101,9 @@ test('Vercel API handlers forward requests, set cache headers, and return upstre
     const ipoRes = createMockVercelResponse();
     await vercelIpo({ url: '/api/ipo?cursor=p2', headers: { host: 'example.com' } }, ipoRes);
     assert.equal(ipoRes.snapshot.statusCode, 200);
+    for (const result of [updatesRes, loksewaRes, ipoRes]) {
+      assert.equal(result.snapshot.headers['vercel-cdn-cache-control'], 'public, max-age=240, stale-while-revalidate=60');
+    }
     assert.equal(ipoRes.snapshot.headers['cache-control'], 'public, max-age=300, s-maxage=300');
     assert.equal(JSON.parse(ipoRes.snapshot.sentBody).items.length, 1);
   });
@@ -124,6 +127,8 @@ test('Vercel API handlers return 502 JSON on upstream failure', async () => {
       const res = createMockVercelResponse();
       await handler({ url, headers: { host: 'example.com' } }, res);
       assert.equal(res.snapshot.statusCode, 502);
+      assert.equal(res.snapshot.headers['cache-control'], 'no-store');
+      assert.equal(res.snapshot.headers['vercel-cdn-cache-control'], undefined);
       assert.deepEqual(res.snapshot.jsonBody, { error: 'Upstream timeout' });
     }
   });
@@ -155,5 +160,30 @@ test('Vercel API handlers do not long-cache upstream error statuses', async () =
       assert.equal(res.snapshot.statusCode, 503);
       assert.equal(res.snapshot.headers['cache-control'], 'no-store');
     }
+  });
+});
+
+test('unexpected successful HTML or a malformed feed cannot replace the cached headlines', async () => {
+  for (const body of ['<html>Temporarily unavailable</html>', '{"error":"upstream down"}']) {
+    await withMockFetch(async () => new Response(body), async () => {
+      for (const [handler, url] of [[vercelUpdates, '/api/updates'], [vercelLoksewa, '/api/loksewa'], [vercelIpo, '/api/ipo']]) {
+        const res = createMockVercelResponse();
+        await handler({ url, headers: { host: 'example.com' } }, res);
+        assert.equal(res.snapshot.statusCode, 502);
+        assert.equal(res.snapshot.headers['cache-control'], 'no-store');
+      }
+    });
+  }
+});
+
+test('the API keeps private upstream responses out of shared caches', async () => {
+  await withMockFetch(async () => new Response('{"items":[]}', {
+    headers: { 'Cache-Control': 'private, no-store' },
+  }), async () => {
+    const res = createMockVercelResponse();
+    await vercelUpdates({ url: '/api/updates', headers: { host: 'example.com' } }, res);
+    assert.equal(res.snapshot.statusCode, 200);
+    assert.equal(res.snapshot.headers['cache-control'], 'no-store');
+    assert.equal(res.snapshot.headers['vercel-cdn-cache-control'], undefined);
   });
 });

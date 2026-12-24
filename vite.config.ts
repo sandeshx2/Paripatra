@@ -1,7 +1,8 @@
 import { defineConfig, loadEnv } from 'vite';
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   DEFAULT_SITE_URL,
@@ -128,24 +129,41 @@ function pwaServiceWorker(): Plugin {
         response.end(template);
       });
     },
-    generateBundle(_options, bundle) {
-      const buildAssets = Object.values(bundle)
-        // Skip whitespace-only chunks: Vite does not emit the empty facade
-        // chunk of the script-less faq.html entry, so precaching it would
-        // fetch a 404 asset URL on every install.
-        .filter(
-          (entry) =>
-            entry.type === 'asset' || (entry.type === 'chunk' && entry.code.trim().length > 0),
-        )
-        .map((entry) => entry.fileName)
-        .filter((fileName) => /^assets\/.*\.(?:js|css)$/.test(fileName))
-        .sort()
-        .map((fileName) => `/${fileName}`);
-      const source = render(buildAssets);
-      if (source === template) {
-        throw new Error('pwaServiceWorker: BUILD_ASSETS token not found in sw.template.js');
-      }
-      this.emitFile({ type: 'asset', fileName: 'sw.js', source });
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        const buildAssets = Object.values(bundle)
+          // Skip whitespace-only chunks: Vite does not emit the empty facade
+          // chunk of the script-less faq.html entry, so precaching it would
+          // fetch a 404 asset URL on every install.
+          .filter(
+            (entry) =>
+              entry.type === 'asset' || (entry.type === 'chunk' && entry.code.trim().length > 0),
+          )
+          .map((entry) => entry.fileName)
+          .filter((fileName) => !fileName.startsWith('assets/feedFrame-'))
+          .filter((fileName) => /^assets\/.*\.(?:js|css)$/.test(fileName))
+          .sort()
+          .map((fileName) => `/${fileName}`);
+        const revision = createHash('sha256').update(JSON.stringify(buildAssets));
+        for (const name of ['index.html', 'faq.html']) {
+          const page = bundle[name];
+          if (page?.type === 'asset') revision.update(page.source);
+        }
+        // Public icons and the manifest have stable URLs even when their bytes change.
+        const publicDir = new URL('./public/', import.meta.url);
+        for (const name of readdirSync(publicDir).sort()) {
+          if (template.includes(`'/${name}'`)) revision.update(readFileSync(new URL(name, publicDir)));
+        }
+        const source = render(buildAssets);
+        if (source === template) {
+          throw new Error('pwaServiceWorker: BUILD_ASSETS token not found in sw.template.js');
+        }
+        this.emitFile({
+          type: 'asset', fileName: 'sw.js',
+          source: source.replace('__PWA_SHELL_REVISION__', revision.digest('hex').slice(0, 16)),
+        });
+      },
     },
   };
 }
@@ -190,36 +208,27 @@ function governmentUpdatesProxy(): Plugin {
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {
         const pathname = new URL(request.url || '/', 'http://localhost').pathname;
-        if (pathname === '/api/ipo') {
-          try {
-            const { fetchIpoFeed } = await import('./server/proxy.js');
-            const query = request.url?.includes('?') ? request.url.slice(request.url.indexOf('?')) : '';
-            const result = await fetchIpoFeed(query);
-            response.statusCode = result.status;
-            response.setHeader('Content-Type', result.contentType);
-            response.setHeader('Cache-Control', 'public, max-age=300');
-            response.end(result.body);
-          } catch (error) {
-            response.statusCode = 502;
-            response.setHeader('Content-Type', 'application/json');
-            response.end(JSON.stringify({ error: 'Unable to reach the Sharesansar IPO/FPO feed.' }));
-          }
-          return;
+        if (pathname === '/api/pdf') {
+          const { default: pdf } = await import('./api/pdf.js');
+          return pdf(request, response);
         }
-        if (pathname !== '/api/updates' && pathname !== '/api/loksewa') return next();
+        if (!['/api/updates', '/api/loksewa', '/api/ipo'].includes(pathname)) return next();
         try {
-          const query = request.url?.includes('?') ? request.url.slice(request.url.indexOf('?')) : '';
-          const { fetchOfficialFeed } = await import('./server/proxy.js');
-          const result = await fetchOfficialFeed(pathname === '/api/loksewa' ? 'loksewa' : 'updates', query);
+          const { search } = new URL(request.url || '/', 'http://localhost');
+          const { fetchOfficialFeed, fetchIpoFeed, setFeedCacheHeaders } = await import('./server/proxy.js');
+          const result = pathname === '/api/ipo'
+            ? await fetchIpoFeed(search)
+            : await fetchOfficialFeed(pathname === '/api/loksewa' ? 'loksewa' : 'updates', search);
           response.statusCode = result.status;
           response.setHeader('Content-Type', result.contentType);
-          response.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300');
+          setFeedCacheHeaders(response, result);
           response.end(result.body);
         } catch (error) {
-          console.error('Unable to fetch official updates:', error);
+          console.error('Unable to fetch feed:', error);
           response.statusCode = 502;
           response.setHeader('Content-Type', 'application/json');
-          response.end(JSON.stringify({ error: 'Unable to reach the Government of Nepal updates feed.' }));
+          response.setHeader('Cache-Control', 'no-store');
+          response.end(JSON.stringify({ error: 'Unable to reach the upstream feed.' }));
         }
       });
     },
@@ -230,6 +239,7 @@ export default defineConfig({
   plugins: [react(), seoDiscoveryFiles(), pwaServiceWorker(), faqCleanRoute(), governmentUpdatesProxy()],
   server: { proxy: { '/api/price-watcher': 'http://127.0.0.1:4179' } },
   build: {
+    minify: 'terser',
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),

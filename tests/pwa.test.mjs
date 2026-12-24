@@ -158,7 +158,9 @@ test('pure detection helpers classify iOS and standalone correctly', async () =>
 test('built dist includes the service worker, offline page and manifest', async () => {
   // `npm test` runs the production build before these tests.
   const distSw = await read('dist/sw.js');
-  assert.match(distSw, /paripatra-v4/);
+  assert.match(distSw, /paripatra-v5/);
+  assert.match(distSw, /-static-[0-9a-f]{16}/);
+  assert.doesNotMatch(distSw, /assets\/feedFrame-/, 'the separate embed is not part of the news shell');
   assert.ok(distSw.includes('/icon.svg'), 'precaches the black-background SVG icon');
   assert.ok(distSw.includes('/faq.html'), 'precaches the FAQ page for offline visits');
   assert.doesNotMatch(distSw, /__PWA_BUILD_ASSETS__/, 'token replaced at build time');

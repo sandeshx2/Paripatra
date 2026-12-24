@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
   <!-- PWA installed-app icon (manifest "any" icon): white logo on a
        full-bleed black background. The browser-tab favicon stays in
-       favicon.svg (transparent, maroon/pink by color scheme); the PNG
+       favicon.svg (transparent, maroon/white by color scheme); the PNG
        icons (icon-180/192/512, icon-maskable-512) are rasterizations
        of this mark in the same colours. -->
   <rect width="100" height="100" fill="#000000" />
@@ -14,7 +14,7 @@
       stroke-miterlimit: 10;
     }
   </style>
-  <g>
+  <g transform="translate(5 5) scale(0.9)">
     <path class="mark" d="M28 18H69L83 41 69 64H46L34 85" />
     <path class="mark" d="M21 31H62L68 41 62 51H38L19 84" />
   </g>

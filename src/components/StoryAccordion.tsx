@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
-import type { StoryItem } from '../types';
+import type { PdfAttachment, StoryItem } from '../types';
+import PdfViewer from './PdfViewer';
 
 interface StoryAccordionProps {
   story: StoryItem;
@@ -8,11 +9,13 @@ interface StoryAccordionProps {
   onToggleOpen: (key: string) => void;
 }
 
-export function StoryAccordion({
+export const StoryAccordion = React.memo(function StoryAccordion({
   story,
   isOpen,
   onToggleOpen,
 }: StoryAccordionProps) {
+  const [pdf, setPdf] = React.useState<PdfAttachment | null>(null);
+  const remaining = story.attachmentsCount - (story.pdfs?.filter(file => file.path.startsWith('/api/')).length || 0);
   const badgeClass =
     story.badgeVariant === 'ipo'
       ? 'story-badge story-badge--ipo'
@@ -24,9 +27,9 @@ export function StoryAccordion({
   if (story.titleEn) {
     detailsList.push(`English title: ${story.titleEn}`);
   }
-  if (story.attachmentsCount > 0) {
+  if (remaining > 0) {
     detailsList.push(
-      `${story.attachmentsCount} official attachment${story.attachmentsCount === 1 ? '' : 's'} available at the source.`,
+      `${remaining} official attachment${remaining === 1 ? '' : 's'} available at the source.`,
     );
   }
   if (story.fullDate && story.fullDate !== 'Recently posted') {
@@ -35,9 +38,11 @@ export function StoryAccordion({
 
   const summaryText =
     story.content ||
-    (story.topic === 'ipo'
-      ? `Market update published via ${story.source}. Open the original filing for full allotment, pricing, and schedule details.`
-      : `Official notice issued by ${story.source}. Open the source link to view the full circular or attached documents.`);
+    (story.pdfs?.length
+      ? `Official notice issued by ${story.source}.`
+      : story.topic === 'ipo'
+        ? `Market update published via ${story.source}. Open the original filing for full allotment, pricing, and schedule details.`
+        : `Official notice issued by ${story.source}. Open the source link to view the full circular or attached documents.`);
 
   const handleSummaryClick = (event: React.MouseEvent<HTMLElement>) => {
     event.preventDefault();
@@ -74,6 +79,12 @@ export function StoryAccordion({
             </ul>
           )}
           <div className="story-brief-footer">
+            {story.pdfs?.map((file, index, files) => (
+              <button key={file.path} type="button" className="story-action-link"
+                aria-haspopup="dialog" title={file.name} onClick={() => setPdf(file)}>
+                View PDF{files.length > 1 ? ` ${index + 1}` : ''}
+              </button>
+            ))}
             <a
               className="story-action-link"
               href={story.url}
@@ -86,6 +97,7 @@ export function StoryAccordion({
           </div>
         </div>
       </div>
+      {pdf && <PdfViewer key={pdf.path} file={pdf} onClose={() => setPdf(null)} />}
     </details>
   );
-}
+});

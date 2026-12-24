@@ -86,9 +86,9 @@ export const SEO_PAGES = [
     path: '/faq',
     priority: '0.7',
     changefreq: 'monthly',
-    title: 'FAQ — Nepal Govt Notices, Loksewa, Tenders, IPO News | Paripatra',
+    title: 'Paripatra FAQ | Finding and reading notices',
     description:
-      'Short answers about Paripatra: what it is, where its Nepal government notices, Loksewa vacancies, e-GP tenders and NEPSE IPO headlines come from, how to read Nepali notices in English with Chrome Translate, whether it is official, and how to install it as an app.',
+      'Find older notices on Paripatra, check deadlines at the source, open PDF attachments, read notices in English and install the app.',
     keywords:
       'Paripatra FAQ, Nepal government notices FAQ, Loksewa Aayog notices, sarkari jagir, e-GP tenders Nepal, NEPSE IPO news, MeroShare IPO, SEBON approvals, नेपाली सरकारी सूचना प्रश्नोत्तर',
   },

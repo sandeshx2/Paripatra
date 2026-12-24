@@ -1,0 +1,78 @@
+html:has(.pdf-reader[open]) { overflow: hidden; }
+
+.pdf-reader {
+  width: min(960px, 96vw);
+  height: 94dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid var(--surface-container-high);
+  border-radius: var(--radius-lg);
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+  overflow: hidden;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pdf-reader[open] {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.pdf-reader::backdrop { background: rgb(0 0 0 / 70%); }
+
+.pdf-reader header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+}
+
+.pdf-reader strong {
+  flex: 1;
+  margin-inline-start: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdf-reader button,
+.pdf-reader header a {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: none;
+  color: inherit;
+  border: none;
+  border-radius: var(--radius-full);
+}
+
+.pdf-reader iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.pdf-reader header .pdf-direct {
+  text-decoration: none;
+  width: auto;
+  padding-inline: 12px;
+  background: var(--surface-container);
+  white-space: nowrap;
+  transition: background-color var(--ease-state, 100ms ease-out), color var(--ease-state, 100ms ease-out);
+}
+
+.pdf-reader svg { width: 19px; }
+.pdf-reader button:hover,
+.pdf-reader header a:hover { background: var(--surface-container-high); }
+
+.pdf-reader p { margin: auto; padding: 20px; text-align: center; }
+.pdf-reader p a { color: var(--primary); }
+.pdf-reader p a:hover { color: color-mix(in srgb, var(--primary) 75%, black); }
+
+@media (max-width: 640px) {
+  .pdf-reader { width: 100%; height: 100dvh; border: 0; border-radius: 0; }
+  .pdf-reader header { padding-top: max(8px, env(safe-area-inset-top)); }
+}

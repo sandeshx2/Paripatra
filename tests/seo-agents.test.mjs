@@ -45,24 +45,27 @@ test('faq.html is a crawlable FAQ page at the clean /faq route', async () => {
 
   // Static head mirrors SEO_PAGES; canonical keeps the clean route.
   assert.match(faq, new RegExp(`<link rel="canonical" href="%SITE_URL%/faq" />`));
-  assert.match(faq, /<meta\s+name="description"[^>]*content="[^"]*Short answers about Paripatra[^"]*"/s);
+  assert.equal(faq.match(/<title>([^<]+)<\/title>/)?.[1], faqPage.title);
+  assert.equal(faq.match(/<meta\s+name="description"\s+content="([^"]+)"/)?.[1], faqPage.description);
   assert.doesNotMatch(faq, /name="robots" content="noindex/);
   assert.match(faq, /<h1>Frequently asked questions<\/h1>/);
   assert.match(faq, /href="\/\?feed=loksewa"/, 'links the Loksewa feed');
   assert.match(faq, /href="\/\?feed=ipo"/, 'links the IPO feed');
   assert.match(faq, /href="\/\?department=Tender"/, 'links the tenders view');
 
-  // FAQPage JSON-LD parses and mirrors the visible questions.
+  // Keep search results in sync with the questions and answers readers see.
   const ldJson = faq.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(ldJson, 'FAQPage JSON-LD present');
   const schema = JSON.parse(ldJson[1]);
   assert.equal(schema['@type'], 'FAQPage');
-  assert.equal(schema.mainEntity.length, 5, 'five short questions remain after removals');
-  for (const question of schema.mainEntity) {
+  const sections = [...faq.matchAll(/<section class="faq-item">\s*<h2>([^<]+)<\/h2>\s*<p>([\s\S]+?)<\/p>/g)];
+  assert.equal(sections.length, 5);
+  assert.equal(schema.mainEntity.length, sections.length);
+  for (const [index, question] of schema.mainEntity.entries()) {
+    const [, heading, answer] = sections[index];
     assert.equal(question['@type'], 'Question');
-    assert.ok(question.name.length > 0, 'question text present');
-    assert.ok(question.acceptedAnswer.text.length > 0, 'answer text present');
-    assert.ok(faq.includes(question.name), `visible heading mirrors schema: ${question.name}`);
+    assert.equal(question.name, heading);
+    assert.equal(question.acceptedAnswer.text, answer.replace(/<[^>]+>/g, '').trim().replace(/\s+/g, ' '));
   }
 
   // Clean-route wiring: Vercel rewrite + Vite dev/preview input entry.

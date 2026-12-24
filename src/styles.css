@@ -4,8 +4,6 @@
   --on-primary: #FFFFFF;
   --secondary-container: #DCE1FF;
   --on-secondary-container: #1D3989;
-  --tertiary-container: #005C53;
-  --on-tertiary-container: #FFFFFF;
   --error: #BA1A1A;
   --on-error: #FFFFFF;
   --error-container: #FFDAD6;
@@ -21,9 +19,11 @@
   --on-surface-variant: #594141;
   --outline-variant: rgba(224, 191, 191, 0.4);
 
-  --tab-active-bg: var(--surface-container-lowest);
-  --topic-active-bg: var(--surface-container-lowest);
-  --tabs-shell-bg: var(--surface-container);
+  --choice-bg: var(--surface-container-lowest);
+  --choice-ink: var(--primary);
+  --action-bg: var(--surface-container-lowest);
+  --badge-bg: var(--surface-variant);
+  --badge-ink: var(--on-surface-variant);
   --story-card-bg: var(--surface-container-lowest);
   --story-hover-bg: var(--surface-container-low);
   --story-brief-bg: var(--surface-container-low);
@@ -51,33 +51,42 @@
 html.dark,
 html[data-theme='dark'] {
   --primary: #FFB3B5;
+  --brand-mark: #FFF;
   --cal-holiday: #FF5252;
   --on-primary: #680019;
   --secondary-container: #264191;
   --on-secondary-container: #DCE1FF;
-  --tertiary-container: #005C53;
-  --on-tertiary-container: #B5FFF2;
   --error: #FFB4AB;
   --on-error: #690005;
   --error-container: #93000A;
   --on-error-container: #FFDAD6;
 
-  --surface: #101415;
-  --surface-container-lowest: #0B0F10;
-  --surface-container-low: #191C1E;
-  --surface-container: #1D2022;
-  --surface-container-high: #272A2C;
-  --on-surface: #E0E3E5;
-  --surface-variant: #594141;
+  --surface: #131313;
+  --surface-container-lowest: #1E1E1E;
+  --surface-container-low: #292929;
+  --surface-container: #202020;
+  --surface-container-high: #303030;
+  --on-surface: #F2F1EE;
+  --surface-variant: #464646;
+  --on-surface-variant: #BEBEBE;
+  --outline-variant: #303030;
+
+  --choice-bg: rgb(255 255 255 / 6%);
+  --choice-ink: var(--on-surface);
+  --action-bg: var(--surface-container-low);
+  --badge-bg: var(--surface-container-low);
+  --badge-ink: #DDD;
+  --story-card-bg: #1C1C1C;
+  --story-hover-bg: var(--surface-container);
+  --story-brief-bg: var(--story-hover-bg);
+}
+
+/* Keep the reading palette independent of the controls. */
+:is(html.dark, html[data-theme='dark']) .story-item {
+  --on-surface: #E3E3E3;
   --on-surface-variant: #E0BFBF;
   --outline-variant: rgba(89, 65, 65, 0.4);
-
-  --tab-active-bg: var(--surface-container);
-  --topic-active-bg: var(--surface-container-high);
-  --tabs-shell-bg: var(--surface-container-low);
-  --story-card-bg: var(--surface-container-low);
-  --story-hover-bg: var(--surface-container);
-  --story-brief-bg: var(--surface-container);
+  color: var(--on-surface);
 }
 
 *,
@@ -105,7 +114,7 @@ body {
 }
 
 body ::selection {
-  background-color: var(--surface-variant);
+  background-color: rgba(59, 130, 246, 0.35);
 }
 
 button,
@@ -205,7 +214,7 @@ button {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-  color: var(--primary);
+  color: var(--brand-mark, var(--primary));
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -275,7 +284,7 @@ button {
   gap: var(--gutter-xs);
   padding: var(--gutter-xs);
   border-radius: var(--radius-full);
-  background-color: var(--tabs-shell-bg);
+  background-color: var(--surface-container);
 }
 
 .pill-indicator {
@@ -284,8 +293,8 @@ button {
   left: 0;
   z-index: 0;
   border-radius: var(--radius-full);
-  background-color: var(--tab-active-bg);
-  box-shadow: 0 1px 3px rgba(16, 20, 21, 0.08);
+  background-color: var(--choice-bg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
   pointer-events: none;
   opacity: 0;
   will-change: transform, width;
@@ -303,65 +312,61 @@ button {
     opacity 120ms ease-out;
 }
 
-.topic-filter-wrap .pill-indicator {
-  background-color: var(--topic-active-bg);
-}
-
-.feed-tab {
+.pill-tablist button {
   position: relative;
   z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--gutter-sm);
-  padding: 6px 20px;
   border: 0;
   border-radius: var(--radius-full);
   background-color: transparent;
   color: var(--on-surface-variant);
-  font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 22px;
   letter-spacing: 0.1px;
-  font-weight: 600;
-  transition: background-color var(--ease-state), color 180ms ease-out;
+  transition: color 180ms ease-out;
 }
 
-.feed-tab:hover {
+.feed-tab {
+  padding: 6px 20px;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.topic-filter-btn {
+  padding: 8px 12px;
+  line-height: 16px;
+}
+
+.pill-tablist button:hover:not(.is-active) {
   color: var(--on-surface);
 }
 
-.feed-tab.is-active {
-  background-color: var(--tab-active-bg);
-  color: var(--primary);
+.pill-tablist .is-active {
+  color: var(--choice-ink);
 }
 
-.pill-tablist.has-indicator .feed-tab.is-active,
-.pill-tablist.has-indicator .topic-filter-btn.is-active {
-  background-color: transparent;
+.pill-tablist:not(.has-indicator) .is-active {
+  background-color: var(--choice-bg);
 }
 
-.feed-tab:focus-visible,
-.topic-filter-btn:focus-visible,
-.icon-circle-btn:focus-visible,
-.story-summary:focus-visible,
-.story-action-link:focus-visible,
-.load-more-btn:focus-visible,
-.search-clear-btn:focus-visible,
-.scroll-top-btn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--primary);
+:is(button, a, summary) {
+  -webkit-tap-highlight-color: transparent;
 }
 
-.badge-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-full);
-  background-color: var(--primary);
+:is(button, a, summary):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--on-surface) 65%, transparent);
+  outline-offset: 2px;
 }
 
-.badge-dot.is-error {
-  background-color: var(--error);
+a {
+  transition: color var(--ease-state);
+}
+
+/* Hovering darkens the link text itself. */
+a.story-action-link:hover {
+  color: color-mix(in srgb, var(--primary) 75%, black);
+}
+
+.folio-footer a:hover {
+  color: color-mix(in srgb, var(--on-surface) 75%, black);
 }
 
 .topbar-utilities {
@@ -376,18 +381,18 @@ button {
   max-width: 100%;
 }
 
-/* Calendar lives in the top bar: compact bar, dropdown month grid. */
-.nepali-calendar-panel,
-.feed-filter-menu {
+/* Floating panels */
+.feed-options,
+.nepali-calendar-panel {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
   z-index: 40;
-  background-color: var(--story-card-bg);
+  background-color: var(--surface-container-lowest);
   border-radius: var(--radius-lg);
-  animation: nepaliCalendarIn 220ms var(--ease-enter) both;
-  border: 1px solid var(--outline-variant);
-  box-shadow: 0 12px 32px rgba(16, 20, 21, 0.16);
+  animation: panelIn var(--ease-enter) both;
+  border: 1px solid var(--surface-container-high);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
 }
 
 .icon-circle-btn {
@@ -441,11 +446,6 @@ button {
   opacity: 0.88;
 }
 
-.install-app-btn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--primary);
-}
-
 .install-app-btn .ui-icon {
   font-size: 16px;
 }
@@ -458,7 +458,7 @@ button {
   align-items: flex-end;
   justify-content: center;
   padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
-  background-color: rgba(16, 20, 21, 0.45);
+  background-color: rgba(0, 0, 0, 0.45);
 }
 
 .install-ios-card {
@@ -532,12 +532,6 @@ button {
   color: var(--primary);
 }
 
-.install-ios-close:focus-visible,
-.install-ios-done:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--primary);
-}
-
 .install-ios-done {
   display: inline-flex;
   align-items: center;
@@ -558,25 +552,14 @@ button {
 .section-view {
   display: flex;
   flex-direction: column;
-  gap: var(--gutter-xl);
+  gap: var(--gutter-lg);
   animation: fadeIn 220ms ease-out both;
 }
 
-/* Header & Topic Filter Bar */
+/* Section header */
 .folio-header {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--gutter-md);
   padding-bottom: var(--gutter-lg);
   border-bottom: 1px solid var(--outline-variant);
-}
-
-@media (min-width: 768px) {
-  .folio-header {
-    flex-direction: row;
-    align-items: flex-end;
-  }
 }
 
 .folio-header-copy {
@@ -599,52 +582,125 @@ button {
 
 .folio-subheading {
   margin: 0;
-  font-family: var(--font-body);
-  font-size: 15px;
-  line-height: 23px;
-  font-weight: 400;
   color: var(--on-surface-variant);
   text-wrap: pretty;
 }
 
-.topic-filter-wrap {
-  flex-shrink: 0;
-  animation: topicFilterIn 200ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.topic-filter-btn {
-  position: relative;
-  z-index: 1;
-  padding: var(--gutter-xs) var(--gutter-md);
-  border: 0;
-  border-radius: var(--radius-full);
-  background-color: transparent;
-  color: var(--on-surface-variant);
-  font-family: var(--font-body);
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.2px;
-  font-weight: 500;
-  transition: background-color var(--ease-state), color 180ms ease-out;
-}
-
-.topic-filter-btn:hover {
-  color: var(--on-surface);
-}
-
-.topic-filter-btn.is-active {
-  background-color: var(--topic-active-bg);
-  color: var(--primary);
-}
-
-/* Quiet Search Bar */
+/* Search and headline controls */
 .folio-search-row {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gutter-md);
+}
+
+.feed-controls,
+.topic-filter-wrap,
+.feed-sort {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
+  gap: 10px;
+}
+
+.feed-controls {
   justify-content: space-between;
-  gap: var(--gutter-sm);
-  margin-top: -16px;
+  flex-wrap: wrap;
+  gap: var(--gutter-md);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.feed-controls :is(label, #topic-label) {
+  color: var(--on-surface-variant);
+}
+
+.topic-filter-wrap .feed-select {
+  display: none;
+}
+
+.feed-select {
+  position: relative;
+  min-width: 128px;
+}
+
+.feed-select button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+}
+
+.feed-select > button {
+  gap: 6px;
+  padding: 0 14px;
+  border: 1px solid var(--surface-container-high);
+  border-radius: var(--radius-full);
+  background: var(--choice-bg);
+}
+
+.feed-select > button .ui-icon {
+  position: static;
+  flex: none;
+}
+
+.feed-select > button,
+.feed-options [aria-selected='true'] {
+  color: var(--choice-ink);
+  font-weight: 600;
+}
+
+.feed-select > button:hover,
+.feed-select > button[aria-expanded='true'],
+.feed-options .is-highlighted {
+  background: var(--surface-container-high);
+}
+
+.feed-select .ui-icon {
+  position: absolute;
+  right: 8px;
+  font-size: 16px;
+}
+
+.feed-options {
+  min-width: max(100%, 168px);
+  padding: 5px;
+}
+
+.topic-filter-wrap .feed-options {
+  left: 0;
+  right: auto;
+}
+
+@container (width < 600px) {
+  .feed-controls {
+    gap: var(--gutter-sm);
+  }
+
+  .topic-filter-wrap,
+  .feed-sort {
+    flex: 1 1 128px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gutter-xs);
+  }
+
+  .topic-filter-wrap .pill-tablist {
+    display: none;
+  }
+
+  .topic-filter-wrap .feed-select {
+    display: block;
+  }
+
+  .feed-select button {
+    min-height: 44px;
+  }
 }
 
 .search-field {
@@ -652,7 +708,6 @@ button {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex: 1;
   min-width: 0;
   min-height: 44px;
   padding: 0 14px;
@@ -668,7 +723,6 @@ button {
 .search-field .ui-icon {
   font-size: 17px;
   color: var(--primary);
-  flex-shrink: 0;
 }
 
 .search-field input {
@@ -676,6 +730,7 @@ button {
   min-width: 0;
   border: 0;
   outline: none;
+  box-shadow: none;
   background: transparent;
   appearance: none;
   -webkit-appearance: none;
@@ -683,12 +738,6 @@ button {
   line-height: 20px;
   color: var(--on-surface);
   caret-color: var(--primary);
-}
-
-.search-field input:focus,
-.search-field input:focus-visible {
-  outline: none;
-  box-shadow: none;
 }
 
 .search-field input::placeholder {
@@ -715,43 +764,9 @@ button {
   color: var(--primary);
 }
 
-/* Feed filter beside the search bar (Top / Latest / IPO) */
-.feed-filter-wrap {
-  position: relative;
-  flex-shrink: 0;
-}
-
-.feed-filter-btn {
-  width: auto;
-  height: 40px;
-  padding: 0 14px;
-  gap: 6px;
-  background-color: var(--topic-active-bg);
-  color: var(--primary);
-  font: 600 13px var(--font-body);
-}
-
-.feed-filter-menu {
-  min-width: 184px;
-  padding: 6px;
-}
-
-.feed-filter-option {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 8px 12px;
-  font-size: 14px;
-}
-
-.feed-filter-option:hover {
-  background-color: var(--story-hover-bg);
-}
-
 /* Nepali Calendar (see src/components/NepaliCalendar.tsx): a slim
    "today in Nepal" bar in the top bar that expands into the BS month
-   grid. Colours/radii/spacing reuse the story-card tokens. */
+   grid. */
 .nepali-calendar {
   min-width: 0;
 }
@@ -771,9 +786,9 @@ button {
   max-width: min(280px, 44vw);
   min-height: 36px;
   padding: 5px 10px 5px 8px;
-  border: 1px solid var(--outline-variant);
+  border: 1px solid var(--surface-container-high);
   border-radius: var(--radius-lg);
-  background-color: var(--story-card-bg);
+  background-color: var(--surface-container-lowest);
   color: var(--on-surface);
   font-family: var(--font-body);
   text-align: left;
@@ -783,17 +798,12 @@ button {
 }
 
 .nepali-calendar-bar:hover:not(:disabled) {
-  background-color: var(--story-hover-bg);
+  background-color: var(--surface-container-low);
 }
 
 .nepali-calendar-bar:disabled {
   cursor: default;
   color: var(--on-surface-variant);
-}
-
-.nepali-calendar-bar:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--primary);
 }
 
 .nepali-cal-bar-icon {
@@ -846,6 +856,7 @@ button {
   transition: transform var(--ease-enter);
 }
 
+.feed-select [aria-expanded='true'] .ui-icon,
 .nepali-calendar-bar[aria-expanded='true'] .nepali-cal-bar-chevron {
   transform: rotate(180deg);
 }
@@ -856,17 +867,34 @@ button {
   height: 32px;
 }
 
-.nepali-cal-retry-btn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--primary);
-}
-
 .nepali-calendar-panel {
   width: min(340px, calc(100vw - 40px));
   padding: 12px;
 }
 
-@keyframes nepaliCalendarIn {
+.nepali-calendar-panel::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background:
+    radial-gradient(44px 44px at 0 0, rgba(139, 92, 246, 0.85), transparent 75%),
+    radial-gradient(44px 44px at 100% 0, rgba(139, 92, 246, 0.85), transparent 75%),
+    radial-gradient(44px 44px at 0 100%, rgba(139, 92, 246, 0.85), transparent 75%),
+    radial-gradient(44px 44px at 100% 100%, rgba(139, 92, 246, 0.85), transparent 75%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+@keyframes panelIn {
   from {
     opacity: 0;
     transform: translate3d(0, -4px, 0);
@@ -938,7 +966,7 @@ button {
   justify-content: center;
   height: 28px;
   padding: 0 10px;
-  border: 1px solid var(--outline-variant);
+  border: 1px solid var(--surface-container-high);
   border-radius: var(--radius-full);
   background-color: transparent;
   color: var(--primary);
@@ -948,19 +976,11 @@ button {
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
-  transition:
-    background-color var(--ease-state),
-    border-color var(--ease-state);
+  transition: background-color var(--ease-state);
 }
 
 .nepali-cal-today-btn:hover {
-  background-color: var(--story-hover-bg);
-  border-color: var(--primary);
-}
-
-.nepali-cal-today-btn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--primary);
+  background-color: var(--surface-container-low);
 }
 
 .nepali-cal-today-btn:disabled {
@@ -1061,19 +1081,11 @@ button {
   touch-action: manipulation;
   transition:
     background-color var(--ease-state),
-    box-shadow var(--ease-state),
     color var(--ease-state);
 }
 
 .nepali-cal-day:hover {
-  background-color: var(--story-hover-bg);
-}
-
-.nepali-cal-day:focus-visible {
-  /* Outline, not box-shadow: the inset selection ring owns the shadow,
-     so the focus ring must not be overridden on the selected cell. */
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+  background-color: var(--surface-container-low);
 }
 
 .nepali-cal-day.is-saturday,
@@ -1107,12 +1119,9 @@ button {
   background-color: var(--primary);
 }
 
-.nepali-cal-day.is-selected {
-  box-shadow: inset 0 0 0 2px var(--primary);
-}
-
-.nepali-cal-day.is-today.is-selected {
-  box-shadow: inset 0 0 0 2px var(--on-primary);
+.nepali-cal-day.is-selected:not(.is-today) {
+  background-color: var(--surface-container-high);
+  font-weight: 700;
 }
 
 .nepali-cal-detail {
@@ -1143,13 +1152,12 @@ button {
 }
 
 .nepali-cal-detail-holiday-link:hover {
-  text-decoration-thickness: 2px;
+  text-decoration: none;
+  color: color-mix(in srgb, var(--cal-holiday) 94%, black);
 }
 
 .nepali-cal-detail-holiday-link:focus-visible {
-  outline: none;
   border-radius: 2px;
-  box-shadow: 0 0 0 2px var(--primary);
 }
 
 .nepali-cal-detail-relative {
@@ -1261,6 +1269,15 @@ button {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--gutter-sm);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--on-surface-variant);
+}
+
+.story-badge,
+.story-source {
+  letter-spacing: 0.2px;
+  font-weight: 500;
 }
 
 .story-badge {
@@ -1268,16 +1285,11 @@ button {
   align-items: center;
   padding: 2px var(--gutter-sm);
   border-radius: var(--radius-full);
-  font-family: var(--font-body);
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.2px;
-  font-weight: 500;
 }
 
 .story-badge--policy {
-  background-color: var(--surface-variant);
-  color: var(--on-surface-variant);
+  background-color: var(--badge-bg);
+  color: var(--badge-ink);
 }
 
 .story-badge--ipo {
@@ -1286,31 +1298,15 @@ button {
 }
 
 .story-badge--success {
-  background-color: var(--tertiary-container);
-  color: var(--on-tertiary-container);
+  background-color: var(--surface-container-high);
+  color: var(--on-surface);
 }
 
 .story-source {
-  font-family: var(--font-body);
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 0.2px;
-  font-weight: 500;
   color: var(--primary);
 }
 
-.story-sep {
-  font-family: var(--font-body);
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--on-surface-variant);
-}
-
 .story-time {
-  font-family: var(--font-body);
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--on-surface-variant);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1383,6 +1379,19 @@ button {
   border-top: 1px solid var(--outline-variant);
 }
 
+button.story-action-link {
+  border: 0;
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  transition: color var(--ease-state);
+}
+
+button.story-action-link:hover {
+  color: color-mix(in srgb, var(--badge-ink) 75%, black);
+}
+
 .story-action-link {
   display: inline-flex;
   align-items: center;
@@ -1397,10 +1406,6 @@ button {
   text-decoration: none;
 }
 
-.story-action-link:hover {
-  text-decoration: underline;
-}
-
 .story-action-link .ui-icon {
   font-size: 17px;
 }
@@ -1409,7 +1414,7 @@ button {
 .folio-empty-state {
   padding: var(--section-space) var(--gutter-lg);
   border-radius: var(--radius-lg);
-  background-color: var(--story-card-bg);
+  background-color: var(--surface-container-lowest);
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -1504,24 +1509,28 @@ button {
   padding-top: var(--gutter-sm);
 }
 
-.load-more-btn {
+.load-more-btn,
+.scroll-top-btn {
   display: inline-flex;
   align-items: center;
   gap: var(--gutter-sm);
-  padding: 10px 20px;
-  border: 1px solid var(--outline-variant);
+  border: 1px solid color-mix(in srgb, var(--on-surface) 14%, transparent);
   border-radius: var(--radius-full);
-  background-color: var(--story-card-bg);
+  background-color: var(--action-bg);
   color: var(--on-surface);
   font-size: 14px;
-  font-weight: 500;
-  transition: background-color var(--ease-state), border-color var(--ease-state), color var(--ease-state);
+  transition: background-color var(--ease-state), color var(--ease-state), transform var(--ease-state);
 }
 
-.load-more-btn:hover:not(:disabled) {
-  background-color: var(--story-hover-bg);
-  border-color: var(--primary);
-  color: var(--primary);
+.load-more-btn {
+  padding: 10px 20px;
+  font-weight: 500;
+}
+
+.load-more-btn:hover:not(:disabled),
+.scroll-top-btn:hover {
+  background-color: var(--surface-container-high);
+  color: var(--choice-ink);
 }
 
 .load-more-btn:disabled {
@@ -1576,38 +1585,21 @@ button {
   font-weight: 500;
 }
 
-.folio-footer a:hover {
-  text-decoration: underline;
-}
-
 .scroll-top-btn {
   position: fixed;
   right: max(28px, calc(50% - 28rem - 112px));
   top: 50%;
   transform: translateY(-50%);
   z-index: 40;
-  display: inline-flex;
-  align-items: center;
   justify-content: center;
-  gap: 8px;
   min-height: 48px;
   padding: 12px 18px;
-  border: 1px solid var(--outline-variant);
-  border-radius: var(--radius-full);
-  background-color: var(--story-card-bg);
-  color: var(--on-surface);
-  font-family: var(--font-body);
-  font-size: 14px;
   line-height: 20px;
   font-weight: 600;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  transition: background-color var(--ease-state), border-color var(--ease-state), color var(--ease-state), transform var(--ease-state);
 }
 
 .scroll-top-btn:hover {
-  background-color: var(--story-hover-bg);
-  border-color: var(--primary);
-  color: var(--primary);
   transform: translateY(calc(-50% - 2px));
 }
 
@@ -1665,24 +1657,12 @@ button {
   }
 }
 
-@keyframes topicFilterIn {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 4px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .story-chevron,
-  .feed-tab,
-  .topic-filter-btn,
+  .pill-tablist button,
   .pill-indicator,
   .pill-indicator.is-animated,
   .icon-circle-btn,
@@ -1691,16 +1671,17 @@ button {
   .nepali-calendar-bar,
   .nepali-cal-bar-chevron,
   .nepali-cal-day,
-  .nepali-cal-today-btn {
+  .nepali-cal-today-btn,
+  a,
+  button.story-action-link {
     transition: none;
   }
   .spin,
   .skeleton-line,
   .nepali-calendar-panel,
+  .feed-options,
   .nepali-cal-grid,
-  .feed-filter-menu,
   .section-view,
-  .topic-filter-wrap,
   .feed-stage.is-exiting,
   .feed-stage.is-entering,
   .folio-header-copy.is-exiting,
