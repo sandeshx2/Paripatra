@@ -16,7 +16,10 @@ npm run dev
 - `npm run dev` — start the dev server
 - `npm run build` — production build
 - `npm run typecheck` — type-check
-- `npm test` — build and run tests
+- `npm test` — build and run all tests
+- `npm run test:unit` — run unit tests without building
+- `npm run test:build` — build and run `dist/` contract tests
+- `npm run test:perf` — run performance baseline tests (requires a build)
 
 ## Install as an app (PWA)
 

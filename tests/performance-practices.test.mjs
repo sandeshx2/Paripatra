@@ -1,30 +1,10 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
-import { registerHooks } from 'node:module';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import './register-ts.mjs';
 
 const read = (relative) => readFile(new URL(`../${relative}`, import.meta.url), 'utf8');
-
-// Keep Node's resolver aligned with Vite/TypeScript for extensionless imports
-// so pure TS modules can be loaded directly in these performance tests.
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (
-      (specifier.startsWith('./') || specifier.startsWith('../')) &&
-      !/\.[a-z0-9]+$/i.test(specifier) &&
-      context.parentURL?.startsWith('file://')
-    ) {
-      const tsUrl = new URL(`${specifier}.ts`, context.parentURL);
-      if (existsSync(fileURLToPath(tsUrl))) {
-        return nextResolve(tsUrl.href, context);
-      }
-    }
-    return nextResolve(specifier, context);
-  },
-});
 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

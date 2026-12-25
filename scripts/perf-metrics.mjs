@@ -1,28 +1,8 @@
-import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
-import { registerHooks } from 'node:module';
 import { performance } from 'node:perf_hooks';
-import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import '../tests/register-ts.mjs';
 import { normalizeFeedItem } from '../src/utils.ts';
-
-// The calendar module uses extensionless TS imports (resolved by Vite/TS in
-// the app). Mirror that resolution when this script runs under Node.
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (
-      (specifier.startsWith('./') || specifier.startsWith('../')) &&
-      !/\.[a-z0-9]+$/i.test(specifier) &&
-      context.parentURL?.startsWith('file://')
-    ) {
-      const tsUrl = new URL(`${specifier}.ts`, context.parentURL);
-      if (existsSync(fileURLToPath(tsUrl))) {
-        return nextResolve(tsUrl.href, context);
-      }
-    }
-    return nextResolve(specifier, context);
-  },
-});
 
 export const METRIC_DEFINITIONS = Object.freeze({
   'feed.normalize.recent.30.median_ms_per_item': {

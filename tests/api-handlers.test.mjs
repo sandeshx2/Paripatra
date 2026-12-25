@@ -1,24 +1,6 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { registerHooks } from 'node:module';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
-
-registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (
-      (specifier.startsWith('./') || specifier.startsWith('../')) &&
-      specifier.endsWith('.js') &&
-      context.parentURL?.startsWith('file://')
-    ) {
-      const tsUrl = new URL(specifier.slice(0, -3) + '.ts', context.parentURL);
-      if (existsSync(fileURLToPath(tsUrl))) {
-        return nextResolve(tsUrl.href, context);
-      }
-    }
-    return nextResolve(specifier, context);
-  },
-});
+import './register-ts.mjs';
 
 const [
   { default: vercelUpdates },

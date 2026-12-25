@@ -7,165 +7,160 @@ import { createServer } from 'vite';
 
 const read = (relative) => readFile(new URL(`../${relative}`, import.meta.url), 'utf8');
 
-async function loadCalendarModules() {
-  const server = await createServer({
-    server: { middlewareMode: true, hmr: false },
+let server;
+let api;
+let NepaliCalendar;
+let NepaliCalendarBoundary;
+
+test.before(async () => {
+  server = await createServer({
+    server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
     optimizeDeps: { noDiscovery: true },
   });
-  try {
-    const [api, component] = await Promise.all([
-      server.ssrLoadModule('/src/nepali-calendar.ts'),
-      server.ssrLoadModule('/src/components/NepaliCalendar.tsx'),
-    ]);
-    return {
-      api,
-      NepaliCalendar: component.NepaliCalendar,
-      NepaliCalendarBoundary: component.NepaliCalendarBoundary,
-      close: () => server.close(),
-    };
-  } catch (error) {
-    await server.close();
-    throw error;
-  }
-}
+  const [apiMod, component] = await Promise.all([
+    server.ssrLoadModule('/src/nepali-calendar.ts'),
+    server.ssrLoadModule('/src/components/NepaliCalendar.tsx'),
+  ]);
+  api = apiMod;
+  NepaliCalendar = component.NepaliCalendar;
+  NepaliCalendarBoundary = component.NepaliCalendarBoundary;
+});
 
-test('BS month shifting, bounds, digits, and AD formatting helpers hold', async () => {
-  const { api, close } = await loadCalendarModules();
-  try {
-    assert.deepEqual(api.shiftBsMonth({ year: 2083, month: 12 }, 1), { year: 2084, month: 1 });
-    assert.deepEqual(api.shiftBsMonth({ year: 2083, month: 1 }, -1), { year: 2082, month: 12 });
-    assert.deepEqual(api.shiftBsMonth({ year: 2083, month: 8 }, -7), { year: 2083, month: 1 });
-    assert.deepEqual(api.shiftBsMonth({ year: 2083, month: 8 }, -8), { year: 2082, month: 12 });
+test.after(async () => {
+  await server?.close();
+});
 
-    assert.equal(api.isSupportedBsMonth({ year: 1970, month: 1 }), true);
-    assert.equal(api.isSupportedBsMonth({ year: 1969, month: 12 }), false);
-    assert.equal(api.isSupportedBsMonth({ year: 2090, month: 12 }), true);
-    assert.equal(api.isSupportedBsMonth({ year: 2091, month: 1 }), false);
-    assert.equal(api.isSupportedBsMonth({ year: 2000, month: 0 }), false);
-    assert.equal(api.isSupportedBsMonth({ year: 2000, month: 13 }), false);
+test('BS month shifting, bounds, digits, and AD formatting helpers hold', () => {
+  assert.deepEqual(api.shiftBsMonth({ year: 2083, month: 12 }, 1), { year: 2084, month: 1 });
+  assert.deepEqual(api.shiftBsMonth({ year: 2083, month: 1 }, -1), { year: 2082, month: 12 });
+  assert.deepEqual(api.shiftBsMonth({ year: 2083, month: 8 }, -7), { year: 2083, month: 1 });
+  assert.deepEqual(api.shiftBsMonth({ year: 2083, month: 8 }, -8), { year: 2082, month: 12 });
 
-    // Navigation stops at the last published month (2083-12) unless today
-    // is already beyond it, in which case today itself is the limit.
-    assert.deepEqual(api.latestNavigableBsMonth(null), { year: 2083, month: 12 });
-    assert.deepEqual(api.latestNavigableBsMonth({ year: 2083, month: 8 }), {
-      year: 2083,
-      month: 12,
-    });
-    assert.deepEqual(api.latestNavigableBsMonth({ year: 2084, month: 1 }), {
-      year: 2084,
-      month: 1,
-    });
-    assert.equal(api.isAfterBsMonth({ year: 2084, month: 1 }, { year: 2083, month: 12 }), true);
-    assert.equal(api.isAfterBsMonth({ year: 2083, month: 12 }, { year: 2083, month: 12 }), false);
+  assert.equal(api.isSupportedBsMonth({ year: 1970, month: 1 }), true);
+  assert.equal(api.isSupportedBsMonth({ year: 1969, month: 12 }), false);
+  assert.equal(api.isSupportedBsMonth({ year: 2090, month: 12 }), true);
+  assert.equal(api.isSupportedBsMonth({ year: 2091, month: 1 }), false);
+  assert.equal(api.isSupportedBsMonth({ year: 2000, month: 0 }), false);
+  assert.equal(api.isSupportedBsMonth({ year: 2000, month: 13 }), false);
 
-    // Browsing is limited to the current BS year and the previous one.
-    assert.deepEqual(api.earliestNavigableBsMonth({ year: 2083, month: 8 }), {
-      year: 2082,
-      month: 1,
-    });
-    assert.deepEqual(api.earliestNavigableBsMonth({ year: 2084, month: 1 }), {
-      year: 2083,
-      month: 1,
-    });
-    assert.deepEqual(api.earliestNavigableBsMonth(null), { year: 2082, month: 1 });
-    assert.equal(api.isBeforeBsMonth({ year: 2081, month: 12 }, { year: 2082, month: 1 }), true);
-    assert.equal(api.isBeforeBsMonth({ year: 2082, month: 1 }, { year: 2082, month: 1 }), false);
+  // Navigation stops at the last published month (2083-12) unless today
+  // is already beyond it, in which case today itself is the limit.
+  assert.deepEqual(api.latestNavigableBsMonth(null), { year: 2083, month: 12 });
+  assert.deepEqual(api.latestNavigableBsMonth({ year: 2083, month: 8 }), {
+    year: 2083,
+    month: 12,
+  });
+  assert.deepEqual(api.latestNavigableBsMonth({ year: 2084, month: 1 }), {
+    year: 2084,
+    month: 1,
+  });
+  assert.equal(api.isAfterBsMonth({ year: 2084, month: 1 }, { year: 2083, month: 12 }), true);
+  assert.equal(api.isAfterBsMonth({ year: 2083, month: 12 }, { year: 2083, month: 12 }), false);
 
-    // Backward month crossings: virtual index -1 is the previous month's
-    // last day (offset 0), -4 is four days before day 1 (offset 3).
-    assert.equal(api.backwardCrossingOffset(-1), 0);
-    assert.equal(api.backwardCrossingOffset(-4), 3);
-    assert.equal(api.backwardCrossingOffset(-7), 6);
+  // Browsing is limited to the current BS year and the previous one.
+  assert.deepEqual(api.earliestNavigableBsMonth({ year: 2083, month: 8 }), {
+    year: 2082,
+    month: 1,
+  });
+  assert.deepEqual(api.earliestNavigableBsMonth({ year: 2084, month: 1 }), {
+    year: 2083,
+    month: 1,
+  });
+  assert.deepEqual(api.earliestNavigableBsMonth(null), { year: 2082, month: 1 });
+  assert.equal(api.isBeforeBsMonth({ year: 2081, month: 12 }, { year: 2082, month: 1 }), true);
+  assert.equal(api.isBeforeBsMonth({ year: 2082, month: 1 }, { year: 2082, month: 1 }), false);
 
-    // BS day 31/32 dates are valid BS even when the Gregorian month with
-    // the same number is shorter (regression: Ashwin/Shrawan months were
-    // rejected and showed "Calendar month unavailable").
-    assert.equal(api.isValidBsDateString('2083-06-31'), true);
-    assert.equal(api.isValidBsDateString('2083-02-32'), true);
-    assert.equal(api.isValidBsDateString('2083-13-01'), false);
-    assert.equal(api.isValidAdDateString('2026-06-31'), false);
+  // Backward month crossings: virtual index -1 is the previous month's
+  // last day (offset 0), -4 is four days before day 1 (offset 3).
+  assert.equal(api.backwardCrossingOffset(-1), 0);
+  assert.equal(api.backwardCrossingOffset(-4), 3);
+  assert.equal(api.backwardCrossingOffset(-7), 6);
 
-    assert.equal(api.toNepaliDigits(2083), '२०८३');
-    assert.equal(api.toNepaliDigits('27'), '२७');
+  // BS day 31/32 dates are valid BS even when the Gregorian month with
+  // the same number is shorter (regression: Ashwin/Shrawan months were
+  // rejected and showed "Calendar month unavailable").
+  assert.equal(api.isValidBsDateString('2083-06-31'), true);
+  assert.equal(api.isValidBsDateString('2083-02-32'), true);
+  assert.equal(api.isValidBsDateString('2083-13-01'), false);
+  assert.equal(api.isValidAdDateString('2026-06-31'), false);
 
-    // 2026-12-13 is a Sunday; UTC-anchored formatting must not drift by timezone.
-    assert.equal(api.formatAdDate('2026-12-13'), 'Dec 13, 2026');
-    // Malformed dates never throw during render: raw string passes through,
-    // offsets come back empty instead of a wrong day count.
-    assert.equal(api.formatAdDate('2026-12'), '2026-12');
-    assert.equal(api.formatAdDate('2026-02-31'), '2026-02-31');
-    assert.equal(api.describeDayOffset('2026-12', '2026-12-13'), '');
-    assert.match(
-      api.formatAdDate('2026-12-13', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }),
-      /Sunday/,
-    );
+  assert.equal(api.toNepaliDigits(2083), '२०८३');
+  assert.equal(api.toNepaliDigits('27'), '२७');
 
-    const described = api.describeSelectedDay({
-      bs: '2083-08-27',
-      ad: '2026-12-13',
-      isSaturday: false,
-      holidays: ['Example Holiday'],
-    });
-    assert.match(described, /27 Mangsir 2083/);
-    assert.match(described, /Sunday/);
-    assert.match(described, /Holiday: Example Holiday/);
+  // 2026-12-13 is a Sunday; UTC-anchored formatting must not drift by timezone.
+  assert.equal(api.formatAdDate('2026-12-13'), 'Dec 13, 2026');
+  // Malformed dates never throw during render: raw string passes through,
+  // offsets come back empty instead of a wrong day count.
+  assert.equal(api.formatAdDate('2026-12'), '2026-12');
+  assert.equal(api.formatAdDate('2026-02-31'), '2026-02-31');
+  assert.equal(api.describeDayOffset('2026-12', '2026-12-13'), '');
+  assert.match(
+    api.formatAdDate('2026-12-13', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }),
+    /Sunday/,
+  );
 
-    // No named holiday: Saturdays read as the weekly holiday, other days
-    // are explicitly working days — the detail line always states the type.
-    assert.match(
-      api.describeSelectedDay({ bs: '2083-08-05', ad: '2026-11-21', isSaturday: true }),
-      /Saturday,\s*Nov 21, 2026 · Saturday holiday/,
-    );
-    assert.match(
-      api.describeSelectedDay({ bs: '2083-08-01', ad: '2026-11-17', isSaturday: false }),
-      /Tuesday,\s*Nov 17, 2026 · Working day/,
-    );
+  const described = api.describeSelectedDay({
+    bs: '2083-08-27',
+    ad: '2026-12-13',
+    isSaturday: false,
+    holidays: ['Example Holiday'],
+  });
+  assert.match(described, /27 Mangsir 2083/);
+  assert.match(described, /Sunday/);
+  assert.match(described, /Holiday: Example Holiday/);
 
-    // Relative offset vs today (2026-12-13): today/tomorrow/yesterday and
-    // day counts either way, appended after a "|" separator.
-    assert.equal(api.describeDayOffset('2026-12-13', '2026-12-13'), 'Today');
-    assert.equal(api.describeDayOffset('2026-12-14', '2026-12-13'), 'Tomorrow');
-    assert.equal(api.describeDayOffset('2026-12-12', '2026-12-13'), 'Yesterday');
-    assert.equal(api.describeDayOffset('2026-12-16', '2026-12-13'), 'in 3 days');
-    assert.equal(api.describeDayOffset('2026-12-10', '2026-12-13'), '3 days ago');
-    assert.match(
-      api.describeSelectedDay(
-        { bs: '2083-08-05', ad: '2026-11-21', isSaturday: true },
-        '2026-12-13',
-      ),
-      /Saturday holiday \| 22 days ago$/,
-    );
-    // Holiday names become Google searches explaining the holiday.
-    assert.deepEqual(api.holidayNames({ holidays: ['Tihar'] }), ['Tihar']);
-    assert.deepEqual(api.holidayNames({}), []);
-    assert.equal(
-      api.googleSearchForHoliday('Nepali New Year'),
-      'https://www.google.com/search?q=what%20is%20Nepali%20New%20Year',
-    );
-    assert.equal(
-      api.googleSearchForHoliday("Martyrs' Memorial Day"),
-      "https://www.google.com/search?q=what%20is%20Martyrs'%20Memorial%20Day",
-    );
+  // No named holiday: Saturdays read as the weekly holiday, other days
+  // are explicitly working days — the detail line always states the type.
+  assert.match(
+    api.describeSelectedDay({ bs: '2083-08-05', ad: '2026-11-21', isSaturday: true }),
+    /Saturday,\s*Nov 21, 2026 · Saturday holiday/,
+  );
+  assert.match(
+    api.describeSelectedDay({ bs: '2083-08-01', ad: '2026-11-17', isSaturday: false }),
+    /Tuesday,\s*Nov 17, 2026 · Working day/,
+  );
 
-    assert.deepEqual(
-      api.describeSelectedDayParts(
-        { bs: '2083-08-28', ad: '2026-12-14', isSaturday: false },
-        '2026-12-13',
-      ),
-      {
-        main: '28 Mangsir 2083 · Monday, Dec 14, 2026',
-        dayType: 'Working day',
-        relative: 'Tomorrow',
-      },
-    );
-  } finally {
-    await close();
-  }
+  // Relative offset vs today (2026-12-13): today/tomorrow/yesterday and
+  // day counts either way, appended after a "|" separator.
+  assert.equal(api.describeDayOffset('2026-12-13', '2026-12-13'), 'Today');
+  assert.equal(api.describeDayOffset('2026-12-14', '2026-12-13'), 'Tomorrow');
+  assert.equal(api.describeDayOffset('2026-12-12', '2026-12-13'), 'Yesterday');
+  assert.equal(api.describeDayOffset('2026-12-16', '2026-12-13'), 'in 3 days');
+  assert.equal(api.describeDayOffset('2026-12-10', '2026-12-13'), '3 days ago');
+  assert.match(
+    api.describeSelectedDay(
+      { bs: '2083-08-05', ad: '2026-11-21', isSaturday: true },
+      '2026-12-13',
+    ),
+    /Saturday holiday \| 22 days ago$/,
+  );
+  // Holiday names become Google searches explaining the holiday.
+  assert.deepEqual(api.holidayNames({ holidays: ['Tihar'] }), ['Tihar']);
+  assert.deepEqual(api.holidayNames({}), []);
+  assert.equal(
+    api.googleSearchForHoliday('Nepali New Year'),
+    'https://www.google.com/search?q=what%20is%20Nepali%20New%20Year',
+  );
+  assert.equal(
+    api.googleSearchForHoliday("Martyrs' Memorial Day"),
+    "https://www.google.com/search?q=what%20is%20Martyrs'%20Memorial%20Day",
+  );
+
+  assert.deepEqual(
+    api.describeSelectedDayParts(
+      { bs: '2083-08-28', ad: '2026-12-14', isSaturday: false },
+      '2026-12-13',
+    ),
+    {
+      main: '28 Mangsir 2083 · Monday, Dec 14, 2026',
+      dayType: 'Working day',
+      relative: 'Tomorrow',
+    },
+  );
 });
 
 test('API client hits /v1/today and /v1/calendars and rejects HTTP failures', async () => {
-  const { api, close } = await loadCalendarModules();
   const originalFetch = globalThis.fetch;
   const calls = [];
   try {
@@ -277,30 +272,24 @@ test('API client hits /v1/today and /v1/calendars and rejects HTTP failures', as
     await assert.rejects(api.fetchNepaliMonth(2083, 8), /Unexpected/);
   } finally {
     globalThis.fetch = originalFetch;
-    await close();
   }
 });
 
 test('NepaliCalendar renders the collapsed today bar (loading) and is wired into the home page', async () => {
-  const { NepaliCalendar, NepaliCalendarBoundary, close } = await loadCalendarModules();
-  try {
-    const html = renderToStaticMarkup(React.createElement(NepaliCalendar));
-    assert.match(html, /class="nepali-calendar-bar"/);
-    assert.match(html, /aria-expanded="false"/);
-    assert.doesNotMatch(html, /aria-controls="nepali-calendar-panel"/, 'no dangling aria-controls while collapsed');
-    assert.doesNotMatch(html, /disabled/, 'bar stays focusable while today loads');
-    assert.match(html, /Loading Nepal date…/);
-    assert.doesNotMatch(html, /nepali-cal-bar-sub/, 'ready/loading bar is a single line');
-    assert.doesNotMatch(html, /id="nepali-calendar-panel"/, 'month grid stays closed until expanded');
+  const html = renderToStaticMarkup(React.createElement(NepaliCalendar));
+  assert.match(html, /class="nepali-calendar-bar"/);
+  assert.match(html, /aria-expanded="false"/);
+  assert.doesNotMatch(html, /aria-controls="nepali-calendar-panel"/, 'no dangling aria-controls while collapsed');
+  assert.doesNotMatch(html, /disabled/, 'bar stays focusable while today loads');
+  assert.match(html, /Loading Nepal date…/);
+  assert.doesNotMatch(html, /nepali-cal-bar-sub/, 'ready/loading bar is a single line');
+  assert.doesNotMatch(html, /id="nepali-calendar-panel"/, 'month grid stays closed until expanded');
 
-    // NB: the boundary itself is client-side insurance only — React's
-    // legacy SSR renderer rethrows instead of consulting it, so it is
-    // not exercised here (malformed-payload rejection above is the
-    // realistic guard). Its presence in the module is what matters.
-    assert.equal(typeof NepaliCalendarBoundary, 'function');
-  } finally {
-    await close();
-  }
+  // NB: the boundary itself is client-side insurance only — React's
+  // legacy SSR renderer rethrows instead of consulting it, so it is
+  // not exercised here (malformed-payload rejection above is the
+  // realistic guard). Its presence in the module is what matters.
+  assert.equal(typeof NepaliCalendarBoundary, 'function');
 
   const main = await read('src/main.tsx');
   assert.match(main, /import \{ NepaliCalendar \} from '\.\/components\/NepaliCalendar';/);
