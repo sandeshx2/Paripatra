@@ -749,13 +749,13 @@ a.story-action-link:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
   border: 0;
   border-radius: var(--radius-full);
   background-color: var(--surface-container);
   color: var(--on-surface-variant);
-  font-size: 14px;
+  font-size: 18px;
   line-height: 1;
   flex-shrink: 0;
 }
@@ -1566,6 +1566,10 @@ button.story-action-link:hover {
   font-size: 12px;
   line-height: 16px;
   color: var(--on-surface-variant);
+}
+
+.folio-footer-sources {
+  color: color-mix(in srgb, var(--on-surface) 88%, var(--on-surface-variant));
 }
 
 .folio-footer-links {

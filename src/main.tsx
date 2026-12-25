@@ -1211,12 +1211,28 @@ function App() {
           </div>
 
           <footer className="folio-footer">
-            <span>
-              {activeSection === 'reports'
-                ? 'Reports — curated by Paripatra'
-                : displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
-                  ? 'Source: Sharesansar IPO/FPO coverage'
-                  : 'Sources: nepal.gov.np & Sharesansar'}
+            <span className="folio-footer-sources">
+              {activeSection === 'reports' ? (
+                'Reports — curated by Paripatra'
+              ) : displayedView.feed === 'ipo' || displayedView.topic === 'ipo' ? (
+                <>
+                  Source:{' '}
+                  <a href={SHARESANSAR_IPO_URL} target="_blank" rel="noreferrer">
+                    Sharesansar IPO/FPO coverage
+                  </a>
+                </>
+              ) : (
+                <>
+                  Sources:{' '}
+                  <a href={OFFICIAL_PORTAL_URL} target="_blank" rel="noreferrer">
+                    nepal.gov.np
+                  </a>
+                  {' & '}
+                  <a href={SHARESANSAR_IPO_URL} target="_blank" rel="noreferrer">
+                    Sharesansar
+                  </a>
+                </>
+              )}
             </span>
             <div className="folio-footer-links">
               <a href="https://github.com/sandeshx2/paripatra" target="_blank" rel="noreferrer">
