@@ -9,6 +9,9 @@ const read = (relative) => readFile(new URL(`../${relative}`, import.meta.url), 
 
 let server;
 let api;
+let conversion;
+let CalendarTools;
+let copyDateText;
 let NepaliCalendar;
 let NepaliCalendarBoundary;
 
@@ -18,11 +21,16 @@ test.before(async () => {
     appType: 'custom',
     optimizeDeps: { noDiscovery: true },
   });
-  const [apiMod, component] = await Promise.all([
+  const [apiMod, component, conversionMod, tools] = await Promise.all([
     server.ssrLoadModule('/src/nepali-calendar.ts'),
     server.ssrLoadModule('/src/components/NepaliCalendar.tsx'),
+    server.ssrLoadModule('/src/calendar-conversion.ts'),
+    server.ssrLoadModule('/src/components/CalendarTools.tsx'),
   ]);
   api = apiMod;
+  conversion = conversionMod;
+  CalendarTools = tools.default;
+  copyDateText = tools.copyDateText;
   NepaliCalendar = component.NepaliCalendar;
   NepaliCalendarBoundary = component.NepaliCalendarBoundary;
 });
@@ -90,6 +98,9 @@ test('BS month shifting, bounds, digits, and AD formatting helpers hold', () => 
 
   // 2026-12-13 is a Sunday; UTC-anchored formatting must not drift by timezone.
   assert.equal(api.formatAdDate('2026-12-13'), 'Dec 13, 2026');
+  assert.equal(api.formatAdMonthRange('2026-12-16', '2027-01-14'), 'Dec/Jan');
+  assert.equal(api.formatAdMonthRange('2026-12-01', '2026-12-30'), 'Dec');
+  assert.equal(api.formatAdMonthRange('invalid', '2027-01-14'), '');
   // Malformed dates never throw during render: raw string passes through,
   // offsets come back empty instead of a wrong day count.
   assert.equal(api.formatAdDate('2026-12'), '2026-12');
@@ -158,6 +169,21 @@ test('BS month shifting, bounds, digits, and AD formatting helpers hold', () => 
       relative: 'Tomorrow',
     },
   );
+});
+
+test('calendar navigation stays within the same bounds for buttons, keys and converted dates', () => {
+  const today = { year: 2083, month: 9 };
+  assert.equal(api.isNavigableBsMonth({ year: 2081, month: 12 }, today), false);
+  assert.equal(api.isNavigableBsMonth({ year: 2082, month: 1 }, today), true);
+  assert.equal(api.isNavigableBsMonth({ year: 2083, month: 12 }, today), true);
+  assert.equal(api.isNavigableBsMonth({ year: 2084, month: 1 }, today), false);
+  assert.equal(api.isNavigableBsMonth({ year: 2085, month: 1 }, today), false);
+  assert.equal(api.isNavigableBsMonth({ year: 2083, month: 13 }, today), false);
+
+  const provisionalToday = { year: 2084, month: 3 };
+  assert.equal(api.isNavigableBsMonth(provisionalToday, provisionalToday), true);
+  assert.equal(api.isNavigableBsMonth({ year: 2084, month: 4 }, provisionalToday), false);
+  assert.equal(api.isNavigableBsMonth({ year: 2082, month: 12 }, provisionalToday), false);
 });
 
 test('API client hits /v1/today and /v1/calendars and rejects HTTP failures', async () => {
@@ -275,6 +301,166 @@ test('API client hits /v1/today and /v1/calendars and rejects HTTP failures', as
   }
 });
 
+test('converter accepts Nepali digits and converts in both directions, including leap and 32-day dates', async (t) => {
+  const dates = [
+    { bs: '2083-03-32', ad: '2026-07-16' },
+    { bs: '2080-11-17', ad: '2024-02-29' },
+    { bs: '1970-01-01', ad: '1913-04-13' },
+    { bs: '2090-12-30', ad: '2034-04-13' },
+  ];
+  assert.equal(conversion.dateFromFields('२०८३', '3', '३२'), '2083-03-32');
+  assert.equal(conversion.dateFromFields('2025', '4', '1'), '2025-04-01');
+  const fetch = t.mock.method(globalThis, 'fetch', async (url) => {
+    const query = new URL(url).searchParams;
+    return Response.json(dates.find((pair) => pair.bs === query.get('bs') || pair.ad === query.get('ad')));
+  });
+  for (const pair of dates) {
+    for (const source of ['bs', 'ad']) {
+      assert.deepEqual(await conversion.convertCalendarDate(source, pair[source]), pair);
+      assert.equal(fetch.mock.calls.at(-1).arguments[0],
+        `${api.NEPALI_CALENDAR_API_BASE}/v1/conversions?${source}=${pair[source]}`);
+    }
+  }
+});
+
+test('converter rejects invalid dates, mismatched responses and service failures', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 400 }));
+  for (const date of ['2023-02-29', '1913-04-12', '2034-04-14']) {
+    await assert.rejects(conversion.convertCalendarDate('ad', date), RangeError);
+  }
+  for (const date of ['1969-12-30', '2083-12-33', '2091-01-01']) {
+    await assert.rejects(conversion.convertCalendarDate('bs', date), RangeError);
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+  await assert.rejects(conversion.convertCalendarDate('bs', '2083-09-32'), RangeError);
+  assert.equal(fetch.mock.callCount(), 1, 'the API checks actual BS month lengths');
+  fetch.mock.mockImplementation(async () => Response.json({ bs: '2082-01-01', ad: '2025-04-14' }));
+  await assert.rejects(conversion.convertCalendarDate('ad', '2025-04-15'), /Unexpected/);
+  fetch.mock.mockImplementation(async () => Response.json({ bs: '2082-01-01', ad: '2025-02-29' }));
+  await assert.rejects(conversion.convertCalendarDate('bs', '2082-01-01'), /Unexpected/);
+  fetch.mock.mockImplementation(async () => new Response(null, { status: 503 }));
+  await assert.rejects(conversion.convertCalendarDate('bs', '2082-01-01'), /503/);
+});
+
+test('converter uses the open calendar for known dates and exact BS month lengths', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => { throw new Error('Unexpected fetch'); });
+  const cell = { bs: '2083-09-30', ad: '2027-01-14' };
+  const month = { bsYear: 2083, bsMonth: 9, monthEn: 'Poush', daysInMonth: 30, weeks: [[null, cell]] };
+  assert.deepEqual(await conversion.convertCalendarDate('ad', cell.ad, month), cell);
+  assert.deepEqual(await conversion.convertCalendarDate('bs', cell.bs, month), cell);
+  await assert.rejects(conversion.convertCalendarDate('bs', '2083-09-31', month), /has 30 days/);
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test('copyDateText uses the Clipboard API and falls back to execCommand when unavailable or blocked', async () => {
+  const originalClipboard = Object.getOwnPropertyDescriptor(globalThis.navigator, 'clipboard');
+  const originalDocument = globalThis.document;
+  try {
+    let copied = '';
+    Object.defineProperty(globalThis.navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (text) => { copied = text; } },
+    });
+    assert.equal(await copyDateText('2026-12-26'), true);
+    assert.equal(copied, '2026-12-26');
+
+    let removed = false;
+    let selectedRange = null;
+    const field = {
+      value: '',
+      style: {},
+      setAttribute() {},
+      select() {},
+      setSelectionRange(start, end) { selectedRange = [start, end]; },
+      remove() { removed = true; },
+    };
+    Object.defineProperty(globalThis.navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async () => { throw new Error('blocked'); } },
+    });
+    globalThis.document = {
+      createElement: () => field,
+      body: { append() {} },
+      execCommand: (command) => command === 'copy' && field.value === '2083-09-11',
+    };
+    assert.equal(await copyDateText('2083-09-11'), true);
+    assert.deepEqual(selectedRange, [0, 10]);
+    assert.equal(removed, true);
+
+    Object.defineProperty(globalThis.navigator, 'clipboard', {
+      configurable: true,
+      value: undefined,
+    });
+    globalThis.document = {
+      createElement: () => field,
+      body: { append() {} },
+      execCommand: () => false,
+    };
+    assert.equal(await copyDateText('2083-09-11'), false);
+  } finally {
+    globalThis.document = originalDocument;
+    if (originalClipboard) Object.defineProperty(globalThis.navigator, 'clipboard', originalClipboard);
+    else delete globalThis.navigator.clipboard;
+  }
+});
+
+test('calendar tools show the selected date, its copy action and named holidays', () => {
+  const date = { day: 1, bs: '2082-01-01', ad: '2025-04-14', holidays: ['Nepali New Year'] };
+  const html = renderToStaticMarkup(React.createElement(CalendarTools, {
+    date, today: { year: 2083, month: 9 }, month: { monthEn: 'Baishakh', weeks: [[null, date]] }, onSelect() {},
+  }));
+  assert.match(html, /BS → AD/);
+  assert.match(html, /AD → BS/);
+  assert.match(html, /role="combobox"[^>]*>Baishakh \(1\)/);
+  assert.doesNotMatch(html, /<select\b/);
+  assert.match(html, /April 14, 2025 AD/);
+  assert.match(html, /Copy 2025-04-14/);
+  assert.doesNotMatch(html, /Calendar covers/);
+  assert.match(html, /Holidays in Baishakh/);
+  assert.match(html, /Nepali New Year/);
+  assert.match(html, /href="https:\/\/www\.google\.com\/search\?q=what%20is%20Nepali%20New%20Year"/);
+});
+
+test('dates outside the browsing range remain copyable without an open button or limit notice', () => {
+  const html = renderToStaticMarkup(React.createElement(CalendarTools, {
+    date: { bs: '2085-09-27', ad: '2029-01-11' },
+    today: { year: 2083, month: 9 },
+    onSelect() {},
+  }));
+  assert.match(html, /Copy 2029-01-11/);
+  assert.doesNotMatch(html, /Calendar covers/);
+  assert.doesNotMatch(html, /Open in/);
+});
+
+test('month picker handles an empty date while the calendar is loading', () => {
+  const html = renderToStaticMarkup(React.createElement(CalendarTools, { date: null, today: null, onSelect() {} }));
+  assert.match(html, /role="combobox"[^>]*>Month</);
+  assert.doesNotMatch(html, /aria-activedescendant/);
+});
+
+test('selecting a month triggers conversion automatically when year and day are filled', async () => {
+  const source = await read('src/components/CalendarTools.tsx');
+  assert.match(source, /onChange=\{\(value\) => \{\s*edit\('month', value\);\s*void run\(value, true\);\s*\}\}/);
+  assert.match(source, /if \(auto && \(!y\.trim\(\) \|\| !d\.trim\(\)\)\) return;/);
+});
+
+test('standalone calendar opens the month panel without a dropdown button', () => {
+  const html = renderToStaticMarkup(React.createElement(NepaliCalendar, { standalone: true }));
+  assert.match(html, /id="nepali-calendar-panel"/);
+  assert.match(html, /Loading calendar…/);
+  assert.doesNotMatch(html, /nepali-calendar-bar|aria-expanded|View full calendar/);
+});
+
+test('home calendar panel links to /calander', async () => {
+  const source = await read('src/components/NepaliCalendar.tsx');
+  assert.match(
+    source,
+    /\{!standalone && \(\s*<a className="nepali-cal-today-btn" href="\/calander">\s*View full calendar/,
+  );
+  assert.match(source, /className="nepali-cal-ad-months"/);
+  assert.match(source, /className="nepali-cal-day-ad" aria-hidden="true">\{adDay\}/);
+});
+
 test('NepaliCalendar renders the collapsed today bar (loading) and is wired into the home page', async () => {
   const html = renderToStaticMarkup(React.createElement(NepaliCalendar));
   assert.match(html, /class="nepali-calendar-bar"/);
@@ -282,6 +468,7 @@ test('NepaliCalendar renders the collapsed today bar (loading) and is wired into
   assert.doesNotMatch(html, /aria-controls="nepali-calendar-panel"/, 'no dangling aria-controls while collapsed');
   assert.doesNotMatch(html, /disabled/, 'bar stays focusable while today loads');
   assert.match(html, /Loading Nepal date…/);
+  assert.doesNotMatch(html, /Date converter|Loading calendar tools/);
   assert.doesNotMatch(html, /nepali-cal-bar-sub/, 'ready/loading bar is a single line');
   assert.doesNotMatch(html, /id="nepali-calendar-panel"/, 'month grid stays closed until expanded');
 

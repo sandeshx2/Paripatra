@@ -7,7 +7,11 @@ interface Route {
 }
 
 export function parseRoute({ pathname, search }: Pick<Location, 'pathname' | 'search'>): Route {
-  if (pathname.replace(/\/+$/, '') === '/reports') {
+  const path = pathname.replace(/\/+$/, '');
+  if (path === '/calander') {
+    return { section: 'calendar', feed: 'top', topic: 'all' };
+  }
+  if (path === '/reports') {
     return { section: 'reports', feed: 'top', topic: 'all' };
   }
 

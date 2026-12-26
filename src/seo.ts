@@ -23,6 +23,7 @@ type LandingKey =
   | 'loksewa'
   | 'tender'
   | 'government'
+  | 'calendar'
   | 'reports';
 
 const sharedViews = Object.fromEntries(
@@ -46,6 +47,11 @@ const VIEW_SEO: Record<LandingKey, { title: string; description: string; path: s
       'Official policy updates, circulars and directives from Singha Durbar ministries and nepal.gov.np, including NRB directives and cabinet decisions.',
     path: '/',
   },
+  calendar: {
+    title: 'Nepali Calendar — Paripatra',
+    description: 'Convert between Bikram Sambat (BS) and Gregorian (AD) dates and browse holidays in Nepal.',
+    path: '/calander',
+  },
   reports: {
     title: 'Reports — Nepal Economic Status & Policy Briefings | Paripatra',
     description:
@@ -59,7 +65,7 @@ function resolveLanding(
   topic: TopicFilter,
   section: AppSection = 'news',
 ): LandingKey {
-  if (section === 'reports') return 'reports';
+  if (section !== 'news') return section;
   if (feed === 'ipo' || topic === 'ipo') return 'ipo';
   if (topic === 'loksewa') return 'loksewa';
   if (topic === 'tender') return 'tender';

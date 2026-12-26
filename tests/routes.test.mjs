@@ -13,6 +13,12 @@ test('news selections survive reload and history navigation', () => {
   assert.deepEqual(route(buildNewsUrl('ipo', 'ipo')), { section: 'news', feed: 'ipo', topic: 'ipo' });
 });
 
+test('/calander opens the standalone calendar even with feed parameters', () => {
+  for (const path of ['/calander', '/calander/?feed=ipo']) {
+    assert.equal(route(path).section, 'calendar');
+  }
+});
+
 test('reports takes precedence over feed params and older news links keep their defaults', () => {
   for (const path of ['/reports', '/reports/?feed=ipo']) {
     assert.equal(route(path).section, 'reports');

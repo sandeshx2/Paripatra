@@ -1,4 +1,4 @@
-export type AppSection = 'news' | 'reports';
+export type AppSection = 'news' | 'reports' | 'calendar';
 export type PrimaryFeed = 'top' | 'latest' | 'ipo';
 export type TopicFilter = 'all' | 'government' | 'tender' | 'loksewa' | 'ipo';
 export type FeedStatus = 'loading' | 'refreshing' | 'success' | 'error';

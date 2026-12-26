@@ -219,6 +219,10 @@ test('runtime applyViewSeo maps each view to its canonical/title/robots', async 
     applyViewSeo('latest', 'loksewa');
     assert.equal(canonical(), `${SITE_BASE}/?feed=loksewa`);
 
+    applyViewSeo('top', 'all', 'calendar');
+    assert.match(globalThis.document.title, /Nepali Calendar/);
+    assert.equal(canonical(), `${SITE_BASE}/calander`);
+
     applyViewSeo('top', 'all');
     assert.equal(canonical(), `${SITE_BASE}/`);
   } finally {

@@ -11,6 +11,7 @@ import { createRoot } from 'react-dom/client';
 import {
   ArrowUp,
   ChevronDown,
+  ChevronLeft,
   FileText,
   LoaderCircle,
   Moon,
@@ -889,6 +890,56 @@ function App() {
     });
   }, [displayedView.feed, displayedView.topic, switchPhase, visibleStories]);
 
+  const brandLink = (
+    <a
+      className="folio-brand"
+      href="/"
+      onClick={
+        activeSection === 'calendar'
+          ? undefined
+          : (event) => {
+              event.preventDefault();
+              handleSectionChange('news');
+              navigateView('top', 'all');
+            }
+      }
+    >
+      <svg
+        className="folio-brand-mark"
+        viewBox="0 0 100 100"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          className="folio-brand-stroke folio-brand-stroke--1"
+          pathLength={1}
+          d="M28 18H69L83 41 69 64H46L34 85"
+        />
+        <path
+          className="folio-brand-stroke folio-brand-stroke--2"
+          pathLength={1}
+          d="M21 31H62L68 41 62 51H38L19 84"
+        />
+      </svg>
+      <span className="folio-brand-title">Paripatra</span>
+    </a>
+  );
+
+  if (activeSection === 'calendar') {
+    return (
+      <main className="calendar-page" lang="en">
+        <div className="calendar-page-header">
+          {brandLink}
+          <a className="nepali-cal-today-btn calendar-back-link" href="/">
+            <ChevronLeft className="ui-icon" aria-hidden="true" />
+            Back
+          </a>
+        </div>
+        <NepaliCalendar standalone />
+      </main>
+    );
+  }
+
   const canLoadMore = resolvedDisplayed.canLoadMore;
 
   const displayedMeta = TOPIC_META[displayedView.topic];
@@ -931,34 +982,7 @@ function App() {
         <div className="folio-canvas">
           {/* Slim Top Bar */}
           <div className="folio-topbar">
-            <a
-              className="folio-brand"
-              href="/"
-              onClick={(event) => {
-                event.preventDefault();
-                handleSectionChange('news');
-                navigateView('top', 'all');
-              }}
-            >
-              <svg
-                className="folio-brand-mark"
-                viewBox="0 0 100 100"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  className="folio-brand-stroke folio-brand-stroke--1"
-                  pathLength={1}
-                  d="M28 18H69L83 41 69 64H46L34 85"
-                />
-                <path
-                  className="folio-brand-stroke folio-brand-stroke--2"
-                  pathLength={1}
-                  d="M21 31H62L68 41 62 51H38L19 84"
-                />
-              </svg>
-              <span className="folio-brand-title">Paripatra</span>
-            </a>
+            {brandLink}
 
             <nav aria-label="Sections">
               <div

@@ -1,4 +1,4 @@
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   CalendarRange,
   ChevronDown,
@@ -12,24 +12,26 @@ import {
   BS_MONTHS_NE,
   backwardCrossingOffset,
   bsMonthKey,
+  bsMonthOrdinal,
   describeSelectedDay,
   describeSelectedDayParts,
   fetchNepaliMonth,
   fetchNepaliToday,
+  formatAdDate,
+  formatAdMonthRange,
   googleSearchForHoliday,
   holidayNames,
-  earliestNavigableBsMonth,
-  isAfterBsMonth,
-  isBeforeBsMonth,
-  isSupportedBsMonth,
-  latestNavigableBsMonth,
+  isNavigableBsMonth,
   shiftBsMonth,
   toNepaliDigits,
   type BsMonth,
+  type CalendarDate,
   type NepaliCalendarCell,
   type NepaliMonthCalendar,
   type NepaliToday,
 } from '../nepali-calendar';
+
+const CalendarTools = lazy(() => import('./CalendarTools'));
 
 const WEEKDAY_HEADERS = [
   { short: 'Su', long: 'Sunday' },
@@ -56,17 +58,17 @@ type PendingSelection =
   | { monthKey: string; mode: 'fromEnd'; offset: number; focus: boolean }
   | { monthKey: string; mode: 'first'; focus: boolean };
 
-export function NepaliCalendar() {
+export function NepaliCalendar({ standalone = false }: { standalone?: boolean }) {
   return (
-    <NepaliCalendarBoundary>
-      <NepaliCalendarInner />
+    <NepaliCalendarBoundary fallback={standalone ? <p role="alert">Calendar unavailable.</p> : null}>
+      <NepaliCalendarInner standalone={standalone} />
     </NepaliCalendarBoundary>
   );
 }
 
 /** A widget failure must never white-screen the feed. */
 export class NepaliCalendarBoundary extends Component<
-  { children: ReactNode },
+  { children: ReactNode; fallback?: ReactNode },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -75,18 +77,15 @@ export class NepaliCalendarBoundary extends Component<
     return { failed: true };
   }
 
-  componentDidCatch() {
-    // Intentionally silent: the calendar is decorative to the feed; hiding
-    // the widget is the correct degradation.
-  }
-
   render() {
-    return this.state.failed ? null : this.props.children;
+    return this.state.failed ? this.props.fallback ?? null : this.props.children;
   }
 }
 
-function NepaliCalendarInner() {
-  const [open, setOpen] = useState(false);
+function NepaliCalendarInner({ standalone }: { standalone: boolean }) {
+  const [expanded, setExpanded] = useState(false);
+  const open = standalone || expanded;
+  const MonthHeading = standalone ? 'h1' : 'h2';
   const [today, setToday] = useState<NepaliToday | null>(null);
   const [todayState, setTodayState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [view, setView] = useState<BsMonth | null>(null);
@@ -96,7 +95,8 @@ function NepaliCalendarInner() {
   const [monthStatus, setMonthStatus] = useState<
     Readonly<Record<string, 'loading' | 'error'>>
   >({});
-  const [selectedBs, setSelectedBs] = useState<string | null>(null);
+  const [selectedDate, setSelectedDate] = useState<CalendarDate | null>(null);
+  const selectedBs = selectedDate?.bs;
   const [monthDirection, setMonthDirection] = useState(0);
   const [displayCalendar, setDisplayCalendar] = useState<NepaliMonthCalendar | undefined>(
     undefined,
@@ -105,6 +105,7 @@ function NepaliCalendarInner() {
   const inFlightMonthsRef = useRef<Set<string>>(new Set());
   const todayRef = useRef<NepaliToday | null>(null);
   const barRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const dayRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const pendingSelectionRef = useRef<PendingSelection | null>(null);
 
@@ -140,7 +141,7 @@ function NepaliCalendarInner() {
       setToday(result);
       setTodayState('ready');
       setView((current) => current ?? { year: result.bsDate.year, month: result.bsDate.month });
-      if (isFirstLoad) setSelectedBs(result.bs);
+      if (isFirstLoad) setSelectedDate((current) => current ?? result);
     } catch {
       // A failed background refresh keeps the last known Nepal date.
       if (!todayRef.current) setTodayState('error');
@@ -229,7 +230,8 @@ function NepaliCalendarInner() {
     }
     pendingSelectionRef.current = null;
     if (target) {
-      setSelectedBs(target.bs);
+      // An explicit date is already selected before its month loads.
+      if (pending.mode !== 'bs') setSelectedDate(target);
       if (pending.focus) dayRefs.current.get(target.bs)?.focus();
     } else if (pending.focus && cells[0]) {
       // Never drop focus to <body> on an unresolved target.
@@ -242,17 +244,12 @@ function NepaliCalendarInner() {
     : null;
   const selectedHolidayNames = selectedCell ? holidayNames(selectedCell) : [];
 
-  // Navigation stops at the last published BS month (or at today's month
-  // if today is already provisional) — unreleased months are not browsable.
-  // Backwards browsing is limited to the previous BS year and this one.
-  const latestNavigableMonth = latestNavigableBsMonth(currentBsMonth);
-  const earliestNavigableMonth = earliestNavigableBsMonth(currentBsMonth);
-
-  const shiftView = (delta: number) => {
+  const shiftView = (delta: number, pending?: PendingSelection) => {
     if (!view) return;
     // Ignore month switches while another switch is still loading, so the
     // requested month and the displayed grid cannot drift apart.
     if (
+      viewMonthStatus !== 'error' &&
       displayCalendar &&
       bsMonthKey({ year: displayCalendar.bsYear, month: displayCalendar.bsMonth }) !==
         bsMonthKey(view)
@@ -260,35 +257,26 @@ function NepaliCalendarInner() {
       return;
     }
     const next = shiftBsMonth(view, delta);
-    const pending = pendingSelectionRef.current;
-    if (pending && pending.monthKey !== bsMonthKey(next)) {
-      pendingSelectionRef.current = null;
-    }
-    if (
-      !isSupportedBsMonth(next) ||
-      isAfterBsMonth(next, latestNavigableMonth) ||
-      isBeforeBsMonth(next, earliestNavigableMonth)
-    ) {
-      return;
-    }
+    if (!isNavigableBsMonth(next, currentBsMonth)) return;
     setMonthDirection(Math.sign(delta));
-    setSelectedBs(null);
+    pendingSelectionRef.current = pending ??
+      (standalone ? { monthKey: bsMonthKey(next), mode: 'first', focus: false } : null);
     setView(next);
   };
 
-  const jumpToToday = () => {
-    if (!currentBsMonth || !view || !today) return;
-    setMonthDirection(
-      Math.sign(currentBsMonth.year * 12 + currentBsMonth.month - (view.year * 12 + view.month)),
-    );
+  const jumpToDate = (date: CalendarDate) => {
+    const [year, month] = date.bs.split('-').map(Number);
+    const next = { year, month };
+    if (!isNavigableBsMonth(next, currentBsMonth)) return;
+    setMonthDirection(view ? Math.sign(bsMonthOrdinal(next) - bsMonthOrdinal(view)) : 0);
     pendingSelectionRef.current = {
-      monthKey: bsMonthKey(currentBsMonth),
+      monthKey: bsMonthKey(next),
       mode: 'bs',
-      bs: today.bs,
+      bs: date.bs,
       focus: true,
     };
-    setSelectedBs(today.bs);
-    setView(currentBsMonth);
+    setSelectedDate({ bs: date.bs, ad: date.ad });
+    setView(next);
   };
 
   const handleToggleBar = () => {
@@ -298,16 +286,10 @@ function NepaliCalendarInner() {
       // must not keep yesterday's Nepal date).
       void loadToday(true);
     }
-    setOpen((value) => !value);
+    setExpanded((value) => !value);
   };
 
   const handlePanelKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      setOpen(false);
-      barRef.current?.focus();
-      return;
-    }
     if (!displayCalendar || !view) return;
     // While a switch is in flight the grid shows the old month but `view`
     // is already the next one — keyboard nav must not mix the two.
@@ -325,20 +307,8 @@ function NepaliCalendarInner() {
     const current = cells[index]!;
 
     const selectAndFocus = (cell: NepaliCalendarCell) => {
-      setSelectedBs(cell.bs);
+      setSelectedDate(cell);
       dayRefs.current.get(cell.bs)?.focus();
-    };
-    const crossToMonth = (delta: number, pending: PendingSelection) => {
-      const next = shiftBsMonth(view, delta);
-      if (
-        !isSupportedBsMonth(next) ||
-        isAfterBsMonth(next, latestNavigableMonth) ||
-        isBeforeBsMonth(next, earliestNavigableMonth)
-      ) {
-        return;
-      }
-      pendingSelectionRef.current = pending;
-      shiftView(delta);
     };
 
     switch (event.key) {
@@ -355,7 +325,7 @@ function NepaliCalendarInner() {
           selectAndFocus(target);
         } else if (delta > 0) {
           const next = shiftBsMonth(view, 1);
-          crossToMonth(1, {
+          shiftView(1, {
             monthKey: bsMonthKey(next),
             mode: 'dayOfMonth',
             day: targetIndex - cells.length + 1,
@@ -363,7 +333,7 @@ function NepaliCalendarInner() {
           });
         } else {
           const prev = shiftBsMonth(view, -1);
-          crossToMonth(-1, {
+          shiftView(-1, {
             monthKey: bsMonthKey(prev),
             mode: 'fromEnd',
             offset: backwardCrossingOffset(targetIndex),
@@ -388,7 +358,7 @@ function NepaliCalendarInner() {
         event.preventDefault();
         const delta = event.key === 'PageDown' ? 1 : -1;
         const next = shiftBsMonth(view, delta);
-        crossToMonth(delta, {
+        shiftView(delta, {
           monthKey: bsMonthKey(next),
           mode: 'dayOfMonth',
           day: current.day,
@@ -408,90 +378,107 @@ function NepaliCalendarInner() {
         ? 'Nepali calendar unavailable'
         : `${today!.weekdayEn} · ${today!.formattedEn}`;
   const barSub = todayState === 'error' ? 'Check your connection, then retry.' : null;
+  const isSwitchingMonth = viewMonthStatus === 'loading' && Boolean(displayCalendar);
+  const adStart = displayedCells[0]?.ad ?? displayCalendar?.startsAd;
+  const adEnd = displayedCells[displayedCells.length - 1]?.ad ?? displayCalendar?.endsAd;
+  const adMonthRange = formatAdMonthRange(adStart, adEnd);
+  let adMonthTitle: string | undefined;
+  if (adMonthRange) {
+    const startLabel = formatAdDate(adStart!, { month: 'short', year: 'numeric' });
+    const endLabel = formatAdDate(adEnd!, { month: 'short', year: 'numeric' });
+    adMonthTitle = startLabel === endLabel ? startLabel : `${startLabel} – ${endLabel}`;
+  }
 
   return (
     <section
       className="nepali-calendar"
       aria-label="Nepali calendar"
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && open) {
+        if (event.key === 'Escape' && expanded) {
           event.preventDefault();
-          setOpen(false);
+          setExpanded(false);
           barRef.current?.focus();
         }
       }}
     >
-      <div className="nepali-calendar-row">
-        <button
-          ref={barRef}
-          type="button"
-          className="nepali-calendar-bar"
-          aria-expanded={open}
-          aria-controls={open ? 'nepali-calendar-panel' : undefined}
-          onClick={handleToggleBar}
-        >
-          <span className="nepali-cal-bar-icon" aria-hidden="true">
-            {todayState === 'loading' ? (
-              <LoaderCircle className="ui-icon spin" aria-hidden="true" />
-            ) : (
-              <CalendarRange className="ui-icon" aria-hidden="true" />
-            )}
-          </span>
-          <span className="nepali-cal-bar-texts" lang="en">
-            {todayState === 'ready' && today ? (
-              <span className="nepali-cal-bar-title">
-                {today.weekdayEn} · {today.bsDate.day} {today.bsDate.monthEn}
-              </span>
-            ) : (
-              <>
-                <span className="nepali-cal-bar-title">{barTitle}</span>
-                {barSub && <span className="nepali-cal-bar-sub">{barSub}</span>}
-              </>
-            )}
-          </span>
-          <ChevronDown className="ui-icon nepali-cal-bar-chevron" aria-hidden="true" />
-        </button>
-        {todayState === 'error' && (
+      {!standalone && (
+        <div className="nepali-calendar-row">
           <button
+            ref={barRef}
             type="button"
-            className="icon-circle-btn nepali-cal-retry-btn"
-            aria-label="Retry loading the Nepali calendar date"
-            title="Retry"
-            onClick={() => {
-              // This button unmounts while loading; park focus on the bar.
-              barRef.current?.focus();
-              void loadToday();
-            }}
+            className="nepali-calendar-bar"
+            aria-expanded={open}
+            aria-controls={open ? 'nepali-calendar-panel' : undefined}
+            onClick={handleToggleBar}
           >
-            <RefreshCw className="ui-icon" aria-hidden="true" />
+            <span className="nepali-cal-bar-icon" aria-hidden="true">
+              {todayState === 'loading' ? (
+                <LoaderCircle className="ui-icon spin" aria-hidden="true" />
+              ) : (
+                <CalendarRange className="ui-icon" aria-hidden="true" />
+              )}
+            </span>
+            <span className="nepali-cal-bar-texts" lang="en">
+              {todayState === 'ready' && today ? (
+                <span className="nepali-cal-bar-title">
+                  {today.weekdayEn} · {today.bsDate.day} {today.bsDate.monthEn}
+                </span>
+              ) : (
+                <>
+                  <span className="nepali-cal-bar-title">{barTitle}</span>
+                  {barSub && <span className="nepali-cal-bar-sub">{barSub}</span>}
+                </>
+              )}
+            </span>
+            <ChevronDown className="ui-icon nepali-cal-bar-chevron" aria-hidden="true" />
           </button>
-        )}
-      </div>
-
+          {todayState === 'error' && (
+            <button
+              type="button"
+              className="icon-circle-btn nepali-cal-retry-btn"
+              aria-label="Retry loading the Nepali calendar date"
+              title="Retry"
+              onClick={() => {
+                // This button unmounts while loading; park focus on the bar.
+                barRef.current?.focus();
+                void loadToday();
+              }}
+            >
+              <RefreshCw className="ui-icon" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
       {open && (
         <div
+          ref={panelRef}
+          tabIndex={-1}
           id="nepali-calendar-panel"
           className="nepali-calendar-panel"
-          aria-labelledby="nepali-calendar-title"
+          aria-labelledby={view ? 'nepali-calendar-title' : undefined}
           aria-busy={view ? viewMonthStatus === 'loading' : todayState === 'loading'}
           onKeyDown={handlePanelKeyDown}
         >
           {view ? (
             <>
           <div className="nepali-cal-head">
-            <button
-              type="button"
-              className="icon-circle-btn nepali-cal-nav-btn"
-              aria-label="Previous month"
-              disabled={
-                !isSupportedBsMonth(shiftBsMonth(view, -1)) ||
-                isBeforeBsMonth(shiftBsMonth(view, -1), earliestNavigableMonth)
-              }
-              onClick={() => shiftView(-1)}
-            >
-              <ChevronLeft className="ui-icon" aria-hidden="true" />
-            </button>
-            <h2 id="nepali-calendar-title" className="nepali-cal-title">
+            <div className="nepali-cal-head-left">
+              <button
+                type="button"
+                className="icon-circle-btn nepali-cal-nav-btn"
+                aria-label="Previous month"
+                disabled={!isNavigableBsMonth(shiftBsMonth(view, -1), currentBsMonth)}
+                onClick={() => shiftView(-1)}
+              >
+                <ChevronLeft className="ui-icon" aria-hidden="true" />
+              </button>
+              {adMonthRange && (
+                <span className="nepali-cal-ad-months" lang="en" title={adMonthTitle}>
+                  {adMonthRange}
+                </span>
+              )}
+            </div>
+            <MonthHeading id="nepali-calendar-title" className="nepali-cal-title">
               <span lang="en">
                 {BS_MONTHS_EN[(headingMonth ?? view).month - 1]} {(headingMonth ?? view).year}
               </span>
@@ -499,12 +486,12 @@ function NepaliCalendarInner() {
                 {BS_MONTHS_NE[(headingMonth ?? view).month - 1]}{' '}
                 {toNepaliDigits((headingMonth ?? view).year)}
               </span>
-            </h2>
+            </MonthHeading>
             <button
               type="button"
               className="nepali-cal-today-btn"
-              disabled={isCurrentMonth}
-              onClick={jumpToToday}
+              disabled={!today || (isCurrentMonth && (!standalone || selectedBs === today.bs))}
+              onClick={() => today && jumpToDate(today)}
             >
               Today
             </button>
@@ -512,10 +499,7 @@ function NepaliCalendarInner() {
               type="button"
               className="icon-circle-btn nepali-cal-nav-btn"
               aria-label="Next month"
-              disabled={
-                !isSupportedBsMonth(shiftBsMonth(view, 1)) ||
-                isAfterBsMonth(shiftBsMonth(view, 1), latestNavigableMonth)
-              }
+              disabled={!isNavigableBsMonth(shiftBsMonth(view, 1), currentBsMonth)}
               onClick={() => shiftView(1)}
             >
               <ChevronRight className="ui-icon" aria-hidden="true" />
@@ -530,6 +514,7 @@ function NepaliCalendarInner() {
 
           {viewMonthStatus === 'loading' && !displayCalendar && (
             <p className="nepali-cal-status" role="status" lang="en">
+              <LoaderCircle className="ui-icon spin" aria-hidden="true" />
               Loading calendar…
             </p>
           )}
@@ -541,13 +526,13 @@ function NepaliCalendarInner() {
                 type="button"
                 className="nepali-cal-today-btn"
                 onClick={() => {
-                  pendingSelectionRef.current = {
+                  pendingSelectionRef.current ??= {
                     monthKey: bsMonthKey(view),
                     mode: 'first',
                     focus: true,
                   };
-                  // This button unmounts while loading; park focus on the bar.
-                  barRef.current?.focus();
+                  // Keep focus in the calendar while the retry button unmounts.
+                  (barRef.current ?? panelRef.current)?.focus();
                   void loadMonth(view);
                 }}
               >
@@ -557,18 +542,20 @@ function NepaliCalendarInner() {
           )}
 
           {displayCalendar && (
-            <div
-              key={bsMonthKey({
-                year: displayCalendar.bsYear,
-                month: displayCalendar.bsMonth,
-              })}
-              className="nepali-cal-grid"
-              data-direction={monthDirection}
-            >
-            <table
-              className="nepali-cal-table"
-              aria-label={`${displayCalendar.monthEn} ${displayCalendar.bsYear} calendar`}
-            >
+            <div className="nepali-cal-grid-wrap">
+              <div
+                key={bsMonthKey({
+                  year: displayCalendar.bsYear,
+                  month: displayCalendar.bsMonth,
+                })}
+                className="nepali-cal-grid"
+                data-direction={monthDirection}
+                inert={isSwitchingMonth}
+              >
+              <table
+                className={isSwitchingMonth ? 'nepali-cal-table is-loading' : 'nepali-cal-table'}
+                aria-label={`${displayCalendar.monthEn} ${displayCalendar.bsYear} calendar`}
+              >
               <thead>
                 <tr>
                   {WEEKDAY_HEADERS.map((weekday, index) => (
@@ -602,7 +589,7 @@ function NepaliCalendarInner() {
                             if (element) dayRefs.current.set(cell.bs, element);
                             else dayRefs.current.delete(cell.bs);
                           }}
-                          onSelect={setSelectedBs}
+                          onSelect={({ bs, ad }) => setSelectedDate({ bs, ad })}
                         />
                       ),
                     )}
@@ -610,6 +597,12 @@ function NepaliCalendarInner() {
                 ))}
               </tbody>
             </table>
+              </div>
+              {isSwitchingMonth && (
+                <span className="nepali-cal-loading" role="status" aria-label="Loading month">
+                  <LoaderCircle className="ui-icon spin" aria-hidden="true" />
+                </span>
+              )}
             </div>
           )}
 
@@ -667,7 +660,10 @@ function NepaliCalendarInner() {
                   <button
                     type="button"
                     className="nepali-cal-today-btn"
-                    onClick={() => void loadToday()}
+                    onClick={() => {
+                      (barRef.current ?? panelRef.current)?.focus();
+                      void loadToday();
+                    }}
                   >
                     Retry
                   </button>
@@ -677,7 +673,25 @@ function NepaliCalendarInner() {
               )}
             </div>
           )}
+          {!standalone && (
+            <a className="nepali-cal-today-btn" href="/calander">
+              View full calendar
+            </a>
+          )}
         </div>
+      )}
+      {standalone && (
+        <NepaliCalendarBoundary fallback={<p role="alert">Calendar tools unavailable. Reload to retry.</p>}>
+          <Suspense fallback={<p role="status">Loading calendar tools…</p>}>
+            <CalendarTools
+              date={selectedDate}
+              today={currentBsMonth}
+              month={displayCalendar}
+              monthLoading={isSwitchingMonth}
+              onSelect={jumpToDate}
+            />
+          </Suspense>
+        </NepaliCalendarBoundary>
       )}
     </section>
   );
@@ -698,9 +712,10 @@ function NepaliCalendarDay({
   isSelected: boolean;
   tabIndex: number;
   buttonRef: (element: HTMLButtonElement | null) => void;
-  onSelect: (bs: string) => void;
+  onSelect: (cell: NepaliCalendarCell) => void;
 }) {
   const ariaLabel = `${describeSelectedDay(cell, todayAd)}${isSelected ? ', selected' : ''}`;
+  const adDay = Number(cell.ad.slice(8, 10));
   return (
     <td>
       <button
@@ -714,7 +729,7 @@ function NepaliCalendarDay({
         }${isToday ? ' is-today' : ''}${isSelected ? ' is-selected' : ''}`}
         aria-label={ariaLabel}
         aria-current={isToday ? 'date' : undefined}
-        onClick={() => onSelect(cell.bs)}
+        onClick={() => onSelect(cell)}
       >
         <span>{cell.day}</span>
         {cell.holidays?.length ? (
@@ -722,6 +737,7 @@ function NepaliCalendarDay({
         ) : cell.isSaturday ? (
           <span className="nepali-cal-day-bar" aria-hidden="true" />
         ) : null}
+        <span className="nepali-cal-day-ad" aria-hidden="true">{adDay}</span>
       </button>
     </td>
   );

@@ -670,6 +670,7 @@ a.story-action-link:hover {
 .feed-options {
   min-width: max(100%, 168px);
   padding: 5px;
+  overflow-y: auto;
 }
 
 .topic-filter-wrap .feed-options {
@@ -872,6 +873,108 @@ a.story-action-link:hover {
   padding: 12px;
 }
 
+html:has(.calendar-page) {
+  scrollbar-gutter: auto;
+}
+
+.calendar-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gutter-md);
+  min-height: 100svh;
+  padding: var(--gutter-md);
+}
+
+.calendar-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 30rem);
+}
+
+.calendar-back-link {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+  gap: 4px;
+  text-decoration: none;
+}
+
+.calendar-page .nepali-calendar {
+  display: grid;
+  width: min(100%, 30rem);
+  background: var(--surface-container-lowest);
+  border: 1px solid var(--surface-container-high);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 10%);
+}
+
+@media (min-width: 820px) {
+  .calendar-page {
+    padding-top: clamp(var(--gutter-md), 8vh, 72px);
+  }
+
+  .calendar-page-header,
+  .calendar-page .nepali-calendar {
+    width: min(100%, 56rem);
+  }
+
+  .calendar-page .nepali-calendar {
+    grid-template-columns: minmax(0, 1fr) 25rem;
+  }
+}
+
+.calendar-page .nepali-calendar-panel {
+  position: relative;
+  inset: auto;
+  align-self: start;
+  border: 0;
+  box-shadow: none;
+  width: 100%;
+  padding: clamp(12px, 4vw, 20px);
+}
+
+.calendar-page .nepali-calendar-panel::after {
+  content: none;
+}
+
+.calendar-page .nepali-cal-title {
+  font-size: clamp(15px, 4.7vw, 18px);
+  line-height: 24px;
+  white-space: normal;
+}
+
+.calendar-page .nepali-cal-title-ne {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.calendar-page .nepali-cal-day {
+  height: clamp(46px, 11vw, 56px);
+  font-size: 16px;
+}
+
+.calendar-page .nepali-cal-grid-wrap {
+  min-height: calc(38px + 6 * clamp(46px, 11vw, 56px));
+}
+
+.calendar-page .nepali-cal-day-ad {
+  top: 3px;
+  right: 5px;
+  font-size: 10px;
+}
+
+.calendar-page .nepali-cal-table th,
+.calendar-page .nepali-cal-detail {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.calendar-page .nepali-cal-detail {
+  min-height: calc(2lh + var(--gutter-sm) + 1px);
+}
+
 .nepali-calendar-panel::after {
   content: '';
   position: absolute;
@@ -909,8 +1012,22 @@ a.story-action-link:hover {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: var(--gutter-sm);
+  gap: 6px;
   margin-bottom: var(--gutter-sm);
+}
+
+.nepali-cal-head-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nepali-cal-ad-months {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  white-space: nowrap;
 }
 
 .nepali-cal-nav-btn {
@@ -949,7 +1066,7 @@ a.story-action-link:hover {
 }
 
 .nepali-cal-title-ne {
-  margin-left: 6px;
+  display: block;
   overflow: hidden;
   font-family: var(--font-body);
   font-size: 12px;
@@ -988,8 +1105,38 @@ a.story-action-link:hover {
   opacity: 0.45;
 }
 
+.nepali-calendar-panel > a {
+  display: flex;
+  margin-top: var(--gutter-sm);
+  color: var(--on-surface);
+  text-decoration: none;
+}
+
+.nepali-cal-grid-wrap {
+  position: relative;
+  min-height: 260px;
+}
+
 .nepali-cal-grid {
   animation: fadeIn 220ms var(--ease-enter) backwards;
+}
+
+.nepali-cal-table.is-loading {
+  opacity: 0.45;
+}
+
+.nepali-cal-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+  pointer-events: none;
+}
+
+.nepali-cal-loading .ui-icon {
+  width: 24px;
+  height: 24px;
 }
 
 .nepali-cal-grid[data-direction='1'] {
@@ -1036,6 +1183,7 @@ a.story-action-link:hover {
   border-collapse: separate;
   border-spacing: 2px;
   table-layout: fixed;
+  transition: opacity var(--ease-state);
 }
 
 .nepali-cal-table th {
@@ -1066,8 +1214,8 @@ a.story-action-link:hover {
   justify-content: center;
   gap: 1px;
   width: 100%;
-  height: 34px;
-  padding: 0;
+  height: 38px;
+  padding: 5px 0 0;
   border: 0;
   border-radius: var(--radius-default);
   background-color: transparent;
@@ -1082,6 +1230,21 @@ a.story-action-link:hover {
   transition:
     background-color var(--ease-state),
     color var(--ease-state);
+}
+
+.nepali-cal-day-ad {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 9px;
+  line-height: 10px;
+  font-weight: 400;
+  color: var(--on-surface-variant);
+}
+
+.nepali-cal-day.is-today .nepali-cal-day-ad {
+  color: currentColor;
+  opacity: 0.82;
 }
 
 .nepali-cal-day:hover {
@@ -1187,8 +1350,21 @@ a.story-action-link:hover {
     padding: 10px;
   }
 
+  .nepali-cal-head,
+  .nepali-cal-head-left {
+    gap: 4px;
+  }
+
+  .nepali-cal-nav-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .nepali-cal-today-btn {
+    padding: 0 8px;
+  }
+
   .nepali-cal-day {
-    height: 32px;
     font-size: 12px;
   }
 }
@@ -1676,6 +1852,8 @@ button.story-action-link:hover {
   .nepali-cal-bar-chevron,
   .nepali-cal-day,
   .nepali-cal-today-btn,
+  .nepali-cal-table,
+  .month-holidays,
   a,
   button.story-action-link {
     transition: none;

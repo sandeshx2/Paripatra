@@ -50,15 +50,25 @@ export function earliestNavigableBsMonth(today: BsMonth | null | undefined): BsM
   return { year: referenceYear - 1, month: 1 };
 }
 
+/** The converter supports more dates than the calendar can display. */
+export function isNavigableBsMonth(target: BsMonth, today: BsMonth | null): boolean {
+  return isSupportedBsMonth(target) &&
+    !isBeforeBsMonth(target, earliestNavigableBsMonth(today)) &&
+    !isAfterBsMonth(target, latestNavigableBsMonth(today));
+}
+
 export interface BsMonth {
   year: number;
   month: number; // 1-12
 }
 
-export interface NepaliToday {
+export interface CalendarDate {
   bs: string;
-  bsDate: { year: number; month: number; day: number; monthEn: string; monthNe: string };
   ad: string;
+}
+
+export interface NepaliToday extends CalendarDate {
+  bsDate: { year: number; month: number; day: number; monthEn: string; monthNe: string };
   weekday: number; // 0 = Sunday
   weekdayEn: string;
   weekdayNe: string;
@@ -70,10 +80,8 @@ export interface NepaliToday {
   timezone: string;
 }
 
-export interface NepaliCalendarCell {
+export interface NepaliCalendarCell extends CalendarDate {
   day: number;
-  bs: string;
-  ad: string;
   isSaturday: boolean;
   holidays?: string[];
 }
@@ -185,6 +193,13 @@ export function formatAdDate(
   return adFormatter({ ...options, timeZone: 'UTC' }).format(new Date(`${ad}T12:00:00Z`));
 }
 
+export function formatAdMonthRange(startAd?: string, endAd?: string): string {
+  if (!isValidAdDateString(startAd) || !isValidAdDateString(endAd)) return '';
+  const start = formatAdDate(startAd, { month: 'short' });
+  const end = formatAdDate(endAd, { month: 'short' });
+  return start === end ? start : `${start}/${end}`;
+}
+
 /** Relative label vs today ("Today", "Tomorrow", "in 3 days", "2 days ago").
  * Returns '' for malformed dates instead of a wrong offset. */
 export function describeDayOffset(selectedAd: string, todayAd: string): string {
@@ -254,12 +269,13 @@ export function dayTypeLabel(
   return cell.isSaturday ? 'Saturday holiday' : 'Working day';
 }
 
-async function fetchCalendarJson<T>(path: string, isValid: (data: unknown) => boolean): Promise<T> {
+export async function fetchCalendarJson<T>(path: string, isValid: (data: unknown) => boolean): Promise<T> {
   return withFeedRequestTimeout(async (signal) => {
     const response = await fetch(`${NEPALI_CALENDAR_API_BASE}${path}`, {
       signal,
       headers: { Accept: 'application/json' },
     });
+    if (response.status === 400) throw new RangeError('This date does not exist in the selected calendar.');
     if (!response.ok) {
       throw new Error(`Nepali calendar API responded ${response.status} for ${path}`);
     }
