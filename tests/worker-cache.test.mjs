@@ -86,6 +86,7 @@ test('worker serves recent headlines on 5xx, respects explicit errors and ignore
   const { get, env } = worker();
   env.fetch = () => headlines();
   await get('/api/updates?utm_source=ref');
+  await get('/api/search?q=tender&utm_source=ref');
   await get('/api/ipo');
   env.fetch = () => headlines('no-store');
   await get('/api/ipo');
@@ -105,21 +106,26 @@ test('worker serves recent headlines on 5xx, respects explicit errors and ignore
   env.fetch = offline;
   await assert.rejects(get('/api/ipo'), /offline/);
   assert.equal((await get('/api/loksewa?page=1')).status, 200);
+  assert.equal((await get('/api/search?q=tender')).status, 200);
+  assert.equal((await get('/api/search?q=%20tender%20')).status, 200);
   assert.deepEqual(await (await get('/api/updates')).json(), { items: [] });
 });
 
-test('cursor eviction preserves first pages and a cache failure cannot break a network response', async () => {
+test('cursor eviction preserves first pages and search cache stays separate', async () => {
   const { get, env, stores } = worker();
   env.fetch = () => headlines();
   const first = ['/api/updates', '/api/updates?department=Tender', '/api/ipo', '/api/loksewa?page=1'];
   for (const path of first) await get(path);
   for (let i = 0; i < 100; i++) await get('/api/updates?cursor=' + i);
+  for (let i = 0; i < 20; i++) await get('/api/search?q=term' + i);
   const cache = [...stores.values()][0];
-  assert.equal(cache.size, 24 + first.length);
+  assert.equal(cache.size, 24 + 12 + first.length);
   env.fetch = offline;
   for (const path of first) assert.equal((await get(path)).status, 200);
   await assert.rejects(get('/api/updates?cursor=0'), /offline/);
   assert.equal((await get('/api/updates?cursor=99')).status, 200);
+  await assert.rejects(get('/api/search?q=term0'), /offline/);
+  assert.equal((await get('/api/search?q=term19')).status, 200);
   env.caches.open = async () => { throw new Error('quota'); };
   env.fetch = () => headlines();
   assert.equal((await get('/api/ipo')).status, 200);

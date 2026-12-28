@@ -6,10 +6,12 @@ const [
   { default: vercelUpdates },
   { default: vercelLoksewa },
   { default: vercelIpo },
+  { default: vercelSearch },
 ] = await Promise.all([
   import('../api/updates.ts'),
   import('../api/loksewa.ts'),
   import('../api/ipo.ts'),
+  import('../api/search.ts'),
 ]);
 
 function createMockVercelResponse() {
@@ -63,6 +65,18 @@ test('Vercel API handlers forward requests, set cache headers, and return upstre
         status: 200,
       });
     }
+    if (String(url).includes('/api/search?')) {
+      return new Response(JSON.stringify({ updates: [{ id: 'hit', title: 'Tender', description: 'Summary' }] }), {
+        status: 200,
+        headers: { 'content-type': 'application/json; charset=utf-8' },
+      });
+    }
+    if (String(url).includes('/api/updates/hit')) {
+      return new Response(JSON.stringify({ id: 'hit', createdAt: '2026-11-06T09:30:07.143Z' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json; charset=utf-8' },
+      });
+    }
     return new Response(JSON.stringify({ items: [{ id: 'ok' }] }), {
       status: 200,
       headers: { 'content-type': 'application/json; charset=utf-8' },
@@ -83,7 +97,13 @@ test('Vercel API handlers forward requests, set cache headers, and return upstre
     const ipoRes = createMockVercelResponse();
     await vercelIpo({ url: '/api/ipo?cursor=p2', headers: { host: 'example.com' } }, ipoRes);
     assert.equal(ipoRes.snapshot.statusCode, 200);
-    for (const result of [updatesRes, loksewaRes, ipoRes]) {
+
+    const searchRes = createMockVercelResponse();
+    await vercelSearch({ url: '/api/search?q=tender', headers: { host: 'example.com' } }, searchRes);
+    assert.equal(searchRes.snapshot.statusCode, 200);
+    assert.equal(JSON.parse(searchRes.snapshot.sentBody).updates[0].id, 'hit');
+    assert.equal(JSON.parse(searchRes.snapshot.sentBody).updates[0].createdAt, '2026-11-06T09:30:07.143Z');
+    for (const result of [updatesRes, loksewaRes, ipoRes, searchRes]) {
       assert.equal(result.snapshot.headers['vercel-cdn-cache-control'], 'public, max-age=240, stale-while-revalidate=60');
     }
     assert.equal(ipoRes.snapshot.headers['cache-control'], 'public, max-age=300, s-maxage=300');
@@ -94,6 +114,8 @@ test('Vercel API handlers forward requests, set cache headers, and return upstre
     'https://nepal.gov.np/api/updates?cursor=c1',
     'https://nepal.gov.np/api/loksewa?page=3',
     'https://www.sharesansar.com/category/ipo-fpo-news?cursor=p2',
+    'https://nepal.gov.np/api/search?q=tender',
+    'https://nepal.gov.np/api/updates/hit',
   ]);
 });
 
@@ -105,6 +127,7 @@ test('Vercel API handlers return 502 JSON on upstream failure', async () => {
       [vercelUpdates, '/api/updates'],
       [vercelLoksewa, '/api/loksewa'],
       [vercelIpo, '/api/ipo'],
+      [vercelSearch, '/api/search?q=tender'],
     ]) {
       const res = createMockVercelResponse();
       await handler({ url, headers: { host: 'example.com' } }, res);
@@ -136,6 +159,7 @@ test('Vercel API handlers do not long-cache upstream error statuses', async () =
       [vercelUpdates, '/api/updates'],
       [vercelLoksewa, '/api/loksewa'],
       [vercelIpo, '/api/ipo'],
+      [vercelSearch, '/api/search?q=tender'],
     ]) {
       const res = createMockVercelResponse();
       await handler({ url, headers: { host: 'example.com' } }, res);
@@ -148,7 +172,7 @@ test('Vercel API handlers do not long-cache upstream error statuses', async () =
 test('unexpected successful HTML or a malformed feed cannot replace the cached headlines', async () => {
   for (const body of ['<html>Temporarily unavailable</html>', '{"error":"upstream down"}']) {
     await withMockFetch(async () => new Response(body), async () => {
-      for (const [handler, url] of [[vercelUpdates, '/api/updates'], [vercelLoksewa, '/api/loksewa'], [vercelIpo, '/api/ipo']]) {
+      for (const [handler, url] of [[vercelUpdates, '/api/updates'], [vercelLoksewa, '/api/loksewa'], [vercelIpo, '/api/ipo'], [vercelSearch, '/api/search?q=tender']]) {
         const res = createMockVercelResponse();
         await handler({ url, headers: { host: 'example.com' } }, res);
         assert.equal(res.snapshot.statusCode, 502);

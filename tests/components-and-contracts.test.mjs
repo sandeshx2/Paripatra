@@ -103,7 +103,7 @@ test('HTML entrypoints and serverless endpoint contracts hold', async () => {
   assert.match(faqHtml, /<html[^>]*\blang="ne"/);
   assert.match(faqHtml, /<main>[\s\S]*<h1>Frequently asked questions<\/h1>/);
 
-  assert.deepEqual(vercelEndpoints.sort(), ['ipo.ts', 'loksewa.ts', 'pdf.ts', 'updates.ts']);
+  assert.deepEqual(vercelEndpoints.sort(), ['ipo.ts', 'loksewa.ts', 'pdf.ts', 'search.ts', 'updates.ts']);
 });
 
 test('notices offer an in-site action for each PDF and retain the source link', () => {

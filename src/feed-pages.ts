@@ -53,6 +53,51 @@ export function fetchPage(key: SliceKey, cursor: string | null = null, force = f
   });
 }
 
+export async function searchOfficialUpdates(
+  query: string,
+  signal?: AbortSignal,
+): Promise<StoryItem[]> {
+  const params = new URLSearchParams({ q: query.trim() });
+  return withFeedRequestTimeout(async (requestSignal) => {
+    const response = await fetch('/api/search?' + params, {
+      headers: { Accept: 'application/json' },
+      signal: requestSignal,
+    });
+    if (!response.ok) throw new Error(`search request failed (${response.status})`);
+    const data: { updates?: unknown } = await response.json();
+    if (!Array.isArray(data?.updates)) throw new Error('Unexpected search response');
+    const hits = data.updates.filter(
+      (
+        item,
+      ): item is {
+        id?: string;
+        title?: string;
+        description?: string;
+        publishedDate?: string;
+        createdAt?: string;
+      } => Boolean(item) && typeof item === 'object',
+    );
+    return dedupeStories(
+      hits.map((item, idx) =>
+        normalizeFeedItem(
+          {
+            id: item.id,
+            title: item.title,
+            content: item.description,
+            publishedDate: item.publishedDate,
+            createdAt: item.createdAt,
+            url: item.id
+              ? `https://nepal.gov.np/updates/${encodeURIComponent(item.id)}`
+              : undefined,
+          },
+          'government',
+          idx,
+        ),
+      ),
+    );
+  }, undefined, signal);
+}
+
 export function dedupeStories(stories: StoryItem[]): StoryItem[] {
   const seen = new Set<string>();
   return stories.filter((story) => {

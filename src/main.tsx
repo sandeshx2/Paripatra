@@ -30,7 +30,14 @@ import {
   resolveReadyFeedStatus,
   waitForAnyFeedSuccess,
 } from './feed-readiness';
-import { dedupeStories, fetchPage, refreshPage, type FeedPage, type SliceKey } from './feed-pages';
+import {
+  dedupeStories,
+  fetchPage,
+  refreshPage,
+  searchOfficialUpdates,
+  type FeedPage,
+  type SliceKey,
+} from './feed-pages';
 import type {
   AppSection,
   FeedStatus,
@@ -58,6 +65,18 @@ interface SliceState extends FeedPage {
 }
 
 type FeedSlices = Record<SliceKey, SliceState>;
+
+interface SearchState {
+  query: string;
+  status: 'idle' | 'loading' | 'success' | 'error';
+  stories: StoryItem[];
+}
+
+const EMPTY_SEARCH_STATE: SearchState = {
+  query: '',
+  status: 'idle',
+  stories: [],
+};
 
 const EMPTY_SLICE: SliceState = {
   stories: [],
@@ -356,6 +375,13 @@ function App() {
   const [status, setStatus] = useState<FeedStatus>('loading');
   const [loadingMore, setLoadingMore] = useState(false);
   const [query, setQuery] = useState('');
+  const trimmedQuery = query.trim();
+  const supportsServerSearch =
+    displayedView.topic !== 'ipo' && displayedView.topic !== 'loksewa';
+  const serverSearchActive = trimmedQuery.length > 0 && supportsServerSearch;
+  const [searchState, setSearchState] = useState<SearchState>(EMPTY_SEARCH_STATE);
+  const [searchAttempt, setSearchAttempt] = useState(0);
+  const searchNowRef = useRef(false);
 
   const [openKeys, setOpenKeys] = useState<Set<string>>(() => new Set());
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -408,6 +434,36 @@ function App() {
       if (enterTimerRef.current !== null) window.clearTimeout(enterTimerRef.current);
     };
   }, []);
+  useEffect(() => {
+    if (!serverSearchActive) {
+      setSearchState((previous) =>
+        previous.status === 'idle' && !previous.query ? previous : EMPTY_SEARCH_STATE,
+      );
+      return;
+    }
+    let cancelled = false;
+    const controller = new AbortController();
+    const delay = searchNowRef.current ? 0 : 300;
+    searchNowRef.current = false;
+    const timer = window.setTimeout(() => {
+      setSearchState({ query: trimmedQuery, status: 'loading', stories: [] });
+      void searchOfficialUpdates(trimmedQuery, controller.signal)
+        .then((stories) => {
+          if (cancelled || !mountedRef.current) return;
+          setSearchState({ query: trimmedQuery, status: 'success', stories });
+        })
+        .catch((error) => {
+          if (cancelled || !mountedRef.current || controller.signal.aborted) return;
+          console.error('Unable to search official notices:', error);
+          setSearchState({ query: trimmedQuery, status: 'error', stories: [] });
+        });
+    }, delay);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [serverSearchActive, trimmedQuery, searchAttempt]);
 
   useEffect(() => {
     activeViewKeyRef.current = `${activeFeed}:${activeTopic}`;
@@ -861,9 +917,18 @@ function App() {
     [displayedView.feed, displayedView.topic, slices],
   );
 
+  const searchMatches = searchState.query === trimmedQuery;
+  const searchPending =
+    serverSearchActive && (!searchMatches || searchState.status === 'loading');
+  const searchFailed =
+    serverSearchActive && searchMatches && searchState.status === 'error';
+
   const visibleStories = useMemo(() => {
+    if (serverSearchActive) {
+      return searchMatches && searchState.status === 'success' ? searchState.stories : [];
+    }
     const base = resolvedDisplayed.stories;
-    const needle = query.trim().toLocaleLowerCase();
+    const needle = trimmedQuery.toLocaleLowerCase();
     if (!needle) return base;
 
     return base.filter((story) =>
@@ -871,10 +936,11 @@ function App() {
         .toLocaleLowerCase()
         .includes(needle),
     );
-  }, [query, resolvedDisplayed.stories]);
+  }, [serverSearchActive, searchMatches, searchState, trimmedQuery, resolvedDisplayed.stories]);
 
   // Pre-expand the first story once per Top or IPO view (matching Folio design demo)
   useEffect(() => {
+    if (serverSearchActive) return;
     if (displayedView.feed !== 'top' && displayedView.feed !== 'ipo') return;
     if (switchPhase === 'exiting' || switchPhase === 'holding') return;
     if (visibleStories.length === 0) return;
@@ -940,19 +1006,22 @@ function App() {
     );
   }
 
-  const canLoadMore = resolvedDisplayed.canLoadMore;
+  const canLoadMore = serverSearchActive ? false : resolvedDisplayed.canLoadMore;
+  const displayedHasError = serverSearchActive ? searchFailed : resolvedDisplayed.hasError;
 
   const displayedMeta = TOPIC_META[displayedView.topic];
   const isCombinedAllView =
     displayedView.topic === 'all' &&
     (displayedView.feed === 'top' || displayedView.feed === 'latest');
-  const isDisplayedReady = isCombinedAllView
-    ? isCombinedFeedReady({
-        hasStories: visibleStories.length > 0,
-        govAttempted: slices.gov.attempted,
-        ipoAttempted: slices.ipo.attempted,
-      })
-    : isViewReady(displayedView.feed, displayedView.topic, slices);
+  const isDisplayedReady = serverSearchActive
+    ? !searchPending
+    : isCombinedAllView
+      ? isCombinedFeedReady({
+          hasStories: visibleStories.length > 0,
+          govAttempted: slices.gov.attempted,
+          ipoAttempted: slices.ipo.attempted,
+        })
+      : isViewReady(displayedView.feed, displayedView.topic, slices);
 
   const externalFeedUrl =
     displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
@@ -1094,7 +1163,7 @@ function App() {
                       spellCheck={false}
                       value={query}
                       onChange={(event) => setQuery(event.target.value)}
-                      placeholder="Search headlines or sources…"
+                      placeholder={supportsServerSearch ? 'Search all official notices…' : 'Search headlines or sources…'}
                       aria-label="Search headlines"
                     />
                     {query && (
@@ -1142,7 +1211,7 @@ function App() {
                     className={`feed-stage${stagePhaseClass}`}
                     style={stageStyle}
                   >
-                    {resolvedDisplayed.stale && (
+                    {!serverSearchActive && resolvedDisplayed.stale && (
                       <p className="folio-subheading" role="status">
                         Showing saved headlines. Recent updates may be missing.
                       </p>
@@ -1159,20 +1228,30 @@ function App() {
                     )}
 
                     {isDisplayedReady &&
-                      resolvedDisplayed.hasError &&
+                      displayedHasError &&
                       visibleStories.length === 0 && (
                         <div className="folio-error-state" role="alert">
                           <span>
-                            {displayedView.topic === 'loksewa'
-                              ? 'The Public Service Commission feed is currently unavailable.'
-                              : displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
-                                ? 'Unable to reach the Sharesansar IPO/FPO feed right now.'
-                                : 'Unable to reach the official updates feed right now.'}
+                            {serverSearchActive
+                              ? 'Unable to search official notices right now.'
+                              : displayedView.topic === 'loksewa'
+                                ? 'The Public Service Commission feed is currently unavailable.'
+                                : displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
+                                  ? 'Unable to reach the Sharesansar IPO/FPO feed right now.'
+                                  : 'Unable to reach the official updates feed right now.'}
                           </span>
                           <button
                             type="button"
                             className="folio-retry-btn"
-                            onClick={() => void refreshActiveView({ force: true })}
+                            onClick={() => {
+                              if (serverSearchActive) {
+                                searchNowRef.current = true;
+                                setSearchState(EMPTY_SEARCH_STATE);
+                                setSearchAttempt((attempt) => attempt + 1);
+                              } else {
+                                void refreshActiveView({ force: true });
+                              }
+                            }}
                           >
                             <RefreshCw className="ui-icon" aria-hidden="true" />
                             <span>Try again</span>
@@ -1181,15 +1260,17 @@ function App() {
                       )}
 
                     {isDisplayedReady &&
-                      !resolvedDisplayed.hasError &&
+                      !displayedHasError &&
                       visibleStories.length === 0 && (
                         <div className="folio-empty-state">
                           <FileText className="ui-icon" aria-hidden="true" />
                           <p className="folio-empty-title">No headlines found</p>
                           <p className="folio-empty-desc">
-                            {query
-                              ? `No briefings match “${query}”. Try a different keyword or switch topic filters.`
-                              : 'There are currently no briefings in this view.'}
+                            {serverSearchActive
+                              ? `No official notices match “${trimmedQuery}”. Try a different keyword.`
+                              : query
+                                ? `No briefings match “${query}”. Try a different keyword or switch topic filters.`
+                                : 'There are currently no briefings in this view.'}
                           </p>
                         </div>
                       )}
@@ -1221,7 +1302,7 @@ function App() {
                       </div>
                     )}
 
-                    {visibleStories.length > 0 && !canLoadMore && (
+                    {visibleStories.length > 0 && !canLoadMore && !serverSearchActive && (
                       <div className="feed-end">
                         <span />
                         ALL CAUGHT UP

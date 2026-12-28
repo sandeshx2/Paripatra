@@ -7,6 +7,7 @@ const CACHE_VERSION = 'paripatra-v5';
 const STATIC_CACHE = `${CACHE_VERSION}-static-__PWA_SHELL_REVISION__`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 const MAX_EXTRA_PAGES = 24;
+const MAX_SEARCH_ENTRIES = 12;
 const FIRST_PAGES = new Set([
   '/api/updates', '/api/updates?department=Tender', '/api/ipo', '/api/loksewa?page=1',
 ]);
@@ -14,6 +15,7 @@ const FEEDS = {
   '/api/updates': ['department', 'cursor', 'limit'],
   '/api/ipo': ['cursor'],
   '/api/loksewa': ['page'],
+  '/api/search': ['q'],
 };
 
 const OFFLINE_URL = '/offline.html';
@@ -80,11 +82,15 @@ async function putSafely(key, response) {
     }
     await cache.put(key, response);
     if (FIRST_PAGES.has(key)) return;
-    const extra = (await cache.keys()).filter(({ url }) => {
+    const isSearchKey = key.startsWith('/api/search');
+    const bucket = (await cache.keys()).filter(({ url }) => {
       const { pathname, search } = new URL(url);
-      return !FIRST_PAGES.has(pathname + search);
+      const entryKey = pathname + search;
+      if (FIRST_PAGES.has(entryKey)) return false;
+      return isSearchKey ? pathname === '/api/search' : pathname !== '/api/search';
     });
-    await Promise.all(extra.slice(0, -MAX_EXTRA_PAGES).map((request) => cache.delete(request)));
+    const limit = isSearchKey ? MAX_SEARCH_ENTRIES : MAX_EXTRA_PAGES;
+    await Promise.all(bucket.slice(0, -limit).map((request) => cache.delete(request)));
   } catch {
     // Quota, storage permissions and Vary:* must never block the network result.
   }
@@ -147,7 +153,8 @@ self.addEventListener('fetch', (event) => {
     if (!fields || request.headers.has('authorization')) return;
     const params = new URLSearchParams();
     for (const field of fields) {
-      const value = url.searchParams.get(field);
+      const raw = url.searchParams.get(field);
+      const value = url.pathname === '/api/search' && field === 'q' ? raw?.trim() : raw;
       if (value) params.set(field, value);
     }
     const key = url.pathname + (params.size ? '?' + params : '');

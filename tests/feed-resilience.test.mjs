@@ -123,3 +123,47 @@ test('feed pages request the right cursor, revalidate on refresh, and reject mal
   body = { error: 'unavailable' };
   await assert.rejects(fetchPage('loksewa'), /Unexpected loksewa response/);
 });
+
+test('searchOfficialUpdates requests the search endpoint, normalizes hits, and forwards abort signal', async () => {
+  const { searchOfficialUpdates } = await import('../src/feed-pages.ts');
+  const requests = [];
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async (url, init) => {
+      requests.push({ url, signal: init?.signal });
+      return Response.json({
+        updates: [
+          null,
+          'bad-entry',
+          { id: 'u1', title: 'बोलपत्र सूचना', description: 'Tender summary', createdAt: '2026-11-06T09:30:07.143Z' },
+          { id: 'u1', title: 'Duplicate', description: 'Ignored' },
+        ],
+        suggestions: [],
+        faqs: [],
+      });
+    };
+    const controller = new AbortController();
+    const stories = await searchOfficialUpdates('  बोलपत्र  ', controller.signal);
+    assert.equal(requests[0].url, '/api/search?q=%E0%A4%AC%E0%A5%8B%E0%A4%B2%E0%A4%AA%E0%A4%A4%E0%A5%8D%E0%A4%B0');
+    assert.equal(requests[0].signal.aborted, false);
+    assert.equal(stories.length, 1);
+    assert.equal(stories[0].topic, 'government');
+    assert.equal(stories[0].content, 'Tender summary');
+    assert.equal(stories[0].url, 'https://nepal.gov.np/updates/u1');
+    assert.notEqual(stories[0].timeLabel, 'Recent');
+    assert.notEqual(stories[0].fullDate, 'Recently posted');
+    assert.ok(stories[0].timestamp > 0);
+
+    const abortController = new AbortController();
+    globalThis.fetch = async (_url, init) => new Promise((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
+      abortController.abort();
+    });
+    await assert.rejects(() => searchOfficialUpdates('cancel-me', abortController.signal), /aborted/);
+
+    globalThis.fetch = async () => Response.json({ items: [] });
+    await assert.rejects(() => searchOfficialUpdates('test'), /Unexpected search response/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

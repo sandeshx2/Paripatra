@@ -147,6 +147,46 @@
           "default": { "$ref": "#/components/responses/UpstreamPassthrough" }
         }
       }
+    },
+    "/api/search": {
+      "get": {
+        "summary": "Search Government of Nepal updates (nepal.gov.np)",
+        "description": "Full-text search forwarded to nepal.gov.np /api/search. Returns up to 20 matching official updates as {id, title, description} plus empty/partial suggestions and faqs arrays. Only nepal.gov.np updates are searched; Loksewa notices and Sharesansar IPO/FPO headlines are not covered.",
+        "operationId": "searchGovernmentUpdates",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "Search text, Nepali (Devanagari) or English. Leading/trailing whitespace is trimmed; maximum 200 characters.",
+            "schema": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "example": "बोलपत्र"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search hits",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SearchResults" }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing, blank, or overly long q parameter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": { "error": { "type": "string" } }
+                }
+              }
+            }
+          },
+          "502": { "$ref": "#/components/responses/UpstreamError" },
+          "default": { "$ref": "#/components/responses/UpstreamPassthrough" }
+        }
+      }
     }
   },
   "components": {
@@ -165,7 +205,7 @@
         }
       },
       "UpstreamPassthrough": {
-        "description": "Upstream answered with a non-200 status; that status is forwarded and the response is not cached. Loksewa and IPO bodies are JSON {\"error\": \"...\"} with the upstream status; updates forwards the upstream body and Content-Type as-is (may be non-JSON). Retry with backoff.",
+        "description": "Upstream answered with a non-200 status; that status is forwarded and the response is not cached. Loksewa and IPO bodies are JSON {\"error\": \"...\"} with the upstream status; updates and search forward the upstream body and JSON Content-Type (falling back to application/json). Retry with backoff.",
         "content": { "*/*": { "schema": {} } }
       }
     },
@@ -207,6 +247,24 @@
           "notices": { "type": "array", "items": { "$ref": "#/components/schemas/FeedItem" }, "description": "Alternate key some upstream responses use instead of items." },
           "hasMore": { "type": "boolean" },
           "nextCursor": { "type": ["string", "null"] }
+        }
+      },
+      "SearchHit": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "description": { "type": "string", "description": "Short summary snippet; empty string when unavailable." },
+          "publishedDate": { "type": "string", "description": "ISO publication timestamp when available." },
+          "createdAt": { "type": "string", "description": "ISO creation timestamp enriched from nepal.gov.np /api/updates/:id when available." }
+        }
+      },
+      "SearchResults": {
+        "type": "object",
+        "properties": {
+          "updates": { "type": "array", "items": { "$ref": "#/components/schemas/SearchHit" } },
+          "suggestions": { "type": "array", "items": { "type": "object" } },
+          "faqs": { "type": "array", "items": { "type": "object" } }
         }
       }
     }

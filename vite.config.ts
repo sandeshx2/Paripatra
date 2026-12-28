@@ -212,13 +212,15 @@ function governmentUpdatesProxy(): Plugin {
           const { default: pdf } = await import('./api/pdf.js');
           return pdf(request, response);
         }
-        if (!['/api/updates', '/api/loksewa', '/api/ipo'].includes(pathname)) return next();
+        if (!['/api/updates', '/api/loksewa', '/api/ipo', '/api/search'].includes(pathname)) return next();
         try {
           const { search } = new URL(request.url || '/', 'http://localhost');
-          const { fetchOfficialFeed, fetchIpoFeed, setFeedCacheHeaders } = await import('./server/proxy.js');
+          const { fetchOfficialFeed, fetchIpoFeed, fetchSearchFeed, setFeedCacheHeaders } = await import('./server/proxy.js');
           const result = pathname === '/api/ipo'
             ? await fetchIpoFeed(search)
-            : await fetchOfficialFeed(pathname === '/api/loksewa' ? 'loksewa' : 'updates', search);
+            : pathname === '/api/search'
+              ? await fetchSearchFeed(search)
+              : await fetchOfficialFeed(pathname === '/api/loksewa' ? 'loksewa' : 'updates', search);
           response.statusCode = result.status;
           response.setHeader('Content-Type', result.contentType);
           setFeedCacheHeaders(response, result);

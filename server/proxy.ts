@@ -48,29 +48,30 @@ export function fetchOfficialFeed(path: OfficialFeed, search = ''): Promise<Prox
   return coalesce(url.href, () => loadOfficialFeed(path, url.href));
 }
 
-async function loadOfficialFeed(path: OfficialFeed, url: string): Promise<ProxyResponse> {
+async function loadOfficialJson(
+  url: string,
+  errorMessage: string,
+  isValid: (data: unknown) => boolean,
+  onError?: (status: number) => ProxyResponse | undefined,
+): Promise<ProxyResponse> {
   const response = await fetch(url, {
     headers: { Accept: 'application/json' },
     signal: AbortSignal.timeout(15_000),
   });
-  if (path === 'loksewa' && !response.ok) {
-    return {
-      status: response.status,
-      contentType: 'application/json; charset=utf-8',
-      body: JSON.stringify({ error: 'The Public Service Commission feed is currently unavailable.' }),
-    };
+  if (!response.ok) {
+    const mapped = onError?.(response.status);
+    if (mapped) return mapped;
   }
   const body = await response.text();
   if (response.ok) {
-    let data;
+    let data: unknown;
     try {
       data = JSON.parse(body);
     } catch {
-      throw new Error('Invalid official feed');
+      throw new Error(errorMessage);
     }
-    if (!Array.isArray(data) && !Array.isArray(data?.items) &&
-        !(path === 'loksewa' && Array.isArray(data?.notices))) {
-      throw new Error('Invalid official feed');
+    if (!isValid(data)) {
+      throw new Error(errorMessage);
     }
   }
   const type = response.headers.get('content-type');
@@ -80,6 +81,132 @@ async function loadOfficialFeed(path: OfficialFeed, url: string): Promise<ProxyR
     body,
     noStore: restrictStorage(response),
   };
+}
+
+function loadOfficialFeed(path: OfficialFeed, url: string): Promise<ProxyResponse> {
+  return loadOfficialJson(
+    url,
+    'Invalid official feed',
+    (data) =>
+      Array.isArray(data) ||
+      Array.isArray((data as { items?: unknown } | null)?.items) ||
+      (path === 'loksewa' && Array.isArray((data as { notices?: unknown } | null)?.notices)),
+    path === 'loksewa'
+      ? (status) => ({
+          status,
+          contentType: 'application/json; charset=utf-8',
+          body: JSON.stringify({ error: 'The Public Service Commission feed is currently unavailable.' }),
+        })
+      : undefined,
+  );
+}
+
+const MAX_SEARCH_QUERY_LENGTH = 200;
+const SEARCH_DETAIL_CONCURRENCY = 8;
+const SEARCH_DETAIL_TIMEOUT_MS = 4_000;
+const SAFE_UPDATE_ID = /^[A-Za-z0-9_-]+$/;
+
+interface SearchHitPayload {
+  id?: unknown;
+  title?: unknown;
+  description?: unknown;
+  publishedDate?: unknown;
+  createdAt?: unknown;
+  [key: string]: unknown;
+}
+
+async function fetchSearchHitDates(id: string, signal: AbortSignal) {
+  if (!SAFE_UPDATE_ID.test(id)) return null;
+  try {
+    const response = await fetch(new URL('/api/updates/' + encodeURIComponent(id), SOURCE), {
+      headers: { Accept: 'application/json' },
+      signal,
+    });
+    if (!response.ok) return null;
+    const detail = (await response.json()) as { publishedDate?: unknown; createdAt?: unknown } | null;
+    if (!detail || typeof detail !== 'object') return null;
+    const dates: { publishedDate?: string; createdAt?: string } = {};
+    if (typeof detail.publishedDate === 'string' && detail.publishedDate) {
+      dates.publishedDate = detail.publishedDate;
+    }
+    if (typeof detail.createdAt === 'string' && detail.createdAt) {
+      dates.createdAt = detail.createdAt;
+    }
+    return dates.publishedDate || dates.createdAt ? { dates, noStore: restrictStorage(response) } : null;
+  } catch {
+    return null;
+  }
+}
+
+// nepal.gov.np /api/search omits timestamps, so enrich each hit from /api/updates/:id
+// behind this endpoint's shared cache with bounded concurrency and graceful fallback.
+async function enrichSearchHits(body: string): Promise<{ body: string; noStore: boolean }> {
+  const data = JSON.parse(body) as { updates: SearchHitPayload[]; [key: string]: unknown };
+  const indices = data.updates
+    .map((item, idx) => (item && typeof item === 'object' && typeof item.id === 'string' && !item.publishedDate && !item.createdAt ? idx : -1))
+    .filter((idx) => idx >= 0);
+  if (!indices.length) return { body, noStore: false };
+
+  let next = 0;
+  // Share one deadline across batches so slow details cannot consume the client timeout.
+  const deadline = AbortSignal.timeout(SEARCH_DETAIL_TIMEOUT_MS);
+  let noStore = false;
+  const updates = [...data.updates];
+  const workers = Array.from({ length: Math.min(SEARCH_DETAIL_CONCURRENCY, indices.length) }, async () => {
+    while (!deadline.aborted && next < indices.length) {
+      const idx = indices[next++];
+      const item = updates[idx];
+      const detail = await fetchSearchHitDates(item.id as string, deadline);
+      if (detail) {
+        updates[idx] = { ...item, ...detail.dates };
+        noStore ||= detail.noStore;
+      } else {
+        noStore = true;
+      }
+    }
+  });
+  await Promise.all(workers);
+  return {
+    body: JSON.stringify({ ...data, updates }),
+    noStore: noStore || next < indices.length,
+  };
+}
+
+export function fetchSearchFeed(search = ''): Promise<ProxyResponse> {
+  const incomingParams = new URLSearchParams(search);
+  const query = incomingParams.get('q')?.trim() ?? '';
+  if (!query) {
+    return Promise.resolve({
+      status: 400,
+      contentType: 'application/json; charset=utf-8',
+      body: JSON.stringify({ error: 'A search query (?q=) is required.' }),
+      noStore: true,
+    });
+  }
+  if (query.length > MAX_SEARCH_QUERY_LENGTH) {
+    return Promise.resolve({
+      status: 400,
+      contentType: 'application/json; charset=utf-8',
+      body: JSON.stringify({ error: `Search query must be ${MAX_SEARCH_QUERY_LENGTH} characters or fewer.` }),
+      noStore: true,
+    });
+  }
+  const requestUrl = new URL('/api/search', SOURCE);
+  requestUrl.searchParams.set('q', query);
+  return coalesce(requestUrl.href, async () => {
+    const result = await loadOfficialJson(
+      requestUrl.href,
+      'Invalid official search',
+      (data) => Boolean(data) && Array.isArray((data as { updates?: unknown }).updates),
+    );
+    if (result.status !== 200) return result;
+    const { body, noStore } = await enrichSearchHits(result.body);
+    return {
+      ...result,
+      body,
+      noStore: result.noStore || noStore,
+    };
+  });
 }
 
 export function fetchIpoFeed(search = ''): Promise<ProxyResponse> {

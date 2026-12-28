@@ -114,18 +114,20 @@ test('generated robots/sitemap/llms/catalog cover search + AI crawlers', () => {
   assert.match(llms, /\/api\/updates/);
   assert.match(llms, /\/api\/loksewa/);
   assert.match(llms, /\/api\/ipo/);
+  assert.match(llms, /\/api\/search/);
   assert.match(llms, /sarkari jagir/);
 
   const catalog = JSON.parse(buildApiCatalog(siteUrl));
   assert.ok(Array.isArray(catalog.linkset));
   const anchors = catalog.linkset.map((entry) => entry.anchor);
   assert.ok(anchors.includes(`${siteUrl}/api/updates`));
+  assert.ok(anchors.includes(`${siteUrl}/api/search`));
 });
 
 test('openapi.json is valid and documents every feed endpoint', async () => {
   const spec = JSON.parse(await read('public/openapi.json'));
   assert.equal(spec.openapi, '3.1.0');
-  assert.deepEqual(Object.keys(spec.paths).sort(), ['/api/ipo', '/api/loksewa', '/api/updates']);
+  assert.deepEqual(Object.keys(spec.paths).sort(), ['/api/ipo', '/api/loksewa', '/api/search', '/api/updates']);
   for (const path of Object.values(spec.paths)) {
     assert.ok(path.get, 'each endpoint has a GET');
     assert.ok(path.get.responses['200'], 'each endpoint documents 200');

@@ -96,6 +96,7 @@ No API key or authentication. Same-origin GET endpoints returning JSON. Poll at 
 
 - [Government updates API](${u('/api/updates')}): approved notices from nepal.gov.np — Singha Durbar policy updates, cabinet decisions, NRB directives and ministry circulars. Query: \`?department=Tender\` for tender notices only, \`?cursor=<nextCursor>\` to paginate.
 - [Loksewa notices API](${u('/api/loksewa')}): Public Service Commission (Loksewa Aayog) exam and vacancy notices. Query: \`?page=1,2,3...\`.
+- [Government updates search API](${u('/api/search')}): full-text search across nepal.gov.np updates (max 20 hits with id/title/description). Query: \`?q=<keywords>\` (required). Does not cover Loksewa or IPO feeds.
 - [IPO / FPO news API](${u('/api/ipo')}): NEPSE IPO/FPO headlines from Sharesansar, including SEBON approval and MeroShare schedule items. Query: \`?cursor=<nextCursor>\` to paginate.
 - [OpenAPI specification](${u('/openapi.json')}): machine-readable schema for every endpoint above (OpenAPI 3.1).
 - [API catalog (RFC 9727)](${u('/.well-known/api-catalog')}): linkset pointing agents at the OpenAPI document.
@@ -140,7 +141,7 @@ export function buildApiCatalog(siteUrl = '') {
             { href: u('/llms.txt'), type: 'text/plain', title: 'Paripatra llms.txt agent guide' },
           ],
         },
-        ...['/api/updates', '/api/loksewa', '/api/ipo'].map((path) => ({
+        ...['/api/updates', '/api/search', '/api/loksewa', '/api/ipo'].map((path) => ({
           anchor: u(path),
           'service-desc': [{ href: u('/openapi.json'), type: 'application/vnd.oai.openapi+json' }],
         })),
