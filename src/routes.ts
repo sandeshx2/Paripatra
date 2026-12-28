@@ -8,7 +8,7 @@ interface Route {
 
 export function parseRoute({ pathname, search }: Pick<Location, 'pathname' | 'search'>): Route {
   const path = pathname.replace(/\/+$/, '');
-  if (path === '/calander') {
+  if (path === '/calendar' || path === '/calander') {
     return { section: 'calendar', feed: 'top', topic: 'all' };
   }
   if (path === '/reports') {
@@ -29,10 +29,11 @@ export function parseRoute({ pathname, search }: Pick<Location, 'pathname' | 'se
 }
 
 export function buildNewsUrl(feed: PrimaryFeed, topic: TopicFilter): string {
-  if (feed === 'ipo') return '/?feed=ipo';
+  if (feed === 'top' && topic === 'all') return '/news';
+  if (feed === 'ipo') return '/news?feed=ipo';
   const params = new URLSearchParams({ sort: feed });
   if (topic === 'government') params.set('topic', topic);
   if (topic === 'tender') params.set('department', 'Tender');
   if (topic === 'loksewa') params.set('feed', 'loksewa');
-  return `/?${params}`;
+  return `/news?${params}`;
 }

@@ -58,7 +58,7 @@
       content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
     <meta name="rating" content="general" />
-    <link rel="canonical" href="%SITE_URL%/" />
+    <link rel="canonical" href="%SITE_URL%/news" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -70,7 +70,7 @@
       property="og:description"
       content="Nepal government policy updates, Loksewa Aayog job notices, e-GP tenders, NRB directives and Sharesansar IPO/FPO filings from nepal.gov.np — refreshed every 5 minutes."
     />
-    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:url" content="%SITE_URL%/news" />
     <meta property="og:image" content="%SITE_URL%/og-image.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -121,7 +121,7 @@
             "@id": "%SITE_URL%/#organization",
             "name": "Paripatra",
             "alternateName": "परिपत्र",
-            "url": "%SITE_URL%/",
+            "url": "%SITE_URL%/news",
             "description": "Independent reader that tracks and republishes headlines from nepal.gov.np and Sharesansar IPO/FPO coverage, linking back to every original notice."
           },
           {
@@ -129,7 +129,7 @@
             "@id": "%SITE_URL%/#website",
             "name": "Paripatra",
             "alternateName": ["Paripatra Nepal", "परिपत्र"],
-            "url": "%SITE_URL%/",
+            "url": "%SITE_URL%/news",
             "inLanguage": ["ne", "en"],
             "publisher": { "@id": "%SITE_URL%/#organization" },
             "keywords": "Nepal government notices, nepal.gov.np updates, Loksewa Aayog notices, sarkari jagir, Nepal e-GP tenders, NRB directives, NEPSE IPO news, MeroShare IPO, SEBON approvals, Sharesansar IPO/FPO, सरकारी सूचना, लोक सेवा आयोग, आइपीओ समाचार",
@@ -144,7 +144,7 @@
             "@type": "WebApplication",
             "@id": "%SITE_URL%/#app",
             "name": "Paripatra",
-            "url": "%SITE_URL%/",
+            "url": "%SITE_URL%/news",
             "applicationCategory": "NewsApplication",
             "operatingSystem": "Any (web browser)",
             "browserRequirements": "Requires JavaScript for the live feed; feeds are also available as JSON APIs",
@@ -164,11 +164,13 @@
             "@id": "%SITE_URL%/#sections",
             "name": "Paripatra sections",
             "itemListElement": [
-              { "@type": "ListItem", "position": 1, "name": "Nepal government notices and policy updates", "url": "%SITE_URL%/" },
-              { "@type": "ListItem", "position": 2, "name": "NEPSE IPO news, SEBON approvals and MeroShare schedules", "url": "%SITE_URL%/?feed=ipo" },
-              { "@type": "ListItem", "position": 3, "name": "Loksewa Aayog notices and Nepal government job vacancies", "url": "%SITE_URL%/?feed=loksewa" },
-              { "@type": "ListItem", "position": 4, "name": "Nepal government e-GP tenders and procurement notices", "url": "%SITE_URL%/?department=Tender" },
-              { "@type": "ListItem", "position": 5, "name": "Paripatra FAQ", "url": "%SITE_URL%/faq" }
+              { "@type": "ListItem", "position": 1, "name": "Nepal government notices and policy updates", "url": "%SITE_URL%/news" },
+              { "@type": "ListItem", "position": 2, "name": "NEPSE IPO news, SEBON approvals and MeroShare schedules", "url": "%SITE_URL%/news?feed=ipo" },
+              { "@type": "ListItem", "position": 3, "name": "Loksewa Aayog notices and Nepal government job vacancies", "url": "%SITE_URL%/news?feed=loksewa" },
+              { "@type": "ListItem", "position": 4, "name": "Nepal government e-GP tenders and procurement notices", "url": "%SITE_URL%/news?department=Tender" },
+              { "@type": "ListItem", "position": 5, "name": "Nepal economic status, government publications and statistics", "url": "%SITE_URL%/reports" },
+              { "@type": "ListItem", "position": 6, "name": "Nepali Calendar — BS/AD date converter and public holidays", "url": "%SITE_URL%/calander" },
+              { "@type": "ListItem", "position": 7, "name": "Paripatra FAQ", "url": "%SITE_URL%/faq" }
             ]
           }
         ]
@@ -195,11 +197,12 @@
       </header>
       <nav aria-label="Paripatra sections">
         <ul>
-          <li><a href="/">Top briefings — latest Nepal government notices</a></li>
-          <li><a href="/?feed=ipo">NEPSE IPO news — SEBON approvals, MeroShare &amp; Sharesansar IPO/FPO</a></li>
-          <li><a href="/?feed=loksewa">Loksewa Aayog notices — PSC exam &amp; sarkari jagir vacancies</a></li>
-          <li><a href="/?department=Tender">Nepal government tenders — e-GP / Bolpatra procurement notices</a></li>
+          <li><a href="/news">Top briefings — latest Nepal government notices</a></li>
+          <li><a href="/news?feed=ipo">NEPSE IPO news — SEBON approvals, MeroShare &amp; Sharesansar IPO/FPO</a></li>
+          <li><a href="/news?feed=loksewa">Loksewa Aayog notices — PSC exam &amp; sarkari jagir vacancies</a></li>
+          <li><a href="/news?department=Tender">Nepal government tenders — e-GP / Bolpatra procurement notices</a></li>
           <li><a href="/reports">Paripatra reports — economic status and policy briefings</a></li>
+          <li><a href="/calander">Nepali Calendar — BS/AD date converter and public holidays</a></li>
           <li><a href="/faq">Paripatra FAQ</a></li>
         </ul>
       </nav>

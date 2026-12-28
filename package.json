@@ -12,12 +12,13 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
-    "test:unit": "node --test tests/api-handlers.test.mjs tests/components-and-contracts.test.mjs tests/feed-resilience.test.mjs tests/nepali-calendar.test.mjs tests/pdf.test.mjs tests/proxy.test.mjs tests/routes.test.mjs tests/utils.test.mjs",
+    "test:unit": "node --test tests/api-handlers.test.mjs tests/charts.test.mjs tests/reports.test.mjs tests/components-and-contracts.test.mjs tests/feed-resilience.test.mjs tests/nepali-calendar.test.mjs tests/pdf.test.mjs tests/proxy.test.mjs tests/routes.test.mjs tests/utils.test.mjs",
     "test:build": "npm run build && node --test tests/performance.test.mjs tests/performance-practices.test.mjs tests/pwa.test.mjs tests/seo-agents.test.mjs tests/worker-cache.test.mjs",
     "test:perf": "node --test --test-concurrency=1 tests/performance-baseline.test.mjs",
     "test": "npm run build && node --test --test-skip-pattern=\"real performance report\" tests/*.test.mjs && node --test --test-concurrency=1 --test-name-pattern=\"real performance report\" tests/performance-baseline.test.mjs",
     "perf:bench": "node scripts/perf-benchmark.mjs",
-    "perf:score": "node scripts/perf-score.mjs"
+    "perf:score": "node scripts/perf-score.mjs",
+    "reports:collect": "NODE_EXTRA_CA_CERTS=./scripts/geotrust-tls-rsa-g1.pem node scripts/collect-reports.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.52.0",
@@ -30,6 +31,8 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.7.0",
+    "cheerio": "^1.2.0",
+    "nepali-date-converter": "^3.4.2",
     "terser": "^5.51.4",
     "typescript": "^7.0.2"
   }

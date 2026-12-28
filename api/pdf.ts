@@ -1,15 +1,50 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { pipeline } from 'node:stream/promises';
+import { governmentCdn, isReportFile, origins } from '../server/report-sources.js';
 import { documentUrl } from '../src/document-url.js';
+import nrb from '../data/reports/nrb.json' with { type: 'json' };
+import mof from '../data/reports/mof.json' with { type: 'json' };
+import nso from '../data/reports/nso.json' with { type: 'json' };
 
 export { documentUrl };
+
+// Only IDs from the published snapshots can select a report upstream.
+const bank = origins.nrb;
+const reportUrls = new Map([...nrb, ...mof, ...nso]
+  .filter(r => isReportFile(r.source, r.fileUrl))
+  .map(r => [r.id, r.fileUrl]));
+
+async function fetchDocument(url: string, signal: AbortSignal) {
+  const { origin } = new URL(url);
+  if (origin !== bank) {
+    // The government CDN occasionally resets a connection before sending headers.
+    try {
+      return await fetch(url, { redirect: 'error', signal });
+    } catch (error) {
+      if (origin !== governmentCdn || signal.aborted) throw error;
+      return fetch(url, { redirect: 'error', signal });
+    }
+  }
+
+  // NRB attachment pages redirect once to the bank's own PDF archive.
+  const result = await fetch(url, { redirect: 'manual', signal });
+  const location = result.headers.get('location');
+  if (!location || result.status < 300 || result.status >= 400) return result;
+  await result.body?.cancel();
+  const target = new URL(location, url);
+  if (!isReportFile('nrb', target.href) || !target.pathname.toLowerCase().endsWith('.pdf')) {
+    throw Error('Unexpected attachment destination');
+  }
+  return fetch(target.href, { redirect: 'error', signal });
+}
 
 const maxBytes = 32 * 1024 * 1024;
 
 export default async function pdf(request: IncomingMessage, response: ServerResponse) {
   const params = new URL(request.url || '/', 'http://localhost').searchParams;
   const file = params.get('file') ?? '';
-  const url = documentUrl(file);
+  const report = reportUrls.get(file);
+  const url = report ?? documentUrl(file);
   response.setHeader('Cache-Control', 'no-store');
   if (request.method !== 'GET' || !url) {
     response.writeHead(400).end();
@@ -19,12 +54,14 @@ export default async function pdf(request: IncomingMessage, response: ServerResp
   const controller = new AbortController();
   response.once('close', () => controller.abort());
   try {
-    const upstream = await fetch(url, {
-      redirect: 'error',
-      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]),
-    });
-    if (upstream.status !== 200 || !upstream.body) throw new Error('Document unavailable');
-    if (Number(upstream.headers.get('content-length')) > maxBytes) {
+    const upstream = await fetchDocument(url, AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]));
+    const limit = report ? 128 * 1024 * 1024 : maxBytes;
+    if (upstream.status !== 200 || !upstream.body) {
+      await upstream.body?.cancel();
+      throw new Error('Document unavailable');
+    }
+    if (Number(upstream.headers.get('content-length')) > limit) {
+      await upstream.body.cancel();
       response.writeHead(413).end();
       return;
     }
@@ -34,13 +71,17 @@ export default async function pdf(request: IncomingMessage, response: ServerResp
     while (prefix.length < 5) {
       const chunk = await reader.read();
       if (chunk.done) throw new Error('Empty PDF');
-      if (prefix.length + chunk.value.length > maxBytes) {
+      if (prefix.length + chunk.value.length > limit) {
+        await reader.cancel();
         response.writeHead(413).end();
         return;
       }
       prefix = Buffer.concat([prefix, chunk.value]);
     }
-    if (prefix.toString('latin1', 0, 5) !== '%PDF-') throw new Error('Invalid PDF');
+    if (prefix.toString('latin1', 0, 5) !== '%PDF-') {
+      await reader.cancel();
+      throw new Error('Invalid PDF');
+    }
 
     async function* checked() {
       let size = prefix.length;
@@ -49,7 +90,10 @@ export default async function pdf(request: IncomingMessage, response: ServerResp
         const chunk = await reader.read();
         if (chunk.done) return;
         size += chunk.value.length;
-        if (size > maxBytes) throw new Error('PDF too large');
+        if (size > limit) {
+          await reader.cancel();
+          throw new Error('PDF too large');
+        }
         yield chunk.value;
       }
     }
@@ -63,7 +107,7 @@ export default async function pdf(request: IncomingMessage, response: ServerResp
     response.setHeader('Content-Type', 'application/pdf');
     response.setHeader('X-Content-Type-Options', 'nosniff');
     const disposition = params.has('inline') ? 'inline' : 'attachment';
-    const name = file.startsWith('/site_uploads/') ? file.split('/').pop() : 'notice.pdf';
+    const name = report ? file + '.pdf' : file.startsWith('/site_uploads/') ? file.split('/').pop() : 'notice.pdf';
     response.setHeader('Content-Disposition', `${disposition}; filename="${name}"`);
     await pipeline(checked(), response);
   } catch {

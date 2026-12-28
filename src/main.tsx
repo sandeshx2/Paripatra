@@ -19,11 +19,11 @@ import {
   Search,
   Sun,
 } from 'lucide-react';
+import { BrandMark, ReportsLoader } from './components/BrandMark';
 import { FeedSelect } from './components/FeedSelect';
 import { StoryAccordion } from './components/StoryAccordion';
 import { InstallApp } from './components/InstallApp';
 import { NepaliCalendar } from './components/NepaliCalendar';
-import { ReportsSection } from './components/ReportsSection';
 import { initInstallCapture, registerServiceWorker } from './pwa';
 import {
   isCombinedFeedReady,
@@ -124,6 +124,8 @@ const TOPIC_META: Record<
     sortable: false,
   },
 };
+
+const ReportsSection = React.lazy(() => import('./components/ReportsSection'));
 
 const SECTIONS: ReadonlyArray<readonly [AppSection, string]> = [
   ['news', 'News'],
@@ -363,7 +365,7 @@ function App() {
     topic: TopicFilter;
   }>({ feed: initialRoute.feed, topic: initialRoute.topic });
   const [switchPhase, setSwitchPhase] = useState<SwitchPhase>('idle');
-  const [switchDirection, setSwitchDirection] = useState<1 | -1>(1);
+  const [switchDirection, setSwitchDirection] = useState<1 | 0 | -1>(0);
   const [animateHeaderOnSwitch, setAnimateHeaderOnSwitch] = useState(false);
   const [panelMinHeight, setPanelMinHeight] = useState<number | null>(null);
 
@@ -603,6 +605,11 @@ function App() {
     [activeFeed, activeTopic, ensureViewData],
   );
 
+  // A direction only applies to a filter change within the current News visit.
+  useLayoutEffect(() => {
+    setSwitchDirection(0);
+  }, [activeSection]);
+
   // Load news on section entry. Filter changes are handled by navigateView.
   useEffect(() => {
     if (activeSection !== 'news') return;
@@ -628,7 +635,7 @@ function App() {
 
       if (ready && !prefersReducedMotion() && !initialEntryStartedRef.current) {
         initialEntryStartedRef.current = true;
-        setSwitchDirection(1);
+        setSwitchDirection(0);
         setAnimateHeaderOnSwitch(false);
         setSwitchPhase('entering');
         enterTimerRef.current = window.setTimeout(() => {
@@ -959,7 +966,7 @@ function App() {
   const brandLink = (
     <a
       className="folio-brand"
-      href="/"
+      href="/news"
       onClick={
         activeSection === 'calendar'
           ? undefined
@@ -970,23 +977,7 @@ function App() {
             }
       }
     >
-      <svg
-        className="folio-brand-mark"
-        viewBox="0 0 100 100"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          className="folio-brand-stroke folio-brand-stroke--1"
-          pathLength={1}
-          d="M28 18H69L83 41 69 64H46L34 85"
-        />
-        <path
-          className="folio-brand-stroke folio-brand-stroke--2"
-          pathLength={1}
-          d="M21 31H62L68 41 62 51H38L19 84"
-        />
-      </svg>
+      <BrandMark />
       <span className="folio-brand-title">Paripatra</span>
     </a>
   );
@@ -996,7 +987,7 @@ function App() {
       <main className="calendar-page" lang="en">
         <div className="calendar-page-header">
           {brandLink}
-          <a className="nepali-cal-today-btn calendar-back-link" href="/">
+          <a className="nepali-cal-today-btn calendar-back-link" href="/news">
             <ChevronLeft className="ui-icon" aria-hidden="true" />
             Back
           </a>
@@ -1039,7 +1030,10 @@ function App() {
 
   const headerPhaseClass =
     switchPhase === 'idle' || !animateHeaderOnSwitch ? '' : stagePhaseClass;
-  const stageStyle = { '--switch-dir': switchDirection } as React.CSSProperties;
+  const stageStyle = {
+    '--switch-dir': switchDirection,
+    animationName: switchPhase === 'entering' && !switchDirection ? 'fadeIn' : undefined,
+  } as React.CSSProperties;
 
   return (
     <div className="folio-page">
@@ -1135,7 +1129,9 @@ function App() {
             className="section-view"
           >
             {activeSection === 'reports' ? (
-              <ReportsSection />
+              <React.Suspense fallback={<ReportsLoader />}>
+                <ReportsSection />
+              </React.Suspense>
             ) : (
               <>
                 <header className="folio-header">
@@ -1318,7 +1314,7 @@ function App() {
           <footer className="folio-footer">
             <span className="folio-footer-sources">
               {activeSection === 'reports' ? (
-                'Reports — curated by Paripatra'
+                'Reports from NRB, the Ministry of Finance and NSO'
               ) : displayedView.feed === 'ipo' || displayedView.topic === 'ipo' ? (
                 <>
                   Source:{' '}
@@ -1375,6 +1371,11 @@ function App() {
       )}
     </div>
   );
+}
+
+// Static hosts and previously cached app shells may still open old feed links.
+if (window.location.pathname === '/') {
+  window.history.replaceState(window.history.state, '', '/news' + window.location.search + window.location.hash);
 }
 
 const rootElement = document.getElementById('root');

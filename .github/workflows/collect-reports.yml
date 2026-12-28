@@ -1,0 +1,63 @@
+name: Collect reports
+
+on:
+  schedule:
+    - cron: '23 0,12 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: collect-reports
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Update publication snapshots
+        id: collect
+        continue-on-error: true
+        run: npm run reports:collect
+      - name: Validate references and collected data
+        run: node --test tests/reports.test.mjs
+      - name: Publish changed snapshots
+        id: publish
+        run: |
+          git add -- data/reports/*.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh official report directory"
+          if ! git push origin HEAD:main; then
+            # A deployment may have landed during collection. Never force push.
+            git fetch --no-tags origin main
+            git rebase FETCH_HEAD
+            node --test tests/reports.test.mjs
+            git push origin HEAD:main
+          fi
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+      # Pushes made by GITHUB_TOKEN do not trigger the normal push workflow.
+      - name: Dispatch existing deployment checks
+        if: steps.publish.outputs.changed == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              ...context.repo, workflow_id: 'deploy.yml', ref: 'main'
+            })
+      - name: Surface incomplete collection
+        if: steps.collect.outcome == 'failure'
+        run: exit 1

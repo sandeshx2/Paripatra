@@ -14,7 +14,7 @@ test('manifest is installable: identity, display, icons and shortcuts', async ()
   const manifest = JSON.parse(await read('public/manifest.webmanifest'));
   assert.equal(manifest.name.length > 0, true);
   assert.equal(manifest.short_name, 'Paripatra');
-  assert.equal(manifest.start_url, '/');
+  assert.equal(manifest.start_url, '/news');
   assert.equal(manifest.scope, '/');
   assert.equal(manifest.id, '/');
   assert.ok(['standalone', 'fullscreen', 'minimal-ui'].includes(manifest.display));
@@ -48,7 +48,7 @@ test('manifest is installable: identity, display, icons and shortcuts', async ()
   }
 
   const shortcutUrls = manifest.shortcuts.map((shortcut) => shortcut.url);
-  for (const expected of ['/', '/?feed=ipo', '/?feed=loksewa', '/?department=Tender']) {
+  for (const expected of ['/news', '/news?feed=ipo', '/news?feed=loksewa', '/news?department=Tender']) {
     assert.ok(shortcutUrls.includes(expected), `shortcut for ${expected}`);
   }
 });

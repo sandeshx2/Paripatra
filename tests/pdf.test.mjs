@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
-import pdf, { documentUrl } from '../api/pdf.ts';
+import './register-ts.mjs';
 import { normalizeFeedItem, officialPdfUrl } from '../src/utils.ts';
+
+const { default: pdf, documentUrl } = await import('../api/pdf.ts');
 
 const id = '0a08a4d4-1627-4a18-b4ef-32ff251c12de';
 const attachment = '2c76f458-bc04-4fe0-a188-77d662b59df2';
@@ -55,8 +57,11 @@ test('PDF endpoint streams only verified, bounded official files', async t => {
   const invalid = await fetchLocal(endpoint + path);
   assert.equal(invalid.status, 502);
   assert.equal(invalid.headers.get('cache-control'), 'no-store');
-  upstream = new Response('%PDF-', { headers: { 'Content-Length': '50000000' } });
+  let cancelled = false;
+  upstream = new Response(new ReadableStream({ cancel() { cancelled = true; } }),
+    { headers: { 'Content-Length': '50000000' } });
   assert.equal((await fetchLocal(endpoint + path)).status, 413);
+  assert.ok(cancelled, 'release the oversized upstream without reading its body');
   upstream = new Response(new ReadableStream({ start(controller) {
     for (const part of ['%P', 'DF-1.7', ' body']) controller.enqueue(Buffer.from(part));
     controller.close();
@@ -90,4 +95,35 @@ test('unsupported files remain source attachments without a broken preview actio
     assert.equal(notice.pdfs, undefined);
     assert.equal(notice.url, fileUrl);
   }
+});
+
+test('report viewer resolves catalog IDs and follows only NRB PDF redirects', async t => {
+  const { default: [bank] } = await import('../data/reports/nrb.json', { with: { type: 'json' } });
+  const { default: [ministry] } = await import('../data/reports/mof.json', { with: { type: 'json' } });
+  const request = globalThis.fetch;
+  const server = createServer(pdf).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const read = file => request(`http://127.0.0.1:${server.address().port}/api/pdf?inline&file=${encodeURIComponent(file)}`);
+  let location = 'https://example.com/not-an-official.pdf';
+  let attempts = 0;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (url === bank.fileUrl) {
+      assert.equal(options.redirect, 'manual');
+      return new Response(null, { status: 301, headers: { location } });
+    }
+    assert.equal(options.redirect, 'error');
+    if (url === ministry.fileUrl) {
+      if (++attempts === 1) throw new TypeError('Connection reset');
+    } else assert.equal(url, 'https://www.nrb.org.np/contents/uploads/report.pdf');
+    return new Response('%PDF-1.7 report');
+  });
+  assert.equal((await read(bank.fileUrl)).status, 400);
+  assert.equal((await read(bank.id)).status, 502);
+  location = '/contents/uploads/report.pdf';
+  const response = await read(bank.id);
+  assert.match(response.headers.get('content-disposition'), /^inline;/);
+  assert.equal(await response.text(), '%PDF-1.7 report');
+  assert.equal(await (await read(ministry.id)).text(), '%PDF-1.7 report');
+  assert.equal(attempts, 2);
 });

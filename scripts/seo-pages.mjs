@@ -37,7 +37,7 @@ export function absoluteUrl(siteUrl, path) {
 export const SEO_PAGES = [
   {
     key: 'home',
-    path: '/',
+    path: '/news',
     priority: '1.0',
     changefreq: 'hourly',
     title: 'Paripatra — Nepal Govt Notices, Loksewa, Tenders & IPO News',
@@ -48,7 +48,7 @@ export const SEO_PAGES = [
   },
   {
     key: 'ipo',
-    path: '/?feed=ipo',
+    path: '/news?feed=ipo',
     priority: '0.9',
     changefreq: 'hourly',
     title: 'NEPSE IPO News — SEBON Approvals, MeroShare & Sharesansar IPO/FPO | Paripatra',
@@ -59,7 +59,7 @@ export const SEO_PAGES = [
   },
   {
     key: 'loksewa',
-    path: '/?feed=loksewa',
+    path: '/news?feed=loksewa',
     priority: '0.9',
     changefreq: 'daily',
     title: 'Loksewa Aayog Notices & Nepal Govt Job Vacancies (Sarkari Jagir) | Paripatra',
@@ -70,7 +70,7 @@ export const SEO_PAGES = [
   },
   {
     key: 'tender',
-    path: '/?department=Tender',
+    path: '/news?department=Tender',
     priority: '0.8',
     changefreq: 'daily',
     title: 'Nepal Government Tenders & e-GP Procurement Notices | Paripatra',
@@ -78,6 +78,28 @@ export const SEO_PAGES = [
       'Nepal government tender notices from e-GP / Bolpatra and federal procurement portals: construction, supply and service contracts with deadlines and documents.',
     keywords:
       'Nepal government tender notice, e-GP tender Nepal, Bolpatra tenders, procurement notice Nepal, सार्वजनिक खरिद सूचना, टेन्डर सूचना',
+  },
+  {
+    key: 'reports',
+    path: '/reports',
+    priority: '0.8',
+    changefreq: 'daily',
+    title: 'Reports — Nepal Economic Status & Policy Briefings | Paripatra',
+    description:
+      'Browse Nepal Rastra Bank, Ministry of Finance and National Statistics Office publications and statistics curated by Paripatra.',
+    keywords:
+      'Nepal economic reports, NRB reports, Ministry of Finance Nepal, National Statistics Office Nepal, Nepal statistics, आर्थिक सर्वेक्षण, प्रतिवेदन',
+  },
+  {
+    key: 'calendar',
+    path: '/calander',
+    priority: '0.8',
+    changefreq: 'daily',
+    title: 'Nepali Calendar — Paripatra',
+    description:
+      'Convert between Bikram Sambat (BS) and Gregorian (AD) dates and browse holidays in Nepal.',
+    keywords:
+      'Nepali calendar, Bikram Sambat calendar, BS to AD converter, Nepal public holidays, नेपाली पात्रो, मिति परिवर्तन',
   },
   {
     // Static crawlable page (faq.html, served at /faq) — keep its

@@ -15,6 +15,46 @@ import {
   normalizeSiteUrl,
 } from './scripts/generate-seo.mjs';
 
+// Keep mutable snapshots out of Rollup's import graph and the shell revision.
+function publicationFiles(): Plugin {
+  const files = ['reports', 'statistics'];
+  function snapshot(name: string) {
+    const dir = new URL(`./data/${name}/`, import.meta.url);
+    const rows = readdirSync(dir).filter(file => file.endsWith('.json')).sort()
+      .flatMap(file => JSON.parse(readFileSync(new URL(file, dir), 'utf8')));
+    const field = name === 'reports' ? 'date' : 'updated';
+    return JSON.stringify(rows.sort((a, b) => b[field].localeCompare(a[field])));
+  }
+
+  return {
+    name: 'publication-files',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const path = request.url?.split('?')[0];
+        const name = files.find(key => path === `/data/${key}.json`);
+        if (!name) return next();
+        response.setHeader('Content-Type', 'application/json');
+        response.setHeader('Cache-Control', 'no-cache');
+        response.end(snapshot(name));
+      });
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const path = request.url?.split('?')[0];
+        if (files.some(name => path === `/data/${name}.json`)) {
+          response.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
+        }
+        next();
+      });
+    },
+    generateBundle() {
+      for (const name of files) {
+        this.emitFile({ type: 'asset', fileName: `data/${name}.json`, source: snapshot(name) });
+      }
+    },
+  };
+}
+
 // Reuse Vite's final HTML so each feed loads the same hashed JS and CSS.
 function feedHtml(html: string, page: SeoPage, siteUrl: string): string {
   const escape = (value: string) =>
@@ -22,6 +62,9 @@ function feedHtml(html: string, page: SeoPage, siteUrl: string): string {
   const title = escape(page.title);
   const description = escape(page.description);
   const canonical = escape(siteUrl + page.path);
+  if (page.key === 'reports') {
+    html = html.replace('</head>', '<link rel="preload" href="/data/reports.json" as="fetch" crossorigin />\n  </head>');
+  }
   return html
     .replace(/<title>.*?<\/title>/, () => `<title>${title}</title>`)
     .replace(/(<link rel="canonical" href=")[^"]*"/, (_, prefix) => `${prefix}${canonical}"`)
@@ -86,7 +129,7 @@ function seoDiscoveryFiles(): Plugin {
           this.error('Missing built index.html for feed pages');
         }
         for (const page of SEO_PAGES) {
-          if (!page.path.startsWith('/?')) continue;
+          if (page.key === 'home' || page.key === 'faq') continue;
           this.emitFile({
             type: 'asset',
             fileName: `${page.key}.html`,
@@ -145,7 +188,7 @@ function pwaServiceWorker(): Plugin {
           .filter((fileName) => /^assets\/.*\.(?:js|css)$/.test(fileName))
           .sort()
           .map((fileName) => `/${fileName}`);
-        const revision = createHash('sha256').update(JSON.stringify(buildAssets));
+        const revision = createHash('sha256').update(template).update(JSON.stringify(buildAssets));
         for (const name of ['index.html', 'faq.html']) {
           const page = bundle[name];
           if (page?.type === 'asset') revision.update(page.source);
@@ -238,10 +281,11 @@ function governmentUpdatesProxy(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), seoDiscoveryFiles(), pwaServiceWorker(), faqCleanRoute(), governmentUpdatesProxy()],
+  plugins: [react(), publicationFiles(), seoDiscoveryFiles(), pwaServiceWorker(), faqCleanRoute(), governmentUpdatesProxy()],
   server: { proxy: { '/api/price-watcher': 'http://127.0.0.1:4179' } },
   build: {
     minify: 'terser',
+    terserOptions: { compress: { passes: 2 } },
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),

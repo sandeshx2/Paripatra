@@ -1,35 +1,63 @@
-/**
- * Manually curated reports rendered in the /reports section.
- *
- * Reports are not fetched from any API: add, edit or remove entries here
- * directly. Fields other than id, category, title, date and summary are
- * optional and render only when present.
- */
+import type { ReportChartConfig, ReportStat } from './charts';
+
+export const publishers = {
+  nrb: 'Nepal Rastra Bank',
+  mof: 'Ministry of Finance',
+  nso: 'National Statistics Office',
+};
+
 export interface Report {
   id: string;
+  source: keyof typeof publishers;
   category: string;
   title: string;
-  /** ISO date, e.g. '2026-12-24'. */
   date: string;
-  summary: string;
-  highlights?: string[];
-  body?: string[];
-  tags?: string[];
-  /** Link to an external report or source. */
-  url?: string;
-  /** Link to a downloadable file (PDF, spreadsheet, etc.). */
-  fileUrl?: string;
+  url: string;
+  fileUrl: string;
 }
 
-export const REPORTS: readonly Report[] = [
-  // Add new reports here, for example:
-  // {
-  //   id: 'economic-status-2026-12',
-  //   category: 'Economic Status',
-  //   title: 'Nepal Economic Status — December 2026',
-  //   date: '2026-12-24',
-  //   summary: 'A short overview of the latest economic indicators and outlook.',
-  //   highlights: ['Key point one', 'Key point two'],
-  //   tags: ['Economy', 'Nepal'],
-  // },
-];
+export interface Statistic {
+  reportId: string;
+  page: number;
+  title: string;
+  period: string;
+  updated: string;
+  summary?: string;
+  stats?: ReportStat[];
+  charts?: ReportChartConfig[];
+}
+
+// Match the public five-minute cache window when returning to a tab.
+function snapshot<T>(url: string) {
+  let cached: T[] | undefined;
+  let expires = 0;
+  const read = () => Date.now() < expires ? cached : undefined;
+  return {
+    read,
+    async load(signal: AbortSignal): Promise<T[]> {
+      const rows = read();
+      if (rows) return rows;
+      const response = await fetch(url, { signal });
+      if (!response.ok) throw Error('Report directory unavailable');
+      const data = await response.json();
+      if (!Array.isArray(data)) throw Error('Invalid report data');
+      signal.throwIfAborted();
+      cached = data;
+      expires = Date.now() + 300_000;
+      return data;
+    },
+  };
+}
+
+export const directory = snapshot<Report>('/data/reports.json');
+export const statistics = snapshot<Statistic>('/data/statistics.json');
+
+export function filterReports(reports: Report[], query: string, category: string, publisher: string) {
+  const terms = query.toLowerCase().trim().split(/\s+/);
+  if (!terms[0] && !category && !publisher) return reports;
+  return reports.filter((r) => {
+    if ((category && category !== r.category) || (publisher && publisher !== r.source)) return false;
+    const text = [r.title, r.source, publishers[r.source], r.category, r.date].join(' ').toLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
+}

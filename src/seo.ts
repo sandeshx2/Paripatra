@@ -31,7 +31,7 @@ const sharedViews = Object.fromEntries(
     page.key,
     { title: page.title, description: page.description, path: page.path },
   ]),
-) as Record<'home' | 'ipo' | 'loksewa' | 'tender', { title: string; description: string; path: string }>;
+) as Record<'home' | 'ipo' | 'loksewa' | 'tender' | 'reports' | 'calendar', { title: string; description: string; path: string }>;
 
 const VIEW_SEO: Record<LandingKey, { title: string; description: string; path: string }> = {
   ...sharedViews,
@@ -39,24 +39,13 @@ const VIEW_SEO: Record<LandingKey, { title: string; description: string; path: s
     title: 'Latest Nepal Government Notices & Headlines — Paripatra',
     description:
       'Chronological wire of the newest Nepal government notices from nepal.gov.np, Loksewa Aayog announcements, tender notices and Sharesansar IPO/FPO headlines.',
-    path: '/',
+    path: '/news',
   },
   government: {
     title: 'Nepal Government Policy Updates & Notices — Paripatra',
     description:
       'Official policy updates, circulars and directives from Singha Durbar ministries and nepal.gov.np, including NRB directives and cabinet decisions.',
-    path: '/',
-  },
-  calendar: {
-    title: 'Nepali Calendar — Paripatra',
-    description: 'Convert between Bikram Sambat (BS) and Gregorian (AD) dates and browse holidays in Nepal.',
-    path: '/calander',
-  },
-  reports: {
-    title: 'Reports — Nepal Economic Status & Policy Briefings | Paripatra',
-    description:
-      'In-depth reports on Nepal economic status, fiscal policy and governance, manually curated by Paripatra.',
-    path: '/reports',
+    path: '/news',
   },
 };
 

@@ -236,8 +236,15 @@ test('production bundles meet per-entry gzip budgets and ship no font files', as
     gzipSync(await readFile(new URL(name, assetDirectory))).byteLength;
 
   const mainFile = javascriptFiles.find((name) => /^main-[^.]+\.js$/.test(name));
-  const feedFrameFile = javascriptFiles.find((name) => /^feedFrame-[^.]+\.js$/.test(name));
   assert.ok(mainFile, 'main JavaScript entry exists');
+  const news = await read('dist/index.html');
+  const initial = [...new Set([...news.matchAll(/(?:src|href)="\/assets\/([^"]+\.js)"/g)].map(m => m[1]))];
+  assert.ok(initial.includes(mainFile));
+  assert.ok(!initial.some(file => /^(ReportsSection|ReportChart)-/.test(file)));
+  const initialSizes = await Promise.all(initial.map(gzipBytes));
+  assert.ok(initialSizes.reduce((sum, size) => sum + size, 0) < 90 * 1024,
+    'News including module preloads stays below 90 KiB gzipped');
+  const feedFrameFile = javascriptFiles.find((name) => /^feedFrame-[^.]+\.js$/.test(name));
   assert.ok(feedFrameFile, 'separate feed frame entry exists');
 
   assert.ok(
@@ -320,4 +327,26 @@ test('static caching policy marks only content-hashed assets immutable', async (
     ['/assets/(.*)'],
     'only content-hashed build assets may use immutable caching',
   );
+});
+
+test('reports use stable, separately cacheable JSON outside the shell', async () => {
+  const policy = JSON.parse(await read('vercel.json')).headers.find(rule => rule.source === '/data/(reports|statistics).json');
+  assert.match(policy.headers[0].value, /max-age=300/);
+  const files = await readdir('dist/assets');
+  assert.ok(!files.some(name => name.endsWith('.json')));
+  const reportsHtml = await read('dist/reports.html');
+  assert.match(reportsHtml, /rel="preload" href="\/data\/reports.json" as="fetch" crossorigin/);
+  assert.doesNotMatch(await read('dist/index.html'), /\/data\//);
+  for (const [group, field] of [['reports', 'date'], ['statistics', 'updated']]) {
+    const dir = 'data/' + group;
+    const sources = (await readdir(dir)).filter(file => file.endsWith('.json')).sort();
+    const sets = await Promise.all(sources.map(async file => JSON.parse(await read(dir + '/' + file))));
+    const expected = sets.flat().sort((a, b) => b[field].localeCompare(a[field]));
+    assert.deepEqual(JSON.parse(await read('dist/' + dir + '.json')), expected);
+  }
+  const scripts = await Promise.all(files.filter(file => file.endsWith('.js')).map(file => read('dist/assets/' + file)));
+  const js = scripts.join('\n');
+  assert.match(js, /\/data\/reports\.json/);
+  assert.match(js, /\/data\/statistics\.json/);
+  assert.doesNotMatch(js, /(?:nrb|mof|nso)-[a-f0-9]{16}|giwmscdnone\.gov\.np/);
 });

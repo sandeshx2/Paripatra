@@ -27,3 +27,12 @@ test('reports takes precedence over feed params and older news links keep their 
   assert.equal(route('/?department=Tender').feed, 'latest');
   assert.equal(route('/?feed=loksewa').feed, 'latest');
 });
+
+test('news uses the dedicated path and preserves existing feed links', () => {
+  assert.equal(route('/').section, 'news');
+  assert.equal(buildNewsUrl('top', 'all'), '/news');
+  assert.equal(buildNewsUrl('ipo', 'ipo'), '/news?feed=ipo');
+  assert.equal(route('/news').section, 'news');
+  assert.equal(route('/?sort=latest').section, 'news');
+  assert.equal(route('/calendar').section, 'calendar');
+});

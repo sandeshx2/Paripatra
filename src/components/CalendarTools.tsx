@@ -219,13 +219,19 @@ export default function CalendarTools({ date, today, month, monthLoading, onSele
           <button type="submit" aria-disabled={status === 'loading'}>Convert</button>
         </div>
         <div className="converter-result converter-row" role="status" aria-atomic="true">
-          {status === 'loading' ? 'Converting…' : status === 'error' ? (
-            <span className="converter-error">{error}</span>
-          ) : status === 'ready' && result ? (
-            <ConversionResult key={`${source}-${result.bs}`} date={result} target={target}
-              today={today} onOpen={converted ? onSelect : undefined} />
-          ) : source === 'bs' ? 'Enter a Bikram Sambat date to find the Gregorian date.'
-            : 'Enter a Gregorian date to find the Bikram Sambat date.'}
+          <div
+            key={status === 'ready' && result ? `${source}-${result.bs}` : `${source}-${status}-${error}`}
+            className="converter-row converter-in"
+            style={{ flex: 1 }}
+          >
+            {status === 'loading' ? 'Converting…' : status === 'error' ? (
+              <span className="converter-error">{error}</span>
+            ) : status === 'ready' && result ? (
+              <ConversionResult date={result} target={target}
+                today={today} onOpen={converted ? onSelect : undefined} />
+            ) : source === 'bs' ? 'Enter a Bikram Sambat date to find the Gregorian date.'
+              : 'Enter a Gregorian date to find the Bikram Sambat date.'}
+          </div>
         </div>
       </form>
 

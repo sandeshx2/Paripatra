@@ -2,7 +2,7 @@ export const SITE_NAME: string;
 export const DEFAULT_SITE_URL: string;
 export const SITE_TAGLINE: string;
 export interface SeoPage {
-  key: 'home' | 'ipo' | 'loksewa' | 'tender' | 'faq';
+  key: 'home' | 'ipo' | 'loksewa' | 'tender' | 'reports' | 'calendar' | 'faq';
   path: string;
   priority: string;
   changefreq: string;

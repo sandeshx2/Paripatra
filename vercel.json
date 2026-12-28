@@ -1,26 +1,31 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [{ "source": "/", "destination": "/news", "permanent": false }],
   "rewrites": [
     { "source": "/faq", "destination": "/faq.html" },
-    { "source": "/calander", "destination": "/index.html" },
-    { "source": "/calander/", "destination": "/index.html" },
-    { "source": "/reports", "destination": "/index.html" },
-    { "source": "/reports/", "destination": "/index.html" },
+    { "source": "/calendar", "destination": "/calendar.html" },
+    { "source": "/calendar/", "destination": "/calendar.html" },
+    { "source": "/calander", "destination": "/calendar.html" },
+    { "source": "/calander/", "destination": "/calendar.html" },
+    { "source": "/reports", "destination": "/reports.html" },
+    { "source": "/reports/", "destination": "/reports.html" },
     {
-      "source": "/",
+      "source": "/news",
       "has": [{ "type": "query", "key": "feed", "value": "ipo" }],
       "destination": "/ipo.html"
     },
     {
-      "source": "/",
+      "source": "/news",
       "has": [{ "type": "query", "key": "feed", "value": "loksewa" }],
       "destination": "/loksewa.html"
     },
     {
-      "source": "/",
+      "source": "/news",
       "has": [{ "type": "query", "key": "department", "value": "Tender" }],
       "destination": "/tender.html"
-    }
+    },
+    { "source": "/news", "destination": "/index.html" },
+    { "source": "/news/", "destination": "/index.html" }
   ],
   "headers": [
     {
@@ -36,7 +41,7 @@
       ]
     },
     {
-      "source": "/",
+      "source": "/news",
       "headers": [
         {
           "key": "Link",
@@ -56,6 +61,10 @@
     {
       "source": "/feed-frame.html",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/data/(reports|statistics).json",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" }]
     },
     {
       "source": "/assets/(.*)",

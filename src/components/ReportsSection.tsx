@@ -1,106 +1,212 @@
-import { Download, ExternalLink } from 'lucide-react';
-import { REPORTS, type Report } from '../reports';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { ExternalLink, FileText, Search } from 'lucide-react';
+import { directory, filterReports, publishers, statistics, type Report } from '../reports';
+import { ReportsLoader } from './BrandMark';
+import PdfViewer from './PdfViewer';
+import { FeedSelect } from './FeedSelect';
 
-const reportDateFormatter = new Intl.DateTimeFormat('en-US', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+const Visuals = lazy(() => import('./ReportChart'));
+const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
+const format = (iso: string) => date.format(new Date(iso));
 
-function formatReportDate(date: string): string {
-  const parsed = new Date(`${date}T00:00:00Z`);
-  return Number.isNaN(parsed.getTime()) ? date : reportDateFormatter.format(parsed);
+export function Sources({ report, page }: { report: Report; page?: number }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="story-brief-footer">
+      <a className="story-action-link" href={report.url} target="_blank" rel="noreferrer">
+        <ExternalLink className="ui-icon" aria-hidden="true" /> {publishers[report.source]}
+      </a>
+      <button
+        type="button"
+        className="story-action-link"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        <FileText className="ui-icon" aria-hidden="true" /> {page ? 'PDF · Page ' + page : 'View PDF'}
+      </button>
+      {open && (
+        <PdfViewer
+          file={{ path: report.id, name: report.title + '.pdf' }}
+          original={report.fileUrl}
+          page={page}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </div>
+  );
 }
 
-function ReportCard({ report }: { report: Report }) {
-  return (
-    <article className="story-brief">
-      <div className="story-meta">
-        <span className="story-badge story-badge--policy">{report.category}</span>
-        <time className="story-time" dateTime={report.date}>{formatReportDate(report.date)}</time>
-      </div>
-      <h2 className="story-headline">{report.title}</h2>
-      <p className="folio-subheading">{report.summary}</p>
-      {report.highlights && report.highlights.length > 0 && (
-        <ul className="story-brief-list">
-          {report.highlights.map((highlight, index) => (
-            <li key={index}>{highlight}</li>
-          ))}
-        </ul>
-      )}
-      {report.body && report.body.length > 0 && (
-        <div className="story-summary-main">
-          {report.body.map((paragraph, index) => (
-            <p className="story-brief-text" key={index}>{paragraph}</p>
-          ))}
-        </div>
-      )}
-      {report.tags && report.tags.length > 0 && (
-        <div className="story-meta">
-          {report.tags.map((tag) => (
-            <span key={tag} className="story-badge story-badge--policy">
-              {tag}
-            </span>
-          ))}
-        </div>
-      )}
-      {(report.url || report.fileUrl) && (
-        <div className="story-brief-footer">
-          {report.url && (
-            <a className="story-action-link" href={report.url} target="_blank" rel="noreferrer">
-              <ExternalLink className="ui-icon" aria-hidden="true" />
-              <span>View source</span>
-            </a>
-          )}
-          {report.fileUrl && (
-            <a className="story-action-link" href={report.fileUrl} target="_blank" rel="noreferrer">
-              <Download className="ui-icon" aria-hidden="true" />
-              <span>Download report</span>
-            </a>
-          )}
-        </div>
-      )}
-    </article>
+export function Directory({ reports }: { reports: Report[] }) {
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('');
+  const [publisher, setPublisher] = useState('');
+  const [limit, setLimit] = useState(12);
+  const categories = useMemo(() => [...new Set(reports.map((r) => r.category))].sort(), [reports]);
+  const results = useMemo(
+    () => filterReports(reports, query, category, publisher),
+    [reports, query, category, publisher],
   );
+
+  return (
+    <>
+      <div className="folio-search-row">
+        <label className="search-field">
+          <Search className="ui-icon" aria-hidden="true" />
+          <input
+            type="search"
+            placeholder="Search reports, publishers or years…"
+            aria-label="Search reports"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setLimit(12);
+            }}
+          />
+        </label>
+        <div className="feed-controls">
+          <div className="feed-sort report-publisher">
+            <label id="publisher-label" htmlFor="publisher">
+              Publisher
+            </label>
+            <FeedSelect
+              id="publisher"
+              value={publisher}
+              options={[['', 'All'], ...Object.keys(publishers).map((k) => [k, k.toUpperCase()] as const)]}
+              onChange={(v) => {
+                setPublisher(v);
+                setLimit(12);
+              }}
+            />
+          </div>
+          <div className="feed-sort report-category">
+            <label id="category-label" htmlFor="category">
+              Category
+            </label>
+            <FeedSelect
+              id="category"
+              value={category}
+              options={[['', 'All'], ...categories.map((k) => [k, k] as const)]}
+              onChange={(v) => {
+                setCategory(v);
+                setLimit(12);
+              }}
+            />
+          </div>
+          <span role="status">{results.length ? results.length + ' results' : 'No matching reports'}</span>
+        </div>
+      </div>
+      <div className="story-summary-main" style={{ gap: 12 }}>
+        {results.slice(0, limit).map((report) => (
+          <article key={report.id} className="story-brief">
+            <div className="story-meta">
+              <span className="story-badge story-badge--policy">{report.category}</span>
+              <time dateTime={report.date}>{format(report.date)}</time>
+            </div>
+            <h2 className="story-headline">{report.title}</h2>
+            <Sources report={report} />
+          </article>
+        ))}
+      </div>
+      {results.length > limit && (
+        <button
+          className="story-action-link"
+          style={{ alignSelf: 'center' }}
+          onClick={() => setLimit(limit + 12)}
+        >
+          Show more
+        </button>
+      )}
+    </>
+  );
+}
+
+function useSnapshot<T>(source: {
+  read: () => T[] | undefined;
+  load: (signal: AbortSignal) => Promise<T[]>;
+}) {
+  const [rows, setRows] = useState(source.read);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    if (rows || error) return;
+    const controller = new AbortController();
+    source
+      .load(controller.signal)
+      .then(setRows)
+      .catch(() => {
+        if (!controller.signal.aborted) setError(true);
+      });
+    return () => controller.abort();
+  }, [source, rows, error]);
+
+  const retry = error && (
+    <p role="alert">
+      Reports couldn't load.{' '}
+      <button className="story-action-link" onClick={() => setError(false)}>
+        Retry
+      </button>
+    </p>
+  );
+  return { rows, retry };
+}
+
+function Statistics({ reports }: { reports: Report[] }) {
+  const { rows, retry } = useSnapshot(statistics);
+  const byId = useMemo(() => new Map(reports.map((r) => [r.id, r])), [reports]);
+  if (!rows) return retry || <p role="status">Loading statistics…</p>;
+  if (!rows.length)
+    return (
+      <p>Statistics will appear here after editorial review. Browse All Reports for the original PDFs.</p>
+    );
+  return rows.map((entry) => {
+    const source = byId.get(entry.reportId);
+    if (!source) return null;
+    return (
+      <article className="story-brief" key={`${entry.reportId}:${entry.page}:${entry.title}`}>
+        <div className="story-meta">
+          {entry.period} · Updated {format(entry.updated)}
+        </div>
+        <h2 className="story-headline">{entry.title}</h2>
+        {entry.summary && <p className="story-brief-text">{entry.summary}</p>}
+        <Suspense fallback={<p>Loading charts…</p>}>
+          <Visuals stats={entry.stats} charts={entry.charts} />
+        </Suspense>
+        <p className="folio-subheading">{source.title}</p>
+        <Sources report={source} page={entry.page} />
+      </article>
+    );
+  });
 }
 
 export function ReportsSection() {
-  if (REPORTS.length === 0) {
-    return (
-      <section
-        className="reports-soon"
-        aria-labelledby="reports-heading"
-      >
-        <h1 id="reports-heading" className="story-headline">
-          Soon
-        </h1>
-      </section>
-    );
-  }
+  const [showStats, setShowStats] = useState(false);
+  const { rows: reports, retry } = useSnapshot(directory);
+  if (!reports) return retry || <ReportsLoader />;
 
   return (
-    <section
-      className="folio-canvas"
-      aria-labelledby="reports-heading"
-    >
-      <header className="folio-header reports-header">
-        <div className="folio-header-copy">
-          <h1 id="reports-heading" className="folio-heading">
-            Reports
-          </h1>
-          <p id="reports-subheading" className="folio-subheading">
-            In-depth economic status, fiscal and policy reports on Nepal, curated by
-            Paripatra.
-          </p>
-        </div>
+    <section className="folio-canvas" style={{ width: '100%' }} aria-labelledby="reports-heading">
+      <header className="folio-header">
+        <h1 id="reports-heading" className="folio-heading">
+          Reports
+        </h1>
+        <p className="folio-subheading">
+          Official publications from Nepal and statistics curated by Paripatra.
+        </p>
       </header>
-
-      <div className="story-summary-main">
-        {REPORTS.map((report) => (
-          <ReportCard key={report.id} report={report} />
+      <div className="pill-tablist" role="group" aria-label="Report views" style={{ alignSelf: 'start' }}>
+        {['All Reports', 'Statistics'].map((label, i) => (
+          <button
+            key={label}
+            aria-pressed={showStats === (i === 1)}
+            className={showStats === (i === 1) ? 'topic-filter-btn is-active' : 'topic-filter-btn'}
+            onClick={() => setShowStats(i === 1)}
+          >
+            {label}
+          </button>
         ))}
       </div>
+      {showStats ? <Statistics reports={reports} /> : <Directory reports={reports} />}
     </section>
   );
 }
+
+export default ReportsSection;

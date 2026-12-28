@@ -8,7 +8,9 @@ const STATIC_CACHE = `${CACHE_VERSION}-static-__PWA_SHELL_REVISION__`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 const MAX_EXTRA_PAGES = 24;
 const MAX_SEARCH_ENTRIES = 12;
+const PUBLICATIONS = ['/data/reports.json', '/data/statistics.json'];
 const FIRST_PAGES = new Set([
+  ...PUBLICATIONS,
   '/api/updates', '/api/updates?department=Tender', '/api/ipo', '/api/loksewa?page=1',
 ]);
 const FEEDS = {
@@ -19,7 +21,7 @@ const FEEDS = {
 };
 
 const OFFLINE_URL = '/offline.html';
-const APP_SHELL_URL = '/';
+const APP_SHELL_URL = '/news';
 const BUILD_ASSETS = /*__PWA_BUILD_ASSETS__*/[];
 const PRECACHE_URLS = [
   ...BUILD_ASSETS,
@@ -38,7 +40,7 @@ const PRECACHE_URLS = [
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(STATIC_CACHE);
-    const reload = (path) => new Request(new URL(path, self.location.origin), { cache: 'reload' });
+    const reload = (path) => new Request(new URL(path, self.location.origin), { cache: 'reload', redirect: 'error' });
     // A broken deploy must not replace the previous working shell.
     await cache.addAll([APP_SHELL_URL, ...BUILD_ASSETS].map(reload));
     await Promise.allSettled(PRECACHE_URLS
@@ -62,6 +64,16 @@ self.addEventListener('activate', (event) => {
       }
     }
     await self.clients.claim();
+    // A direct first visit can fetch the directory before a worker controls it.
+    // Reuse the HTTP cache for that visit without fetching reports for News.
+    const clients = await self.clients.matchAll({ type: 'window' });
+    if (clients.some(client => /^\/reports\/?$/.test(new URL(client.url).pathname))) {
+      await Promise.allSettled(PUBLICATIONS.map(async path => {
+        if (await match(API_CACHE, path)) return;
+        const response = await fetch(new URL(path, self.location.origin));
+        await storePublicJson(path, response);
+      }));
+    }
   })());
 });
 
@@ -117,14 +129,18 @@ async function feedResponse(event, key) {
     // Brief outages can use recent headlines. Only show older snapshots offline.
     if (cached && Date.now() - Date.parse(cached.headers.get('date')) < 86_400_000) return snapshot(cached);
   }
+  event.waitUntil(storePublicJson(key, response));
+  return response;
+}
+
+async function storePublicJson(key, response) {
   const policy = response.headers.get('cache-control') || '';
   if (response.status === 200 && !response.redirected &&
       /^application\/json\b/i.test(response.headers.get('content-type') || '')) {
     // A formerly public feed may now forbid storage. Retire its old snapshot.
     const restricted = /\b(no-store|private|no-cache)\b/i.test(policy);
-    event.waitUntil(putSafely(key, restricted ? null : response.clone()));
+    await putSafely(key, restricted ? null : response.clone());
   }
-  return response;
 }
 
 async function navigationResponse(event, pathname) {
@@ -136,7 +152,9 @@ async function navigationResponse(event, pathname) {
     // Fall through to the installed shell when offline.
   }
   const shell = pathname === '/faq' || pathname === '/faq.html' ? '/faq.html' : APP_SHELL_URL;
-  return (await match(STATIC_CACHE, shell)) || response || (await match(STATIC_CACHE, OFFLINE_URL)) ||
+  const cached = await match(STATIC_CACHE, shell);
+  if (cached && !cached.redirected) return cached;
+  return response || (await match(STATIC_CACHE, OFFLINE_URL)) ||
     new Response('You are offline.', { status: 503 });
 }
 
@@ -159,9 +177,13 @@ self.addEventListener('fetch', (event) => {
     }
     const key = url.pathname + (params.size ? '?' + params : '');
     event.respondWith(feedResponse(event, key));
+  } else if (!url.search && PUBLICATIONS.includes(url.pathname) && !request.headers.has('authorization')) {
+    event.respondWith(feedResponse(event, url.pathname));
   } else if (request.mode === 'navigate') {
     event.respondWith(navigationResponse(event, url.pathname));
   } else if (!url.search && PRECACHE_URLS.includes(url.pathname)) {
-    event.respondWith(match(STATIC_CACHE, request).then((cached) => cached || fetch(request)));
+    // Match the same URL-only request used during install. A module's Origin
+    // header can differ from the install fetch on hosts serving Vary: Origin.
+    event.respondWith(match(STATIC_CACHE, url.pathname).then((cached) => cached || fetch(request)));
   }
 });

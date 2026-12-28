@@ -142,6 +142,27 @@ The edge header requests a 240-second lifetime with 60 seconds for background
 revalidation within the existing five-minute window. Verify hit rates and
 response age on a deployed instance before tuning that split.
 
+## Reports directory and chart measurements
+
+Node 26.15.1 and `gzipSync` measured the production output before and after adding Reports. The News figure includes its module preload. The service worker also downloads lazy chunks during installation to support offline navigation.
+
+| Gzipped assets | Before Reports (`c194326`) | With Reports | Test limit |
+| --- | ---: | ---: | ---: |
+| Initial News JavaScript | 92,028 B | 91,686 B | 90 KiB |
+| JavaScript across all entries | 97,115 B | 106,474 B | 105 KiB |
+| CSS across all entries | 7,238 B | 8,144 B | 8 KiB |
+
+The new Reports and chart chunks account for 2,518 B and 7,165 B respectively. The aggregate JavaScript budget grew from 100 to 105 KiB. A separate assertion now checks the scripts and module preloads in the News HTML. The previous local score baseline was 97,025 B of JavaScript and 7,238 B of CSS. The feature increased those totals by 9,449 B and 906 B. The local baseline was refreshed after measuring the new chunks and checking the route budgets.
+
+| Experiment | Measurement and decision |
+| --- | --- |
+| Fetch publication data at stable URLs | Kept. Changing a title and adding a statistics entry previously invalidated 103,781 B of JavaScript. Repeating that experiment changed only the two JSON files. The built worker, HTML, CSS and JavaScript stayed identical. |
+| Combine publisher files and preload the directory on `/reports` | Kept. Three requests totaling 4,988 B became one 4,678 B request. In a local Chromium run the preload started at 7 ms and the Reports chunk at 253 ms. |
+| Run a second Terser compression pass | Kept. The same build went from 106,677 B to 106,398 B across all JavaScript during the experiment. |
+| Load chart CSS separately | Rejected. The split reduced initial CSS but increased total CSS from 8,127 B to 8,633 B, over the 8 KiB limit. |
+
+The browser and in-memory publication caches each use a five-minute window. A mounted view keeps its current rows until the reader leaves it. The worker keeps the last public snapshots for offline use and limits fallback on server errors to one day. Report documents bypass worker storage. To reproduce the offline check, visit `/reports`, let the worker activate, stop the preview server, clear the HTTP cache while retaining Cache Storage, and reload. The directory response should have `X-Paripatra-Snapshot: 1`.
+
 ## Reproduce
 
 ```sh

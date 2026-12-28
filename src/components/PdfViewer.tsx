@@ -7,12 +7,15 @@ import viewerStyles from './PdfViewer.css?inline';
 
 interface Props {
   file: PdfAttachment;
+  original?: string;
+  page?: number;
   onClose: () => void;
 }
 
-export default function PdfViewer({ file, onClose }: Props): React.ReactElement {
+export default function PdfViewer({ file, original, page, onClose }: Props): React.ReactElement {
   const dialog = useRef<HTMLDialogElement>(null);
   const [canDisplay, setCanDisplay] = useState(navigator.pdfViewerEnabled === true);
+  const anchor = page ? '#page=' + page : '';
   const url = '/api/pdf?file=' + encodeURIComponent(file.path);
 
   useLayoutEffect(() => {
@@ -24,7 +27,7 @@ export default function PdfViewer({ file, onClose }: Props): React.ReactElement 
   // A browser can show an error inside its PDF frame without firing onError.
   // Keep the original file accessible independently of the embedded reader.
   const directLink = (
-    <a className="pdf-direct" href={officialPdfUrl(file)} target="_blank" rel="noreferrer">
+    <a className="pdf-direct" href={original ? original + anchor : officialPdfUrl(file)} target="_blank" rel="noreferrer">
       Open original PDF ↗
     </a>
   );
@@ -41,7 +44,7 @@ export default function PdfViewer({ file, onClose }: Props): React.ReactElement 
         <button onClick={onClose} aria-label="Close PDF" autoFocus><X /></button>
       </header>
       {canDisplay ? (
-        <iframe title={file.name} src={url + '&inline'} onError={() => setCanDisplay(false)} />
+        <iframe title={file.name} src={url + '&inline' + anchor} onError={() => setCanDisplay(false)} />
       ) : (
         <p>This PDF couldn’t be displayed here.<br />{directLink}</p>
       )}

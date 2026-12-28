@@ -282,8 +282,8 @@ test('production JavaScript and CSS remain within gzip budgets', async () => {
   );
 
   assert.ok(
-    javascriptBytes.reduce((total, bytes) => total + bytes, 0) < 100 * 1024,
-    'all production JavaScript stays below 100 KiB gzipped',
+    javascriptBytes.reduce((total, bytes) => total + bytes, 0) < 105 * 1024,
+    'all production JavaScript stays below 105 KiB gzipped',
   );
   assert.ok(
     cssBytes.reduce((total, bytes) => total + bytes, 0) < 10 * 1024,

@@ -23,6 +23,7 @@ function worker() {
         async delete(request) { return entries.delete(key(request)); },
         async add(request) {
           assert.equal(request.cache, 'reload');
+          assert.equal(request.redirect, 'error');
           entries.set(key(request), new Response(new URL(request.url).pathname));
         },
         async addAll(requests) { await Promise.all(requests.map(r => this.add(r))); },
@@ -30,7 +31,7 @@ function worker() {
     },
   };
   const self = {
-    location: { origin }, registration: {}, clients: { claim() {} }, skipWaiting() {},
+    location: { origin }, registration: {}, clients: { claim() {}, async matchAll() { return []; } }, skipWaiting() {},
     addEventListener(type, handler) { handlers[type] = handler; },
   };
   const env = { self, caches, URL, URLSearchParams, Request, Response, Headers, fetch: offline };
@@ -68,7 +69,7 @@ test('worker installs a versioned shell without accumulating URLs or deleting un
   await dispatch('activate');
   assert.ok(stores.has('another-app'));
   assert.ok(!stores.has('paripatra-v4-runtime'));
-  const shell = [...stores.values()].find(cache => cache.has(origin + '/'));
+  const shell = [...stores.values()].find(cache => cache.has(origin + '/news'));
   const size = shell.size;
   env.fetch = () => new Response('online');
   for (let i = 0; i < 50; i++) {
@@ -76,7 +77,7 @@ test('worker installs a versioned shell without accumulating URLs or deleting un
   }
   assert.equal(shell.size, size);
   env.fetch = offline;
-  assert.equal(await (await get('/?sort=latest', { mode: 'navigate' })).text(), '/');
+  assert.equal(await (await get('/?sort=latest', { mode: 'navigate' })).text(), '/news');
   assert.equal(await (await get('/faq', { mode: 'navigate' })).text(), '/faq.html');
   assert.equal(await get('/api/pdf?file=big'), undefined);
   assert.equal(await get('/unrelated'), undefined);
@@ -129,4 +130,56 @@ test('cursor eviction preserves first pages and search cache stays separate', as
   env.caches.open = async () => { throw new Error('quota'); };
   env.fetch = () => headlines();
   assert.equal((await get('/api/ipo')).status, 200);
+});
+
+test('offline navigation uses a direct shell and skips redirected responses', async () => {
+  const { dispatch, get, env, stores } = worker();
+  const { redirects, rewrites } = JSON.parse(await readFile('vercel.json', 'utf8'));
+  await dispatch('install');
+  const cache = [...stores.values()][0];
+  assert.ok(cache.has(origin + '/news'));
+  assert.ok(!cache.has(origin + '/'));
+  assert.ok(!redirects.some(rule => rule.source === '/news'));
+  assert.ok(rewrites.some(rule => rule.source === '/news' && rule.destination === '/index.html' && !rule.has));
+  env.fetch = () => new Response('outage', { status: 503 });
+  assert.equal(await (await get('/reports', { mode: 'navigate' })).text(), '/news');
+  env.fetch = offline;
+  cache.set(origin + '/news', { clone: () => ({ redirected: true }) });
+  assert.equal(await (await get('/reports', { mode: 'navigate' })).text(), '/offline.html');
+});
+
+test('first visit and subsequent refreshes keep report data available offline', async () => {
+  const { dispatch, get, env } = worker();
+  await dispatch('install');
+  env.self.clients.matchAll = async () => [{ url: origin + '/reports/' }];
+  env.fetch = () => Response.json([{ title: 'Initial' }]);
+  await dispatch('activate');
+  env.fetch = offline;
+  const path = '/data/reports.json';
+  assert.deepEqual(await (await get(path)).json(), [{ title: 'Initial' }]);
+  env.fetch = () => Response.json([{ title: 'Updated' }], { headers: { Date: new Date().toUTCString() } });
+  await get(path);
+  await get('/data/statistics.json');
+  for (let i = 0; i < 30; i++) await get('/api/updates?cursor=' + i);
+  env.fetch = () => new Response('outage', { status: 503 });
+  assert.deepEqual(await (await get(path)).json(), [{ title: 'Updated' }]);
+  env.fetch = offline;
+  for (const url of [path, '/data/statistics.json']) {
+    assert.deepEqual(await (await get(url)).json(), [{ title: 'Updated' }]);
+  }
+  assert.equal(await get('/data/other.json'), undefined);
+  assert.equal(await get(path + '?preview'), undefined);
+});
+
+test('precache hits use install keys even when module requests include Origin', async () => {
+  const { dispatch, get, env } = worker();
+  await dispatch('install');
+  const match = env.caches.match;
+  env.caches.match = async (request, options) => {
+    if (request.headers?.has('Origin')) return undefined; // Vary: Origin
+    return match(request, options);
+  };
+  const path = source.match(/"(\/assets\/main-[^"]+\.js)"/)[1];
+  const result = await get(path, { mode: 'cors', headers: new Headers({ Origin: origin }) });
+  assert.equal(await result.text(), path);
 });

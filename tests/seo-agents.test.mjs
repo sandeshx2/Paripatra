@@ -19,7 +19,7 @@ test('index.html carries SEO head tags, social cards and parseable JSON-LD', asy
   assert.match(html, /<title>Paripatra — Nepal Govt Notices, Loksewa, Tenders &amp; IPO News<\/title>/);
   assert.match(html, /<meta\s+name="description"[^>]*content="[^"]*Nepal government notices[^"]*"/s);
   assert.doesNotMatch(html, /name="keywords"/);
-  assert.match(html, /<link rel="canonical" href="%SITE_URL%\/" \/>/);
+  assert.match(html, /<link rel="canonical" href="%SITE_URL%\/news" \/>/);
   assert.match(html, /property="og:title"/);
   assert.match(html, /property="og:image" content="%SITE_URL%\/og-image\.png"/);
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
@@ -49,9 +49,9 @@ test('faq.html is a crawlable FAQ page at the clean /faq route', async () => {
   assert.equal(faq.match(/<meta\s+name="description"\s+content="([^"]+)"/)?.[1], faqPage.description);
   assert.doesNotMatch(faq, /name="robots" content="noindex/);
   assert.match(faq, /<h1>Frequently asked questions<\/h1>/);
-  assert.match(faq, /href="\/\?feed=loksewa"/, 'links the Loksewa feed');
-  assert.match(faq, /href="\/\?feed=ipo"/, 'links the IPO feed');
-  assert.match(faq, /href="\/\?department=Tender"/, 'links the tenders view');
+  assert.match(faq, /href="\/news\?feed=loksewa"/, 'links the Loksewa feed');
+  assert.match(faq, /href="\/news\?feed=ipo"/, 'links the IPO feed');
+  assert.match(faq, /href="\/news\?department=Tender"/, 'links the tenders view');
 
   // Keep search results in sync with the questions and answers readers see.
   const ldJson = faq.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
@@ -139,7 +139,7 @@ test('openapi.json is valid and documents every feed endpoint', async () => {
 test('manifest, headers and feed-frame hygiene hold', async () => {
   const manifest = JSON.parse(await read('public/manifest.webmanifest'));
   assert.equal(manifest.short_name, 'Paripatra');
-  assert.equal(manifest.start_url, '/');
+  assert.equal(manifest.start_url, '/news');
   const iconSizes = manifest.icons.map((icon) => icon.sizes);
   assert.ok(iconSizes.includes('192x192'), 'manifest declares a 192px icon');
   assert.ok(iconSizes.includes('512x512'), 'manifest declares a 512px icon');
@@ -212,21 +212,21 @@ test('runtime applyViewSeo maps each view to its canonical/title/robots', async 
 
     applyViewSeo('ipo', 'ipo');
     assert.match(globalThis.document.title, /IPO/);
-    assert.equal(canonical(), `${SITE_BASE}/?feed=ipo`);
+    assert.equal(canonical(), `${SITE_BASE}/news?feed=ipo`);
     assert.match(metaContent('robots'), /^index, follow/);
 
     applyViewSeo('latest', 'tender');
-    assert.equal(canonical(), `${SITE_BASE}/?department=Tender`);
+    assert.equal(canonical(), `${SITE_BASE}/news?department=Tender`);
 
     applyViewSeo('latest', 'loksewa');
-    assert.equal(canonical(), `${SITE_BASE}/?feed=loksewa`);
+    assert.equal(canonical(), `${SITE_BASE}/news?feed=loksewa`);
 
     applyViewSeo('top', 'all', 'calendar');
     assert.match(globalThis.document.title, /Nepali Calendar/);
     assert.equal(canonical(), `${SITE_BASE}/calander`);
 
     applyViewSeo('top', 'all');
-    assert.equal(canonical(), `${SITE_BASE}/`);
+    assert.equal(canonical(), `${SITE_BASE}/news`);
   } finally {
     delete globalThis.document;
   }
@@ -237,7 +237,7 @@ test('built dist output substitutes configured site URL and emits discovery file
   const escapedBase = expectedBase.replaceAll('.', '\\.');
   const distHtml = await read('dist/index.html');
   assert.doesNotMatch(distHtml, /%SITE_URL%/);
-  assert.match(distHtml, new RegExp(`<link rel="canonical" href="${escapedBase}/" />`));
+  assert.match(distHtml, new RegExp(`<link rel="canonical" href="${escapedBase}/news" />`));
   assert.match(
     distHtml,
     new RegExp(`property="og:image" content="${escapedBase}/og-image\\.png"`),
@@ -247,7 +247,7 @@ test('built dist output substitutes configured site URL and emits discovery file
   assert.match(distRobots, new RegExp(`Sitemap: ${escapedBase}/sitemap\\.xml`));
 
   const distSitemap = await read('dist/sitemap.xml');
-  assert.match(distSitemap, new RegExp(`<loc>${escapedBase}/</loc>`));
+  assert.match(distSitemap, new RegExp(`<loc>${escapedBase}/news</loc>`));
 
   const distCatalog = JSON.parse(await read('dist/.well-known/api-catalog'));
   assert.ok(Array.isArray(distCatalog.linkset));
@@ -265,10 +265,15 @@ test('feed rewrites serve matching HTML before JavaScript runs', async () => {
   const { rewrites, headers } = JSON.parse(await read('vercel.json'));
   assert.deepEqual(headers.find(rule => rule.source === '/api/(.*)').headers,
     [{ key: 'X-Robots-Tag', value: 'noindex' }]);
-  for (const page of SEO_PAGES.filter(page => page.path.startsWith('/?'))) {
-    const [[key, value]] = new URL(page.path, base).searchParams;
-    const route = rewrites.find(rule => rule.source === '/' &&
-      rule.has.some(match => match.type === 'query' && match.key === key && match.value === value));
+  for (const page of SEO_PAGES.filter(page => page.key !== 'home' && page.key !== 'faq')) {
+    const route = page.path.startsWith('/news?')
+      ? (() => {
+          const [[key, value]] = new URL(page.path, base).searchParams;
+          return rewrites.find(rule => rule.source === '/news' &&
+            rule.has?.some(match => match.type === 'query' && match.key === key && match.value === value));
+        })()
+      : rewrites.find(rule => rule.source === page.path);
+    assert.ok(route, `vercel.json rewrites ${page.path}`);
     const html = await read('dist' + route.destination);
     const title = page.title.replaceAll('&', '&amp;');
     assert.ok(html.includes(`<title>${title}</title>`));
@@ -280,5 +285,18 @@ test('feed rewrites serve matching HTML before JavaScript runs', async () => {
       [base + page.path]);
     assert.ok(html.includes(`property="og:url" content="${base}${page.path}"`));
     assert.match(html, /<script type="module"[^>]*src="\/assets\//);
+  }
+  const indexHtml = await read('index.html');
+  assert.match(indexHtml, /%SITE_URL%\/reports/, 'ItemList lists /reports');
+  assert.match(indexHtml, /%SITE_URL%\/calander/, 'ItemList lists /calander');
+});
+
+test('calendar aliases and trailing slashes resolve to the same built page', async () => {
+  const { rewrites } = JSON.parse(await read('vercel.json'));
+  for (const path of ['/calendar', '/calander', '/reports']) {
+    for (const suffix of ['', '/']) {
+      const route = rewrites.find(rule => rule.source === path + suffix);
+      assert.equal(route?.destination, path === '/reports' ? '/reports.html' : '/calendar.html');
+    }
   }
 });

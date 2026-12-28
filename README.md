@@ -1,6 +1,6 @@
 # <img src="public/favicon.svg" width="40" height="40" align="center" alt=""> Paripatra
 
-A news reader for Nepal government notices, Loksewa vacancies, tenders, and IPO/FPO news (React + TypeScript + Vite).
+A news reader for Nepal government notices, Loksewa vacancies, tenders, IPO/FPO news, and official reports (React + TypeScript + Vite).
 
 Live: https://paripatra.sandeshx2.com
 
@@ -20,6 +20,10 @@ npm run dev
 - `npm run test:unit` — run unit tests without building
 - `npm run test:build` — build and run `dist/` contract tests
 - `npm run test:perf` — run performance baseline tests (requires a build)
+
+## Reports
+
+Open `/reports` to search publications from Nepal Rastra Bank, the Ministry of Finance, and the National Statistics Office. The [reports guide](data/README.md) covers scheduled collection and adding verified statistics with PDF citations. After an online visit, the directory is available offline. Opening a PDF requires a connection.
 
 ## Install as an app (PWA)
 
