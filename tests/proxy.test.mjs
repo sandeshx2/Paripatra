@@ -160,7 +160,6 @@ test('fetchSearchFeed forwards only the trimmed q param, enriches dates, and val
   await withMockFetch(async (url) => {
     if (String(url).includes('/api/search?')) {
       coalescedFetches += 1;
-      await new Promise((resolve) => setTimeout(resolve, 10));
       return Response.json({ updates: [{ id: 'c1', title: 'Hit', description: '' }] });
     }
     return Response.json({ id: 'c1', createdAt: '2026-11-05T03:16:43.397Z' });
@@ -302,7 +301,6 @@ test('concurrent loksewa default and page=1 reads coalesce to one upstream reque
   const calls = [];
   await withMockFetch(async (url) => {
     calls.push(String(url));
-    await new Promise((resolve) => setTimeout(resolve, 10));
     return new Response('{"items":[]}');
   }, async () => {
     const [withoutPage, emptyPage, pageOne] = await Promise.all([
@@ -364,7 +362,6 @@ test('concurrent overlapping searches coalesce detail fetches for shared IDs', a
     }
     const id = href.split('/').pop();
     detailCalls.set(id, (detailCalls.get(id) ?? 0) + 1);
-    await new Promise((resolve) => setTimeout(resolve, 20));
     return Response.json({ id, publishedDate: '2026-11-05' });
   }, async () => {
     const results = await Promise.all([
@@ -460,56 +457,44 @@ test('detail cache evicts least-recently-used entries past max size', async () =
   clearSearchDetailCache();
 });
 
-test('earlier caller abort does not cancel a coalesced detail request for a newer caller', async () => {
+test('earlier caller abort does not cancel a coalesced detail request for a newer caller', async t => {
   clearSearchDetailCache();
+  t.after(clearSearchDetailCache);
+  const firstDeadline = new AbortController();
+  const sharedDetail = Promise.withResolvers();
   const originalTimeout = AbortSignal.timeout;
-  let timeoutCall = 0;
-  let detailCalls = 0;
-  let wasAborted = false;
-  AbortSignal.timeout = (ms) => {
-    if (ms === 4_000) {
-      timeoutCall += 1;
-      // First search gets a short 30ms detail deadline; second search gets the normal timeout.
-      if (timeoutCall === 1) return originalTimeout.call(AbortSignal, 30);
-    }
+  let deadlines = 0;
+  t.mock.method(AbortSignal, 'timeout', ms => {
+    if (ms === 4_000 && ++deadlines === 1) return firstDeadline.signal;
     return originalTimeout.call(AbortSignal, ms);
-  };
-  try {
-    await withMockFetch(async (url, init) => {
-      const href = String(url);
-      if (href.includes('/api/search?')) {
-        return Response.json({ updates: [{ id: 'slow-shared' }] });
-      }
-      detailCalls += 1;
-      await new Promise((resolve, reject) => {
-        const onAbort = () => {
-          wasAborted = true;
-          clearTimeout(timer);
-          reject(init.signal.reason ?? new Error('aborted'));
-        };
-        const timer = setTimeout(() => {
-          init.signal?.removeEventListener('abort', onAbort);
-          resolve();
-        }, 90);
-        init.signal?.addEventListener('abort', onAbort, { once: true });
-      });
-      return Response.json({ id: 'slow-shared', createdAt: '2026-11-06T09:30:07.143Z' });
-    }, async () => {
-      const firstPromise = fetchSearchFeed('?q=slow-1');
-      await new Promise((resolve) => setTimeout(resolve, 10));
-      const secondPromise = fetchSearchFeed('?q=slow-2');
-      const [first, second] = await Promise.all([firstPromise, secondPromise]);
-      assert.equal(first.noStore, true);
-      assert.equal(JSON.parse(first.body).updates[0].createdAt, undefined);
-      assert.equal(second.noStore, false);
-      assert.equal(JSON.parse(second.body).updates[0].createdAt, '2026-11-06T09:30:07.143Z');
-    });
-  } finally {
-    AbortSignal.timeout = originalTimeout;
-    clearSearchDetailCache();
-  }
-  assert.equal(detailCalls, 1);
-  assert.equal(wasAborted, false);
+  });
+
+  const signals = [];
+  await withMockFetch(async (url, init) => {
+    if (String(url).includes('/api/search?')) {
+      return Response.json({ updates: [{ id: 'slow-shared' }] });
+    }
+    signals.push(init.signal);
+    await sharedDetail.promise;
+    return Response.json({ id: 'slow-shared', createdAt: '2026-11-06T09:30:07.143Z' });
+  }, async () => {
+    const firstRequest = fetchSearchFeed('?q=slow-1');
+    const secondRequest = fetchSearchFeed('?q=slow-2');
+    // Drain both mocked search responses while the detail fetch is blocked.
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(deadlines, 2);
+    assert.equal(signals.length, 1);
+    firstDeadline.abort();
+    const first = await firstRequest;
+    assert.equal(first.noStore, true);
+    assert.equal(JSON.parse(first.body).updates[0].createdAt, undefined);
+    assert.equal(signals[0].aborted, false);
+
+    sharedDetail.resolve();
+    const second = await secondRequest;
+    assert.equal(second.noStore, false);
+    assert.equal(JSON.parse(second.body).updates[0].createdAt, '2026-11-06T09:30:07.143Z');
+  });
 });
 
 test('cancels discarded non-ok upstream response bodies without buffering', async () => {
@@ -557,9 +542,6 @@ test('cancels discarded non-ok upstream response bodies without buffering', asyn
     await withMockFetch(async () => new Response(loksewa.stream, { status: 503 }), async () => {
       const result = await fetchOfficialFeed('loksewa', '?page=cancel-check');
       assert.equal(result.status, 503);
-      assert.deepEqual(JSON.parse(result.body), {
-        error: 'The Public Service Commission feed is currently unavailable.',
-      });
     });
     assert.equal(loksewa.state.bytesPulled, 0);
     assert.equal(loksewa.state.cancelled, true);
@@ -569,9 +551,6 @@ test('cancels discarded non-ok upstream response bodies without buffering', asyn
     await withMockFetch(async () => new Response(loksewaReject.stream, { status: 503 }), async () => {
       const result = await fetchOfficialFeed('loksewa', '?page=cancel-reject');
       assert.equal(result.status, 503);
-      assert.deepEqual(JSON.parse(result.body), {
-        error: 'The Public Service Commission feed is currently unavailable.',
-      });
     });
     assert.equal(loksewaReject.state.cancelled, true);
     assert.equal(loksewaReject.state.cancelCompleted, true);

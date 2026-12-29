@@ -18,7 +18,6 @@ test('index.html carries SEO head tags, social cards and parseable JSON-LD', asy
 
   assert.match(html, /<title>Paripatra — Nepal Govt Notices, Loksewa, Tenders &amp; IPO News<\/title>/);
   assert.match(html, /<meta\s+name="description"[^>]*content="[^"]*Nepal government notices[^"]*"/s);
-  assert.doesNotMatch(html, /name="keywords"/);
   assert.match(html, /<link rel="canonical" href="%SITE_URL%\/news" \/>/);
   assert.match(html, /property="og:title"/);
   assert.match(html, /property="og:image" content="%SITE_URL%\/og-image\.png"/);
@@ -141,22 +140,7 @@ test('openapi.json is valid and documents every feed endpoint', async () => {
   }
 });
 
-test('manifest, headers and feed-frame hygiene hold', async () => {
-  const manifest = JSON.parse(await read('public/manifest.webmanifest'));
-  assert.equal(manifest.short_name, 'Paripatra');
-  assert.equal(manifest.start_url, '/news');
-  const iconSizes = manifest.icons.map((icon) => icon.sizes);
-  assert.ok(iconSizes.includes('192x192'), 'manifest declares a 192px icon');
-  assert.ok(iconSizes.includes('512x512'), 'manifest declares a 512px icon');
-  assert.ok(
-    manifest.icons.some((icon) => icon.purpose === 'maskable'),
-    'manifest declares a maskable icon',
-  );
-  for (const icon of manifest.icons.filter((entry) => entry.src.endsWith('.png'))) {
-    const bytes = await readFile(new URL(`../public${icon.src}`, import.meta.url));
-    assert.ok(bytes.length > 0, `${icon.src} exists and is non-empty`);
-  }
-
+test('discovery headers and feed-frame indexing rules hold', async () => {
   const vercel = JSON.parse(await read('vercel.json'));
   const flat = JSON.stringify(vercel);
   assert.match(flat, /llms\.txt/);

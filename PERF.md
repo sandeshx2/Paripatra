@@ -70,8 +70,7 @@ The app previously requested the Material Symbols variable font with
 returned a WOFF2 font with `Content-Length: 1,146,960` bytes. The icons now use
 tree-shaken inline SVG components from the already installed `lucide-react`
 package, and the Material Symbols stylesheet has been removed. The production
-test scans both generated HTML entries and all JavaScript/CSS assets for that
-font request or class. This is a resource-size measurement; no browser trace
+tests check for bundled font files and unmanaged remote assets in CSS. This is a resource-size measurement; no browser trace
 was available to quantify its exact effect on LCP. The main JS entry grew by
 about 2.90 kB gzip versus baseline; the removed WOFF2 is about 395 times larger
 than that increase.
@@ -215,7 +214,7 @@ loaded machine (the deterministic evaluator/history tests still run).
 
 `npm test` builds the production assets, checks date and normalization behavior,
 formatter reuse, recovered error status, request timeout behavior, combined-feed
-readiness, the generated font references, and compressed asset budgets.
+readiness, bundled fonts, and compressed asset budgets.
 `perf:bench` reports current-source elapsed timings without a machine-specific
 threshold. No browser, Lighthouse, or RUM measurement is configured in this
 project.

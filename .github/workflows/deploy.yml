@@ -28,15 +28,16 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --prefer-offline --no-audit
 
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Build and run test suite
+      - name: Typecheck, build and run test suite
         env:
           PERF_SKIP_REAL: '1'
-        run: npm test
+        run: |
+          npm run typecheck &
+          typecheck=$!
+          npm test
+          wait "$typecheck"
 
   deploy-vercel:
     name: Deploy to Vercel

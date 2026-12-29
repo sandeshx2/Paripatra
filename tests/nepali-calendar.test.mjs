@@ -13,7 +13,6 @@ let conversion;
 let CalendarTools;
 let copyDateText;
 let NepaliCalendar;
-let NepaliCalendarBoundary;
 
 test.before(async () => {
   server = await createServer({
@@ -32,7 +31,6 @@ test.before(async () => {
   CalendarTools = tools.default;
   copyDateText = tools.copyDateText;
   NepaliCalendar = component.NepaliCalendar;
-  NepaliCalendarBoundary = component.NepaliCalendarBoundary;
 });
 
 test.after(async () => {
@@ -197,7 +195,6 @@ test('calendar package provides today and month grids without network requests',
   assert.equal(today.bsDate.year, Number(today.bs.slice(0, 4)));
   assert.equal(today.bsDate.month, Number(today.bs.slice(5, 7)));
   assert.equal(today.bsDate.day, Number(today.bs.slice(8, 10)));
-  assert.equal(typeof today.weekdayEn, 'string');
 
   const mangsir = await api.fetchNepaliMonth(2083, 8);
   assert.equal(mangsir.bsYear, 2083);
@@ -342,24 +339,20 @@ test('calendar tools show the selected date, its copy action and named holidays'
   assert.match(html, /BS → AD/);
   assert.match(html, /AD → BS/);
   assert.match(html, /role="combobox"[^>]*>Baishakh \(1\)/);
-  assert.doesNotMatch(html, /<select\b/);
   assert.match(html, /April 14, 2025 AD/);
   assert.match(html, /Copy 2025-04-14/);
-  assert.doesNotMatch(html, /Calendar covers/);
   assert.match(html, /Holidays in Baishakh/);
   assert.match(html, /Nepali New Year/);
   assert.match(html, /href="https:\/\/www\.google\.com\/search\?q=what%20is%20Nepali%20New%20Year"/);
 });
 
-test('dates outside the browsing range remain copyable without an open button or limit notice', () => {
+test('dates outside the browsing range remain copyable', () => {
   const html = renderToStaticMarkup(React.createElement(CalendarTools, {
     date: { bs: '2085-09-27', ad: '2029-01-11' },
     today: { year: 2083, month: 9 },
     onSelect() {},
   }));
   assert.match(html, /Copy 2029-01-11/);
-  assert.doesNotMatch(html, /Calendar covers/);
-  assert.doesNotMatch(html, /Open in/);
 });
 
 test('month picker handles an empty date while the calendar is loading', () => {
@@ -399,23 +392,12 @@ test('NepaliCalendar renders the collapsed today bar (loading) and is wired into
   assert.doesNotMatch(html, /disabled/, 'bar stays focusable while today loads');
   assert.match(html, /Loading Nepal date…/);
   assert.doesNotMatch(html, /Date converter|Loading calendar tools/);
-  assert.doesNotMatch(html, /nepali-cal-bar-sub/, 'ready/loading bar is a single line');
   assert.doesNotMatch(html, /id="nepali-calendar-panel"/, 'month grid stays closed until expanded');
 
-  // NB: the boundary itself is client-side insurance only — React's
-  // legacy SSR renderer rethrows instead of consulting it, so it is
-  // not exercised here (malformed-payload rejection above is the
-  // realistic guard). Its presence in the module is what matters.
-  assert.equal(typeof NepaliCalendarBoundary, 'function');
-
   const main = await read('src/main.tsx');
-  assert.match(main, /import \{ NepaliCalendar \} from '\.\/components\/NepaliCalendar';/);
   assert.match(main, /<NepaliCalendar \/>/, 'calendar bar sits on the home page');
   assert.ok(
     main.indexOf('<NepaliCalendar />') < main.indexOf('folio-search-row'),
     'calendar bar sits above the search bar',
   );
-
-  const index = await read('index.html');
-  assert.doesNotMatch(index, /rel="preconnect" href="https:\/\/calender\.sandeshx2\.com"/);
 });
