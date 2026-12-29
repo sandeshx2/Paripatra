@@ -114,7 +114,10 @@ test('HTML entries use display=swap with preconnects, no CSS @import, and no rem
   const entries = {
     'index.html': await read('index.html'),
     'faq.html': await read('faq.html'),
+    'tools.html': await read('tools.html'),
+    'public/404.html': await read('public/404.html'),
   };
+  const googleFontUrls = new Set();
 
   for (const [file, html] of Object.entries(entries)) {
     const stylesheetTags = [...html.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*>/gi)];
@@ -141,6 +144,7 @@ test('HTML entries use display=swap with preconnects, no CSS @import, and no rem
         `${file} preconnects to the remote stylesheet origin ${origin}`,
       );
       if (origin === 'https://fonts.googleapis.com') {
+        googleFontUrls.add(href);
         assert.match(
           html,
           /<link\b[^>]*rel=["']preconnect["'][^>]*href=["']https:\/\/fonts\.gstatic\.com["']/i,
@@ -155,6 +159,7 @@ test('HTML entries use display=swap with preconnects, no CSS @import, and no rem
       `${file} must not add render-blocking third-party scripts`,
     );
   }
+  assert.equal(googleFontUrls.size, 1, 'all HTML entries share one Google Fonts CSS URL');
 
   const sourceCss = await read('src/styles.css');
   assert.doesNotMatch(sourceCss, /@import\b/i, 'no serialising CSS @import');
