@@ -67,10 +67,11 @@ html:has(.pdf-reader[open]) { overflow: hidden; }
 .pdf-reader svg { width: 19px; }
 .pdf-reader button:hover,
 .pdf-reader header a:hover { background: var(--surface-container-high); }
+.pdf-reader header a:hover { color: var(--link-hover); }
 
 .pdf-reader p { margin: auto; padding: 20px; text-align: center; }
 .pdf-reader p a { color: var(--primary); }
-.pdf-reader p a:hover { color: color-mix(in srgb, var(--primary) 75%, black); }
+.pdf-reader p a:hover { color: var(--link-hover); }
 
 @media (max-width: 640px) {
   .pdf-reader { width: 100%; height: 100dvh; border: 0; border-radius: 0; }

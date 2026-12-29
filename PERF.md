@@ -218,3 +218,11 @@ readiness, bundled fonts, and compressed asset budgets.
 `perf:bench` reports current-source elapsed timings without a machine-specific
 threshold. No browser, Lighthouse, or RUM measurement is configured in this
 project.
+
+### Tools scrollbars and calendar icons
+
+Bundling the tools converter with Simple Scrollbar and updating the calendar
+and feed brought total gzipped JavaScript from 117,949 to 121,294 bytes and
+CSS from 8,292 to 8,615 bytes. The main entry grew by 152 bytes. The local
+baseline was refreshed after checking the existing 120 KiB JavaScript and
+8.5 KiB CSS limits. The CSS budget has 89 bytes left.

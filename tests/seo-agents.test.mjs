@@ -293,6 +293,7 @@ test('calendar aliases and trailing slashes resolve to the same built page', asy
   assert.match(tools, /theme === 'dark' \|\| theme === 'light'/, 'tools.html ignores invalid stored theme values');
   assert.match(tools, /aria-controls/, 'tools.html unit pickers reference their listbox');
   assert.match(tools, /event\.key === 'Escape' && !list\.hidden/, 'tools.html ignores Escape when closed');
+  assert.match(tools, /option\.value === unit/, "unit selection survives translated option labels");
   const notFound = await read('public/404.html');
   assert.match(notFound, /src="\/404-himalaya\.webp" width="1280" height="400"/, '404 image dimensions match optimized asset');
   const main = await read('src/main.tsx');

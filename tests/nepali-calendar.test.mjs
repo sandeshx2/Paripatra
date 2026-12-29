@@ -336,8 +336,9 @@ test('calendar tools show the selected date, its copy action and named holidays'
   const html = renderToStaticMarkup(React.createElement(CalendarTools, {
     date, today: { year: 2083, month: 9 }, month: { monthEn: 'Baishakh', weeks: [[null, date]] }, onSelect() {},
   }));
-  assert.match(html, /BS → AD/);
-  assert.match(html, /AD → BS/);
+  assert.match(html, /aria-label="BS to AD"/);
+  assert.match(html, /aria-label="AD to BS"/);
+  assert.match(html, /class="lucide lucide-arrow-right/);
   assert.match(html, /role="combobox"[^>]*>Baishakh \(1\)/);
   assert.match(html, /April 14, 2025 AD/);
   assert.match(html, /Copy 2025-04-14/);

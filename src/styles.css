@@ -1,5 +1,6 @@
 :root {
   --primary: #7B001F;
+  --link-hover: #1D4ED8;
   --rc-up: #00695c;
   --cal-holiday: #C81E1E;
   --cal-ausi: #1D4ED8;
@@ -53,6 +54,7 @@
 html.dark,
 html[data-theme='dark'] {
   --primary: #FFB3B5;
+  --link-hover: #60A5FA;
   --rc-up: #63ddc1;
   --brand-mark: #FFF;
   --cal-holiday: #FF5252;
@@ -351,13 +353,13 @@ a {
   transition: color var(--ease-state);
 }
 
-/* Hovering darkens the link text itself. */
+a:hover,
 a.story-action-link:hover {
-  color: color-mix(in srgb, var(--primary) 75%, black);
+  color: var(--link-hover);
 }
 
 .folio-footer a:hover {
-  color: color-mix(in srgb, var(--on-surface) 75%, black);
+  color: var(--link-hover);
 }
 
 .topbar-utilities {
@@ -1323,7 +1325,7 @@ html:has(.calendar-page) {
 }
 
 .nepali-cal-detail-holiday-link:hover {
-  color: color-mix(in srgb, var(--cal-holiday) 94%, black);
+  color: var(--link-hover);
 }
 
 .nepali-cal-detail-holiday-link:focus-visible {
@@ -1567,7 +1569,7 @@ button.story-action-link {
 }
 
 button.story-action-link:hover {
-  color: color-mix(in srgb, var(--badge-ink) 75%, black);
+  color: var(--link-hover);
 }
 
 .story-action-link {

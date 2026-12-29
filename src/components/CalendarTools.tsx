@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type SubmitEvent } from 'react';
-import { CalendarRange, Check, Copy, Search } from 'lucide-react';
+import { ArrowRight, CalendarRange, Check, Copy, Search } from 'lucide-react';
 import { FeedSelect } from './FeedSelect';
 import { convertCalendarDate, dateFromFields, type CalendarSystem } from '../calendar-conversion';
 import {
@@ -187,8 +187,12 @@ export default function CalendarTools({ date, today, month, monthLoading, onSele
         <div className="converter-row">
           <h2>Date converter</h2>
           <div role="group" aria-label="Conversion direction" className="converter-direction">
-            <button type="button" aria-pressed={source === 'bs'} onClick={() => setSource('bs')}>BS → AD</button>
-            <button type="button" aria-pressed={source === 'ad'} onClick={() => setSource('ad')}>AD → BS</button>
+            <button type="button" aria-pressed={source === 'bs'} aria-label="BS to AD" onClick={() => setSource('bs')}>
+              BS <ArrowRight className="ui-icon" aria-hidden="true" /> AD
+            </button>
+            <button type="button" aria-pressed={source === 'ad'} aria-label="AD to BS" onClick={() => setSource('ad')}>
+              AD <ArrowRight className="ui-icon" aria-hidden="true" /> BS
+            </button>
           </div>
         </div>
         <div className="converter-fields">

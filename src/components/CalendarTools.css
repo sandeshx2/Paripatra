@@ -34,6 +34,9 @@
 }
 
 .converter-direction button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 4px 10px;
   border: none;
   border-radius: inherit;
@@ -42,6 +45,10 @@
   font-size: 13px;
   line-height: 21px;
   font-weight: 600;
+}
+
+.converter-direction button .ui-icon {
+  font-size: 14px;
 }
 
 .converter-direction button[aria-pressed='true'] {
@@ -183,8 +190,8 @@
 }
 
 .month-holiday-row .icon-circle-btn:hover {
-  background: color-mix(in srgb, #3b82f6 14%, transparent);
-  color: #3b82f6;
+  background: color-mix(in srgb, var(--link-hover) 14%, transparent);
+  color: var(--link-hover);
 }
 
 .month-holiday-row .icon-circle-btn .ui-icon {

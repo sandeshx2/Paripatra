@@ -204,7 +204,8 @@ function isViewReady(feed: PrimaryFeed, topic: TopicFilter, slices: FeedSlices):
 function resolveViewState(feed: PrimaryFeed, topic: TopicFilter, slices: FeedSlices) {
   const sources = sliceKeys(feed, topic).map(key => slices[key]);
   let stories = sources[0].stories;
-  if (sources.length > 1) {
+  // Keep fast IPO responses out of the combined feed until government news settles.
+  if (sources.length > 1 && slices.gov.attempted) {
     stories = sortStories(dedupeStories([...stories, ...sources[1].stories]), feed);
   } else if (topic === 'government' || topic === 'tender') {
     stories = sortStories(stories.filter(story => story.topic === topic), feed);
@@ -1000,6 +1001,13 @@ function App() {
     });
   }, [displayedView.feed, displayedView.topic, switchPhase, visibleStories]);
 
+  const sourceGroup =
+    activeSection === 'reports'
+      ? 'reports'
+      : displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
+        ? 'ipo'
+        : 'news';
+
   const brandLink = (
     <a
       className="folio-brand"
@@ -1354,10 +1362,15 @@ function App() {
           </div>
 
           <footer className="folio-footer">
-            <span className="folio-footer-sources">
-              {activeSection === 'reports' ? (
+            {/* Translators can replace text nodes between links. Remount the source
+                group when its contents change so React removes the intact span. */}
+            <span
+              key={sourceGroup}
+              className="folio-footer-sources"
+            >
+              {sourceGroup === 'reports' ? (
                 'Reports from NRB, the Ministry of Finance and NSO'
-              ) : displayedView.feed === 'ipo' || displayedView.topic === 'ipo' ? (
+              ) : sourceGroup === 'ipo' ? (
                 <>
                   Source:{' '}
                   <a href={SHARESANSAR_IPO_URL} target="_blank" rel="noreferrer">

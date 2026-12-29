@@ -7,15 +7,15 @@ import {
 } from '../src/feed-readiness.ts';
 import { FEED_REQUEST_TIMEOUT_MS, withFeedRequestTimeout } from '../src/feed-request.ts';
 
-test('isCombinedFeedReady satisfies full truth table', () => {
+test('combined feed waits for the government attempt even when IPO stories arrive first', () => {
   const cases = [
     { hasStories: false, govAttempted: false, ipoAttempted: false, expected: false },
     { hasStories: false, govAttempted: true, ipoAttempted: false, expected: false },
     { hasStories: false, govAttempted: false, ipoAttempted: true, expected: false },
     { hasStories: false, govAttempted: true, ipoAttempted: true, expected: true },
-    { hasStories: true, govAttempted: false, ipoAttempted: false, expected: true },
+    { hasStories: true, govAttempted: false, ipoAttempted: false, expected: false },
     { hasStories: true, govAttempted: true, ipoAttempted: false, expected: true },
-    { hasStories: true, govAttempted: false, ipoAttempted: true, expected: true },
+    { hasStories: true, govAttempted: false, ipoAttempted: true, expected: false },
     { hasStories: true, govAttempted: true, ipoAttempted: true, expected: true },
   ];
 

@@ -9,7 +9,7 @@ export function isCombinedFeedReady({
   govAttempted: boolean;
   ipoAttempted: boolean;
 }): boolean {
-  return hasStories || (govAttempted && ipoAttempted);
+  return govAttempted && (hasStories || ipoAttempted);
 }
 
 export function resolveReadyFeedStatus(

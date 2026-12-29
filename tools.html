@@ -27,12 +27,20 @@
       @media (forced-colors: none) {
         :root { --scroll-thumb: light-dark(#898d94, #77777c); }
         @supports not selector(::-webkit-scrollbar) {
-          * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+          :root, .options { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+          :root.scrolling, .options.scrolling { scrollbar-color: var(--scroll-thumb) transparent; }
         }
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 8px; }
-        ::-webkit-scrollbar-thumb:hover { background: light-dark(#60646b, #a3a3a8); }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-thumb { background: transparent; }
+        .scrolling::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 4px; }
       }
+      .options.ss-container { overflow: hidden; }
+      .options .ss-content { width: 100%; scrollbar-width: none; overscroll-behavior: contain; }
+      .unit .options.ss-container .ss-scroll {
+        position: absolute; right: 0 !important; width: 12px; opacity: 0; transition: none;
+        background: var(--scroll-thumb); background-clip: content-box; border: 4px solid transparent;
+      }
+      .unit .options.ss-container.scrolling .ss-scroll { opacity: 1; }
       :root {
         color-scheme: light;
         --surface: #f7f9fb;
@@ -41,6 +49,7 @@
         --muted: #565c62;
         --line: #dce0e4;
         --accent: #7b001f;
+        --link-hover: #1d4ed8;
         --display: 'Wix Madefor Display', sans-serif;
       }
       .dark {
@@ -51,6 +60,7 @@
         --muted: #bebebe;
         --line: #383838;
         --accent: #ffb3b5;
+        --link-hover: #60a5fa;
       }
       * { box-sizing: border-box; }
       body {
@@ -73,7 +83,8 @@
       .dark img { filter: brightness(0) invert(1); }
       nav, footer { color: var(--muted); font-size: 14px; font-weight: 500; gap: 20px; }
       nav a, footer a { padding: 12px 0; }
-      a:hover, summary:hover, [aria-current] { color: var(--accent); }
+      a:hover, summary:hover { color: var(--link-hover); }
+      [aria-current] { color: var(--accent); }
       :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
       h1 { margin: 40px 0 24px; font: 700 36px/1.15 var(--display); letter-spacing: -.04em; }
       h2 { margin: 0 0 22px; font: 600 22px var(--display); letter-spacing: -.025em; }
@@ -111,11 +122,27 @@
       .options button:hover, .options button:focus-visible { background: var(--surface); }
       .options button:focus-visible { outline-offset: -2px; }
       .options [aria-selected=true] { font-weight: 600; }
-      .options [aria-selected=true]::after { content: '✓'; color: var(--accent); }
+      .options [aria-selected=false] svg { display: none; }
       @media (max-width: 360px) { .unit > button { min-width: 108px; font-size: 13px; } }
       details { border-top: 1px solid var(--line); margin-top: 22px; }
-      summary { padding-top: 16px; cursor: default; font-weight: 500; }
-      .pair { margin-top: 10px; color: var(--muted); font-size: 14px; }
+      summary { padding-top: 16px; cursor: pointer; font-weight: 500; }
+      .values { margin-top: 8px; }
+      .equivalents + .equivalents { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+      .pair { padding: 7px 0; color: var(--muted); font-size: 14px; }
+      details, section { scroll-margin-top: 16px; }
+      @media (prefers-reduced-motion: no-preference) {
+        details[open] .values { animation: reveal 180ms ease-out; }
+        details::details-content {
+          interpolate-size: allow-keywords;
+          overflow: clip;
+          height: 0;
+          opacity: 0;
+          transition: height 260ms ease-in-out, opacity 180ms ease-out,
+                      content-visibility 260ms allow-discrete;
+        }
+        details[open]::details-content { height: auto; opacity: 1; transition: none; }
+      }
+      @keyframes reveal { from { opacity: 0; transform: translateY(-5px); } }
       .pair span { text-align: right; overflow-wrap: anywhere; color: var(--ink); font-variant-numeric: tabular-nums; }
       footer { margin-top: 20px; gap: 12px; }
       @media (max-width: 480px) {
@@ -144,8 +171,8 @@
       <noscript>Enable JavaScript to convert numbers and land areas.</noscript>
     </main>
     <footer>
-      <a href="/calendar">BS / AD date converter →</a>
-      <a href="https://www.giwmscdnone.gov.np/media/app/public/54/posts/1711001516_6.pdf#page=16">Land conversion table (PDF) ↗</a>
+      <a href="/calendar">BS / AD date converter</a>
+      <a href="https://www.giwmscdnone.gov.np/media/app/public/54/posts/1711001516_6.pdf#page=16">Land conversion table (PDF)</a>
     </footer>
     <template>
       <label>From</label>
@@ -182,7 +209,27 @@
         <div class="values"></div>
       </details>
     </template>
-    <script>
+    <template id="unit-check">
+      <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+    </template>
+    <script type="module">
+      import SimpleScrollbar from 'simple-scrollbar';
+      import 'simple-scrollbar/simple-scrollbar.css';
+
+      const idleTimers = new WeakMap();
+      const scrollArea = target => target === document ? document.documentElement : target.closest('.options');
+      document.addEventListener('scrollend', event => {
+        scrollArea(event.target)?.classList.remove('scrolling');
+      }, true);
+      document.addEventListener('scroll', event => {
+        const area = scrollArea(event.target);
+        if (!area) return;
+        area.classList.add('scrolling');
+        if ('onscrollend' in document) return;
+        clearTimeout(idleTimers.get(area));
+        idleTimers.set(area, setTimeout(() => area.classList.remove('scrolling'), 100));
+      }, true);
+
       const format = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 12 });
       const southAsian = new Intl.NumberFormat('en-IN', { maximumSignificantDigits: 12 });
       function unitPicker(root, units, initial, label, listId, change) {
@@ -196,8 +243,9 @@
           const option = document.createElement('button');
           option.type = 'button';
           option.role = 'option';
+          option.value = unit;
           option.tabIndex = -1;
-          option.textContent = unit;
+          option.append(unit, document.getElementById('unit-check').content.firstElementChild.cloneNode(true));
           option.onclick = () => {
             select(unit);
             close();
@@ -211,12 +259,13 @@
           trigger.value = unit;
           trigger.querySelector('span').textContent = unit;
           trigger.setAttribute('aria-label', label + ', ' + unit);
-          for (const option of options) option.setAttribute('aria-selected', String(option.textContent === unit));
+          for (const option of options) option.setAttribute('aria-selected', String(option.value === unit));
         }
         function close() {
           list.hidden = true;
           trigger.setAttribute('aria-expanded', 'false');
         }
+        let scrollbar;
         function show() {
           const rect = trigger.getBoundingClientRect();
           const below = innerHeight - rect.bottom;
@@ -224,6 +273,11 @@
           list.classList.toggle('above', above);
           list.style.maxHeight = Math.min(340, (above ? rect.top : below) - 16) + 'px';
           list.hidden = false;
+          if (!matchMedia('(forced-colors: active)').matches) {
+            list.style.height = list.style.maxHeight;
+            scrollbar ??= new SimpleScrollbar(list);
+            scrollbar.moveBar();
+          }
           trigger.setAttribute('aria-expanded', 'true');
           list.querySelector('[aria-selected=true]').focus({ preventScroll: true });
           list.querySelector('[aria-selected=true]').scrollIntoView({block: 'nearest'});
@@ -261,18 +315,34 @@
         const [source, target] = section.querySelectorAll('.unit');
         const from = unitPicker(source, units, start, 'From unit', id + '-from-units', update);
         const to = unitPicker(target, units, end, 'To unit', id + '-to-units', update);
+        const details = section.querySelector('details');
+        details.addEventListener('toggle', () => {
+          const target = details.open ? details : section;
+          target.scrollIntoView({
+            block: 'start',
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+          });
+        });
         const [sourceLabel, targetLabel] = section.querySelectorAll('label');
         input.id = sourceLabel.htmlFor = id + '-value';
         output.id = targetLabel.htmlFor = id + '-result';
         output.htmlFor = input.id;
         const values = section.querySelector('.values');
-        function row(name, value) {
+        function group(label) {
+          const container = document.createElement('div');
+          container.className = 'equivalents';
+          container.setAttribute('role', 'group');
+          container.setAttribute('aria-label', label);
+          values.append(container);
+          return container;
+        }
+        function row(container, name, value) {
           const line = document.createElement('div');
           line.className = 'pair';
           const number = document.createElement('span');
           number.textContent = value;
           line.append(name, number);
-          values.append(line);
+          container.append(line);
         }
         function update() {
           const raw = input.value.trim().replace(/[०-९]/g, digit => '०१२३४५६७८९'.indexOf(digit));
@@ -286,8 +356,21 @@
           }
           input.removeAttribute('aria-invalid');
           output.value = format.format(base / units[to.value]);
-          if (id === 'numbers') row('Nepali grouping', southAsian.format(base));
-          for (const [name, factor] of Object.entries(units)) row(name, format.format(base / factor));
+          const numbers = id === 'numbers';
+          if (numbers) {
+            const formats = group('Digit grouping');
+            row(formats, 'Nepali grouping', southAsian.format(base));
+            row(formats, 'International grouping', format.format(base));
+          }
+          const groups = numbers
+            ? { Thousand: 'South Asian units', Million: 'International units' }
+            : { Bigha: 'Terai units', Ropani: 'Hill units', 'Square feet': 'Standard area units' };
+          let container;
+          for (const [name, factor] of Object.entries(units)) {
+            if (name === 'Ones (1)') continue;
+            if (groups[name]) container = group(groups[name]);
+            row(container, name, format.format(base / factor));
+          }
         }
         section.addEventListener('input', update);
         section.querySelector('.swap').onclick = () => {
@@ -298,7 +381,7 @@
       }
 
       converter('numbers', {
-        Number: 1, Thousand: 1e3, Lakh: 1e5, 'Crore (Cr)': 1e7, Arab: 1e9, Kharab: 1e11,
+        'Ones (1)': 1, Thousand: 1e3, Lakh: 1e5, 'Crore (Cr)': 1e7, Arab: 1e9, Kharab: 1e11,
         Million: 1e6, Billion: 1e9, Trillion: 1e12,
       }, 'Crore (Cr)', 'Million');
 

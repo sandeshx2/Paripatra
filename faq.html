@@ -160,21 +160,23 @@
       :root {
         color-scheme: light;
         --primary: #7B001F;
+        --link-hover: #1D4ED8;
         --surface: #F7F9FB;
         --on-surface: #191C1E;
         --on-surface-variant: #594141;
         --nav-link: #474747;
-        --nav-hover: var(--on-surface);
+        --nav-hover: var(--link-hover);
         --outline-variant: rgba(224, 191, 191, 0.4);
       }
       html.dark,
       html[data-theme='dark'] {
         --primary: #FFB3B5;
+        --link-hover: #60A5FA;
         --surface: #131313;
         --on-surface: #F2F1EE;
         --on-surface-variant: #BEBEBE;
         --nav-link: var(--on-surface);
-        --nav-hover: color-mix(in srgb, var(--on-surface) 75%, black);
+        --nav-hover: var(--link-hover);
         --outline-variant: #303030;
         color-scheme: dark;
       }
@@ -190,7 +192,7 @@
         -webkit-font-smoothing: antialiased;
       }
       a { color: var(--primary); text-decoration: none; transition: color 100ms ease-out; }
-      a:hover { color: color-mix(in srgb, var(--primary) 75%, black); }
+      a:hover { color: var(--link-hover); }
       :is(.faq-topbar, .faq-footer) a { color: var(--nav-link); }
       :is(.faq-topbar, .faq-footer) a:hover { color: var(--nav-hover); }
       a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
