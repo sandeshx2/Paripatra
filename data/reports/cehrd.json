@@ -40,6 +40,26 @@
     "publisher": "Center for Education and Human Resource Development"
   },
   {
+    "id": "cehrd-e33f7d1183b0bc38",
+    "source": "cehrd",
+    "title": "विपन्न लक्षित छात्रवृत्ति कार्यान्वयन कार्यविधि - २०७४ (पहिलो संशोधन-२०७५)",
+    "category": "प्रकाशन",
+    "url": "https://cehrd.gov.np/content/15393/disadvantaged-targeted-scholarship-implementation-procedure---2074/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/f22e6c7141f8a2482de8cc3e4e322c58_uodkpgc.pdf",
+    "date": "2026-02-06",
+    "publisher": "Center for Education and Human Resource Development"
+  },
+  {
+    "id": "cehrd-03f55904686f0a80",
+    "source": "cehrd",
+    "title": "राष्ट्रपति शैक्षिक सुधार कार्यक्रम कार्यान्वयन कार्यविधि, २०७६",
+    "category": "प्रकाशन",
+    "url": "https://cehrd.gov.np/content/15387/presidential-educational-reform-program-implementation-procedure--2076/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/73f1b8ad66df3bfaa290db7b47676f60_nojj5r1.pdf",
+    "date": "2026-02-05",
+    "publisher": "Center for Education and Human Resource Development"
+  },
+  {
     "id": "cehrd-2ca9ec61d3c764ca",
     "source": "cehrd",
     "title": "FLASH I REPORT 2080 (2023/24)",
@@ -187,6 +207,126 @@
     "url": "https://cehrd.gov.np/content/14594/public-school-adjustment-and-advanced-program-implementation/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/School%20Merging%20Procedure%202077%20BS%20(1)_yfkr8ng.pdf",
     "date": "2025-08-08",
+    "publisher": "Center for Education and Human Resource Development"
+  },
+  {
+    "id": "cehrd-0805119d087bbff4",
+    "source": "cehrd",
+    "title": "Annex File For Flash I 2024-2025 · Annex4EnrollmentDetails, 2024-2025",
+    "date": "2025-07-28",
+    "category": "फ्लास रिपोर्ट",
+    "url": "https://cehrd.gov.np/content/14541/annex-file/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/files/Annex%204%20Enrollment%20Details%2C%202024-2025_qzppggf.xlsx",
+    "resource": true,
+    "attachment": true,
+    "publisher": "Center for Education and Human Resource Development"
+  },
+  {
+    "id": "cehrd-21fd16c73d97a3cf",
+    "source": "cehrd",
+    "title": "Annex File For Flash I 2024-2025 · Annex5DisabilityDetails, 2024-2025",
+    "date": "2025-07-28",
+    "category": "फ्लास रिपोर्ट",
+    "url": "https://cehrd.gov.np/content/14541/annex-file/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/files/Annex%205%20Disability%20Details%2C%202024-2025_ogkpbig.xlsx",
+    "resource": true,
+    "attachment": true,
+    "publisher": "Center for Education and Human Resource Development"
+  },
+  {
+    "id": "cehrd-3c57b44b51daf02e",
+    "source": "cehrd",
+    "title": "Annex File For Flash I 2024-2025 · Annex7EducationalIndicators, 2024-2025",
+    "date": "2025-07-28",
+    "category": "फ्लास रिपोर्ट",
+    "url": "https://cehrd.gov.np/content/14541/annex-file/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/files/Annex%207%20Educational%20Indicators%2C%202024-2025_xkjrgdi.xlsx",
+    "resource": true,
+    "attachment": true,
+    "publisher": "Center for Education and Human Resource Development"
+  },
+  {
+    "id": "cehrd-743cda86d394eff0",
+    "source": "cehrd",
+    "title": "Annex File For Flash I 2024-2025 · Annex6PRDDetails, 2024-2025",
+    "date": "2025-07-28",
+    "category": "फ्लास रिपोर्ट",
+    "url": "https://cehrd.gov.np/content/14541/annex-file/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/files/Annex%206%20%20PRD%20Details%2C%202024-2025_bjbbcnr.xlsx",
+    "resource": true,
+    "attachment": true,
+    "publisher": "Center for Education and Human Resource Development"
+  },
+  {
+    "id": "cehrd-91884c72a90d083d",
+    "source": "cehrd",
+    "title": "Annex File For Flash I 2024-2025 · Annex11Teachers, 2024-2025",
+    "date": "2025-07-28",
+    "category": "फ्लास रिपोर्ट",
+    "url": "https://cehrd.gov.np/content/14541/annex-file/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/files/Annex%2011%20Teachers%2C%202024-2025_luvsg2a.xlsx",
+    "resource": true,
+    "attachment": true,
+    "publisher": "Center for Education and Human Resource Development"
+  },
+  {
+    "id": "cehrd-9810741dbfe39b54",
+    "source": "cehrd",
+    "title": "Annex File For Flash I 2024-2025 · Annex2 SchoolDetails2024-202",
+    "date": "2025-07-28",
+    "category": "फ्लास रिपोर्ट",
+    "url": "https://cehrd.gov.np/content/14541/annex-file/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/files/Annex%202%20%20School%20Details%2C%202024-2025_i2lbblp.xlsx",
+    "resource": true,
+    "attachment": true,
+    "publisher": "Center for Education and Human Resource Development"
+  },
+  {
+    "id": "cehrd-b53ee2cc7b71ef39",
+    "source": "cehrd",
+    "title": "Annex File For Flash I 2024-2025 · Annex1ECED-PPCDetails2024-2025",
+    "date": "2025-07-28",
+    "category": "फ्लास रिपोर्ट",
+    "url": "https://cehrd.gov.np/content/14541/annex-file/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/files/Annex%201%20%20ECED-PPC%20Details%2C%202024-2025_yvtizmo.xlsx",
+    "resource": true,
+    "attachment": true,
+    "publisher": "Center for Education and Human Resource Development"
+  },
+  {
+    "id": "cehrd-c075a457050269dd",
+    "source": "cehrd",
+    "title": "Annex File For Flash I 2024-2025 · Annex8PhysicalInfrastructureDetails, 2024-2025",
+    "date": "2025-07-28",
+    "category": "फ्लास रिपोर्ट",
+    "url": "https://cehrd.gov.np/content/14541/annex-file/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/files/Annex%208%20Physical%20Infrastructure%20Details%2C%202024-2025_0keiuoj.xlsx",
+    "resource": true,
+    "attachment": true,
+    "publisher": "Center for Education and Human Resource Development"
+  },
+  {
+    "id": "cehrd-cd83d54ce4d4e3c6",
+    "source": "cehrd",
+    "title": "Annex File For Flash I 2024-2025 · Annex12STR, 2024-2025",
+    "date": "2025-07-28",
+    "category": "फ्लास रिपोर्ट",
+    "url": "https://cehrd.gov.np/content/14541/annex-file/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/files/Annex%2012%20STR%2C%202024-2025_lycx4gw.xlsx",
+    "resource": true,
+    "attachment": true,
+    "publisher": "Center for Education and Human Resource Development"
+  },
+  {
+    "id": "cehrd-f15ace17ccef91ec",
+    "source": "cehrd",
+    "title": "Annex File For Flash I 2024-2025 · Annex9Curriculumandotherdetails, 2024-2025",
+    "date": "2025-07-28",
+    "category": "फ्लास रिपोर्ट",
+    "url": "https://cehrd.gov.np/content/14541/annex-file/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/files/Annex%209%20%20Curriculum%20and%20other%20details%2C%202024-2025_7iguh0o.xlsx",
+    "resource": true,
+    "attachment": true,
     "publisher": "Center for Education and Human Resource Development"
   },
   {

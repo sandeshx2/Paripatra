@@ -3,10 +3,10 @@
     "id": "doli-67c60ee93f080b1c",
     "source": "doli",
     "title": "राष्ट्रिय झोलुङ्गे पुल नीति २०८३",
-    "category": "प्रकाशन",
+    "category": "बजेट, नीति तथा कार्यक्रम",
     "url": "https://doli.gov.np/content/313/national-suspension-bridge-policy-2083/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/DoLID-LA-123%20%E0%A4%B0%E0%A4%BE%E0%A4%B7%E0%A5%8D%E0%A4%9F%E0%A5%8D%E0%A4%B0%E0%A4%BF%E0%A4%AF%20%E0%A4%9D%E0%A5%8B%E0%A4%B2%E0%A5%81%E0%A4%99%E0%A5%8D%E0%A4%97%E0%A5%87%20%E0%A4%AA%E0%A5%81%E0%A4%B2%20%E0%A4%A8%E0%A5%80%E0%A4%A4%E0%A4%BF%2C%20%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A9_0pasfj7.pdf",
-    "date": "2026-11-30",
+    "date": "2026-11-29",
     "publisher": "Department of Local Infrastructure"
   },
   {
@@ -57,6 +57,66 @@
     "url": "https://doli.gov.np/content/258/terms-of-reference-for-federal-quality-monitor/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Federal%20Quality%20Monitor%20Contract%20ID%20PLRIP-FOM-IC-04-08283_tdfytkx.PDF",
     "date": "2026-07-17",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
+    "id": "doli-1a8990610fc270fc",
+    "source": "doli",
+    "title": "आ.व. २०८०/८१ को वार्षिक विकास कार्यक्रम",
+    "category": "बजेट, नीति तथा कार्यक्रम",
+    "url": "https://doli.gov.np/content/250/a-a-v-annual-development-program-2080-81/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/2080-81_myrgsow.pdf",
+    "date": "2026-07-03",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
+    "id": "doli-d0f9546f359d6a1b",
+    "source": "doli",
+    "title": "आ.व. २०८३-८४ को वार्षिक विकास कार्यक्रम",
+    "category": "बजेट, नीति तथा कार्यक्रम",
+    "url": "https://doli.gov.np/content/236/annual-development-program-for-the-financial-year/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/varshik-vikash-karyakram-2083-84_qcmi4lv_3xilha5.pdf",
+    "date": "2026-07-03",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
+    "id": "doli-5f4d381edd334628",
+    "source": "doli",
+    "title": "बजेट वक्तव्य आ.व. २०८३-८४",
+    "category": "बजेट, नीति तथा कार्यक्रम",
+    "url": "https://doli.gov.np/content/237/budget-statement2083-84/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%AC%E0%A4%9C%E0%A5%87%E0%A4%9F%20%E0%A4%B5%E0%A4%95%E0%A5%8D%E0%A4%A4%E0%A4%B5%E0%A5%8D%E0%A4%AF%20%E0%A4%86.%E0%A4%B5.%20%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A9-%E0%A5%AE%E0%A5%AA_p6gqza0.pdf",
+    "date": "2026-07-02",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
+    "id": "doli-7873663b26ec7f66",
+    "source": "doli",
+    "title": "नीति-तथा-कार्यक्रम-२०८३-८४",
+    "category": "बजेट, नीति तथा कार्यक्रम",
+    "url": "https://doli.gov.np/content/238/policy-and-programme-2083-84/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%A8%E0%A5%80%E0%A4%A4%E0%A4%BF-%E0%A4%A4%E0%A4%A5%E0%A4%BE-%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%AF%E0%A4%95%E0%A5%8D%E0%A4%B0%E0%A4%AE-%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A9-%E0%A5%AE%E0%A5%AA_mnldcnr.pdf",
+    "date": "2026-07-02",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
+    "id": "doli-7b26078b63d998f0",
+    "source": "doli",
+    "title": "आ.व. २०८१/८२ को वार्षिक विकास कार्यक्रम",
+    "category": "बजेट, नीति तथा कार्यक्रम",
+    "url": "https://doli.gov.np/content/248/a-a-v-annual-development-program-2081-82/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/2081-82_ixfqtro.pdf",
+    "date": "2026-07-02",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
+    "id": "doli-850e570ab6e2027b",
+    "source": "doli",
+    "title": "आ.व. २०८२/८३ को वार्षिक विकास कार्यक्रम",
+    "category": "बजेट, नीति तथा कार्यक्रम",
+    "url": "https://doli.gov.np/content/247/a-a-v-annual-development-program-2082-83/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/2082-83_shaoybf.pdf",
+    "date": "2026-07-02",
     "publisher": "Department of Local Infrastructure"
   },
   {
@@ -170,12 +230,42 @@
     "publisher": "Department of Local Infrastructure"
   },
   {
+    "id": "doli-2a26998d1b1ed9df",
+    "source": "doli",
+    "title": "आर्थिक वर्ष २०८१/८२ को वार्षिक विकास कार्यक्रम",
+    "category": "प्रकाशन",
+    "url": "https://doli.gov.np/content/42/annual-development-program-for-the-economic-year/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/budget-book-2081-082_c_80kqud3.pdf",
+    "date": "2025-11-11",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
     "id": "doli-4c6664f8d4185573",
     "source": "doli",
     "title": "PLRIP_Model Bidding Document_NCB Works_Final -CPCU 7 August 2024",
     "category": "प्रकाशन",
     "url": "https://doli.gov.np/content/44/plrip-model-bidding-document-ncb-works-final-cpcu-7-august/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/PLRIP_Model-Bidding-Document_NCB-Works_Final-CPCU-7-August-2024-_myp4fhy.pdf",
+    "date": "2025-11-11",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
+    "id": "doli-56142214c159bf3c",
+    "source": "doli",
+    "title": "प्रारम्भिक वातावरणीय परीक्षण प्रतिवेदन (IEE) तयारी सम्बन्धि सार्वजनिक सूचना-२_RCIP, PCU, DoLI",
+    "category": "प्रकाशन",
+    "url": "https://doli.gov.np/content/28/public-information-regarding-preliminary-environmental-test-report-2/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/RUpandehi_Dang-_GUlmi-PUblic-Notice_8zdlj7t.pdf",
+    "date": "2025-11-11",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
+    "id": "doli-6e581feb62bdcb03",
+    "source": "doli",
+    "title": "सूचनाको हक सम्बन्धी ऐन, नियम तथा नियमावलीको बमोजिम सार्वजनिक गरिएको विवरण-(अा.व. २०७८/७९ माघ देखि चैत मसान्तसम्म)",
+    "category": "प्रकाशन",
+    "url": "https://doli.gov.np/content/29/details-published-in-accordance-with-the-act-/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B8%E0%A5%82%E0%A4%9A%E0%A4%A8%E0%A4%BE%E0%A4%95%E0%A5%8B-%E0%A4%B9%E0%A4%95-%E0%A4%9A%E0%A5%88%E0%A4%A4%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AE_g0uzdtb.pdf",
     "date": "2025-11-11",
     "publisher": "Department of Local Infrastructure"
   },
@@ -190,12 +280,32 @@
     "publisher": "Department of Local Infrastructure"
   },
   {
+    "id": "doli-9e9606f75e78781c",
+    "source": "doli",
+    "title": "सूचनाको हक सम्बन्धी ऐन, नियम तथा नियमावलीको बमोजिम सार्वजनिक गरिएको वार्षिक विवरण-(अा.व. २०७९/८० श्रावण १ देखि पुष मसान्तसम्म)",
+    "category": "प्रकाशन",
+    "url": "https://doli.gov.np/content/33/annual-statement-made-public-in-accordance-with/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B8%E0%A5%82%E0%A4%9A%E0%A4%A8%E0%A4%BE%E0%A4%95%E0%A5%8B-%E0%A4%B9%E0%A4%95-%E0%A4%AA%E0%A5%81%E0%A4%B7%E0%A4%AE%E0%A4%B8%E0%A4%BE%E0%A4%A8%E0%A5%8D%E0%A4%A4%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AE_fyne2yy.pdf",
+    "date": "2025-11-11",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
     "id": "doli-a4110e3edcff2df7",
     "source": "doli",
     "title": "नमूना PTMP Guidelines",
     "category": "प्रकाशन",
     "url": "https://doli.gov.np/content/40/sample-ptmp-guidelines/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%A8%E0%A4%AE%E0%A5%82%E0%A4%A8%E0%A4%BE-PTMP-Guidelines_pcfljfi.pdf",
+    "date": "2025-11-11",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
+    "id": "doli-c197f604b8587d45",
+    "source": "doli",
+    "title": "सूचनाको हक सम्बन्धी ऐन, नियम तथा नियमावलीको बमोजिम सार्वजनिक गरिएको वार्षिक विवरण-(अा.व. २०७९/८० श्रावण १ देखि असोज मसान्तसम्म)",
+    "category": "प्रकाशन",
+    "url": "https://doli.gov.np/content/31/annual-statement-published-in-accordance-with-the-2/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B6%E0%A5%8D%E0%A4%B0%E0%A4%BE%E0%A4%B5%E0%A4%A3-%E0%A4%85%E0%A4%B8%E0%A5%8B%E0%A4%9C_ctqyo6h.pdf",
     "date": "2025-11-11",
     "publisher": "Department of Local Infrastructure"
   },
@@ -210,12 +320,32 @@
     "publisher": "Department of Local Infrastructure"
   },
   {
+    "id": "doli-f635074605e65fda",
+    "source": "doli",
+    "title": "संक्षिप्त सूचि तयार गरिएको (EOI:DoLI/LBS/EOI/2079/80)",
+    "category": "प्रकाशन",
+    "url": "https://doli.gov.np/content/32/abridged-list-prepared--eoi-doli-lbs-eoi-2079-80-/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/shortlisted_firms_f9sujfq.pdf",
+    "date": "2025-11-11",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
     "id": "doli-f707ade27bb98c67",
     "source": "doli",
     "title": "नमूना Standards, Norms and specifications for Roads and bridges construction for provincial Roads",
     "category": "प्रकाशन",
     "url": "https://doli.gov.np/content/41/standards--norms-and-specifications-for-roads/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%A8%E0%A4%AE%E0%A5%82%E0%A4%A8%E0%A4%BE-Standard-Norms_5wdcrz6.pdf",
+    "date": "2025-11-11",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
+    "id": "doli-fa329bdae7863e6d",
+    "source": "doli",
+    "title": "उच्च पहाडी एवम् हिमाली क्षेत्र समृद्धि कार्यक्रम कार्यविधि, २०७८",
+    "category": "प्रकाशन",
+    "url": "https://doli.gov.np/content/26/high-mountain-and-himalayan-region-prosperity-program/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/MOFAGA_Notice_20220201033235-1-1_ybvyfmn.pdf",
     "date": "2025-11-11",
     "publisher": "Department of Local Infrastructure"
   },
@@ -227,6 +357,66 @@
     "url": "https://doli.gov.np/content/34/annual-statement-published-in-accordance-with-the-right-to-information-act-rules-and-regulations-fiscal-year-2079-80-from-shrawan-1-to-the-end-of-asar/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/202307311357_tzqcg8k.pdf",
     "date": "2025-11-11",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
+    "id": "doli-63fcf85b4eaf5cb2",
+    "source": "doli",
+    "title": "Technical Note on Managineg Excavators",
+    "category": "प्रकाशन",
+    "url": "https://doli.gov.np/content/14/technical-note-on-managineg-excavators/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/TN02_-Technical-Note-on-Managineg-Excavators_tcyrfhn.pdf",
+    "date": "2025-11-08",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
+    "id": "doli-8675c05544993d86",
+    "source": "doli",
+    "title": "Bridge PSC Girder 40m.",
+    "category": "प्रकाशन",
+    "url": "https://doli.gov.np/content/19/bridge-psc-girder-40m-/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Bridge-PSC-Girder-40m._ebdi55y.pdf",
+    "date": "2025-11-08",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
+    "id": "doli-911d48464e84784b",
+    "source": "doli",
+    "title": "Bridge PSC Girder 35m.",
+    "category": "प्रकाशन",
+    "url": "https://doli.gov.np/content/18/bridge-psc-girder-35m-/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Bridge-PSC-Girder-35m._x1a6dhs.pdf",
+    "date": "2025-11-08",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
+    "id": "doli-97290ce0c8c5dbfa",
+    "source": "doli",
+    "title": "Bridge RCC T Girder 16, 18, 20, 22 & 25 m.",
+    "category": "प्रकाशन",
+    "url": "https://doli.gov.np/content/21/bridge-rcc-t-girder-16--18--20-/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Bridge-RCC-T-Girder-16-18-20-22-25-m._psc8b0y.pdf",
+    "date": "2025-11-08",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
+    "id": "doli-a63d5b45c669befa",
+    "source": "doli",
+    "title": "सूचनाको हक सम्बन्धी ऐन, नियम तथा नियमावलीको बमोजिम सार्वजनिक गरिएको विवरण-(अा.व. २०७८/७९ श्रावण देखि पुषमसान्तसम्म)",
+    "category": "प्रकाशन",
+    "url": "https://doli.gov.np/content/25/details-published-in-accordance-with-the-act/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/202201301559_ffnwsrj.pdf",
+    "date": "2025-11-08",
+    "publisher": "Department of Local Infrastructure"
+  },
+  {
+    "id": "doli-b8339e68661ac96a",
+    "source": "doli",
+    "title": "Technical Note on Earthen Road Design",
+    "category": "प्रकाशन",
+    "url": "https://doli.gov.np/content/15/technical-note-on-earthen-road-design/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/TN01_-Technical-Note-on-Earthen-Road-Design_qabo1gy.pdf",
+    "date": "2025-11-08",
     "publisher": "Department of Local Infrastructure"
   },
   {

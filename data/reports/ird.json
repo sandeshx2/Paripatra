@@ -90,6 +90,16 @@
     "publisher": "Inland Revenue Department"
   },
   {
+    "id": "ird-1a8027f3de57c571",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष १, अङ्क २, २०६९ भाद्र-आश्विन",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/3638/taxbulletinvol1issue2sep201/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/13_dkzt75y.pdf",
+    "date": "2023-12-25",
+    "publisher": "Inland Revenue Department"
+  },
+  {
     "id": "ird-4122fd0fc3b8ce95",
     "source": "ird",
     "title": "बार्षिक प्रतिवेदन २०७९/८०",
@@ -110,6 +120,26 @@
     "publisher": "Inland Revenue Department"
   },
   {
+    "id": "ird-278768d8376a12b3",
+    "source": "ird",
+    "title": "कर बुलेटिन, बर्ष ९, अंक ४ (२०७९ बैशाख-आषाढ)",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/8535/publication-16686760616/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/2049289650_e9bgboj.pdf",
+    "date": "2022-11-17",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-e5997da75e380ebe",
+    "source": "ird",
+    "title": "कर बुलेटिन, बर्ष ९, अंक ३ (२०७८ माघ-चैत्र)",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/8536/publication-16686633514/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/519758646_z8aeuec.pdf",
+    "date": "2022-11-16",
+    "publisher": "Inland Revenue Department"
+  },
+  {
     "id": "ird-6ed4aab390c24718",
     "source": "ird",
     "title": "बार्षिक प्रतिवेदन २०७७/७८",
@@ -117,6 +147,26 @@
     "url": "https://ird.gov.np/content/7621/annualreportfy207778/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1113327828_aqsmnlg.pdf",
     "date": "2021-11-23",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-d98669afc57cfcc7",
+    "source": "ird",
+    "title": "कर बुलेटिन, वर्ष ८, अंक २, २०७७ कार्तिक - फाल्गुन",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/7265/publication-16329042674/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1669841319_jiuttaq.pdf",
+    "date": "2021-09-29",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-06f743ad08a84f04",
+    "source": "ird",
+    "title": "कर बुलेटिन, वर्ष ८, अंक १, २०७७ साउन-असोज",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/6404/taxbulletinyear8issue1julyoctober2020/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1970207838_6zuhhed.pdf",
+    "date": "2020-12-17",
     "publisher": "Inland Revenue Department"
   },
   {
@@ -140,6 +190,106 @@
     "publisher": "Inland Revenue Department"
   },
   {
+    "id": "ird-6c896422cc18cad1",
+    "source": "ird",
+    "title": "कर बुलेटिन, बर्ष ७, अंक ३, २०७६ असार",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4338/taxbulletinyear7issue3junejuly2019/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/463239858_dgh3s5v.pdf",
+    "date": "2020-06-25",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-3f869dc45c1be6a9",
+    "source": "ird",
+    "title": "कर बुलेटिन, बर्ष ७, अंक ८, २०७६ माघ-चैत",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4336/taxbulletinyear7issue8januaryapril2020/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/606988838_dayxelv.pdf",
+    "date": "2020-06-20",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-b38a3185e572ecc2",
+    "source": "ird",
+    "title": "कर बुलेटिन, बर्ष ७, अंक ४, २०७६ साउन",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4328/taxbulletinyear7issue4julyaugust2019/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/587904199_phhadcb.pdf",
+    "date": "2020-06-20",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-b6f40228a72d52a8",
+    "source": "ird",
+    "title": "कर बुलेटिन, बर्ष ७, अंक ७, २०७६ कार्तिक-पौष",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4334/taxbulletinyear7issue7october2019january2020/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1250552592_mxlik3p.pdf",
+    "date": "2020-06-20",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-c98e7ca9984eba61",
+    "source": "ird",
+    "title": "कर बुलेटिन, बर्ष ७, अंक ६, २०७६ असोज",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4332/taxbulletinyear7issue6septemberoctober2019/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/162264431_7mhg7gd.pdf",
+    "date": "2020-06-20",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-cd6e335d3f54cf2a",
+    "source": "ird",
+    "title": "कर बुलेटिन, बर्ष ७, अंक ५, २०७६ भदौ",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4330/taxbulletinyear7issue5augustseptember2019/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/77155009_r4rfkws.pdf",
+    "date": "2020-06-20",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-1239e5cf221f6c08",
+    "source": "ird",
+    "title": "कर बुलेटिन, बर्ष ७, अंक २, २०७६ जेठ",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4326/taxbulletinyear7issue2mayjune2019/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1210694949_dhmibkv.pdf",
+    "date": "2019-07-29",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-1aaf58f53033e72b",
+    "source": "ird",
+    "title": "कर बुलेटिन, बर्ष ७, अंक १, २०७६ वैशाख",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4324/taxbulletinyear7issue1aprilmay2019/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1253049240_j0zim9o.pdf",
+    "date": "2019-07-29",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-9dbe26730ef4addd",
+    "source": "ird",
+    "title": "कर बुलेटिन, बर्ष ६, अंक ११, २०७५ फाल्गुन",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4320/taxbulletinyear6issue11feburarymarch2019/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/263749066_arzajpu.pdf",
+    "date": "2019-04-24",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-03a59948ce1424fc",
+    "source": "ird",
+    "title": "कर बुलेटिन, बर्ष ६, अंक १०, २०७५ माघ",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4318/taxbulletinyear6issue10januaryfebruary2019/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/503940301_x0tyeul.pdf",
+    "date": "2019-03-18",
+    "publisher": "Inland Revenue Department"
+  },
+  {
     "id": "ird-d4340e3a5c153812",
     "source": "ird",
     "title": "बार्षिक प्रतिवेदन २०७४/०७५",
@@ -147,6 +297,16 @@
     "url": "https://ird.gov.np/content/4366/annualreport2074075/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1647051463_ihzut5g.pdf",
     "date": "2019-01-09",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-a7f04ec94b3ac845",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष ६, अङ्क ३ , २०७५ असार",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4308/taxbulletinyear6issue32075asar/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/586395675_cwvxydk.pdf",
+    "date": "2018-09-22",
     "publisher": "Inland Revenue Department"
   },
   {
@@ -170,6 +330,16 @@
     "publisher": "Inland Revenue Department"
   },
   {
+    "id": "ird-7961d4e8be609ebd",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष ४, अङ्क ६, पुष २०७३",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4287/taxbulletinyear4issue6january2017/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1940550155_1hc7sru.pdf",
+    "date": "2017-06-12",
+    "publisher": "Inland Revenue Department"
+  },
+  {
     "id": "ird-9532d8d7451d1c42",
     "source": "ird",
     "title": "बार्षिक प्रतिवेदन २०७२/०७३",
@@ -177,6 +347,86 @@
     "url": "https://ird.gov.np/content/4362/annualreport2072073/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1160989553_uhzqxvd.pdf",
     "date": "2016-12-11",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-87a85f4abcff4d66",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष ४, अंक ३, कार्तिक २०७३",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4283/taxbulletinyear4issue3kartik2073/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/2097780965_qj1pfox.pdf",
+    "date": "2016-12-10",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-1e1ffd9281c6d30f",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष २, अंक ५, मंसिर २०७१",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4237/taxbulletinyear2issue5mangsir2071/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1456519429_yzq4aom.pdf",
+    "date": "2016-11-08",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-3ae0ddb90f1aa423",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष ३, अंक ५, मंसिर(कर दिवस) २०७२",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4261/taxbulletinyear3issue5mansirtaxday2072/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1251835094_5bfloap.pdf",
+    "date": "2016-11-08",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-3f064e3db4d528b2",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष २, अंक १२, जेष्ठ २०७२",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4249/taxbulletinyear2issue12jestha2072/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/2029116912_mkcq4it.pdf",
+    "date": "2016-11-08",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-7e67a914aeb139d5",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष २, अंक ४, जेष्ठ-असार २०७१",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4235/taxbulletinyear2issue4jesthaasar2071/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1632627597_9dudhkw.pdf",
+    "date": "2016-11-08",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-c2da49211a0c3dde",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष २, अंक ११, वैशाख २०७२",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4247/taxbulletinyear2issue11baisakh2072/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/933475777_wc5cqn6.pdf",
+    "date": "2016-11-08",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-e13de286ee2e89bc",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष ३, अंक ८, फाल्गुन २०७२",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4267/tax-bulletin-year-3--issue-8--falgun/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/4_ecr3k9d.pdf",
+    "date": "2016-11-08",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-f14ca0f75914ae41",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष ४, अंक ३, भाद्र २०७३",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4279/taxbulletinyear4issue2bhadra2073/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/539427060_h8mxzgk.pdf",
+    "date": "2016-11-08",
     "publisher": "Inland Revenue Department"
   },
   {
@@ -220,6 +470,16 @@
     "publisher": "Inland Revenue Department"
   },
   {
+    "id": "ird-1d3010eb4f564639",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष २, अङ्क ७, २०७१ पुस",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4231/taxbulletinvol2issue7janaury2015/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/9_rjbnsq8.pdf",
+    "date": "2015-02-02",
+    "publisher": "Inland Revenue Department"
+  },
+  {
     "id": "ird-e05280648bfbcebc",
     "source": "ird",
     "title": "बार्षिक प्रतिवेदन २०७०-२०७१",
@@ -260,6 +520,16 @@
     "publisher": "Inland Revenue Department"
   },
   {
+    "id": "ird-436c01cd4619c0bf",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष १, वार्षिक समिक्षा कर दिवस बिशेषांक - १ साउन",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4217/taxbulletinvol1specialissue1aug2012/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/20_d11a61c.pdf",
+    "date": "2015-02-01",
+    "publisher": "Inland Revenue Department"
+  },
+  {
     "id": "ird-6f7572bea73d1a20",
     "source": "ird",
     "title": "बार्षिक प्रतिवेदन २०६४-२०६५",
@@ -280,12 +550,52 @@
     "publisher": "Inland Revenue Department"
   },
   {
+    "id": "ird-b85538d27a685704",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष १, अङ्क १, २०६९ साउन",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/3636/taxbulletinvol1issue1aug2012/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/11_r6yj4gd.pdf",
+    "date": "2015-02-01",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-bde3132b383bd2c7",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष २, अङ्क ४, २०७१ जेठ–असार",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4227/taxbulletinvol2issue4jun2014/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/15_iiygv56.pdf",
+    "date": "2015-02-01",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-c098881ab253e44e",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष १, अङ्क ६, २०६९/७० चैत्र-वैशाख",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4213/taxbulletinvol1issue6apr2013/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/22_mqujrcz.pdf",
+    "date": "2015-02-01",
+    "publisher": "Inland Revenue Department"
+  },
+  {
     "id": "ird-c27099b148a961a3",
     "source": "ird",
     "title": "बार्षिक प्रतिवेदन २०६६-२०६७",
     "category": "बार्षिक प्रतिवेदन",
     "url": "https://ird.gov.np/content/4350/annualreport20662067/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/2085421677_nrlkohn.pdf",
+    "date": "2015-02-01",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-ccbc73b88bb88925",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष २, अङ्क २, २०७० कात्तिक–मंसिर (दोस्रो राष्ट्रिय कर दिवस विशेषाङ्क)",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4223/taxbulletinvol2issue2november2013/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/17_db5k0xw.pdf",
     "date": "2015-02-01",
     "publisher": "Inland Revenue Department"
   },
@@ -300,6 +610,16 @@
     "publisher": "Inland Revenue Department"
   },
   {
+    "id": "ird-df578a3bed6bcd22",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष २, अङ्क ६, २०७१ कर दिवस बिशेषांक",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4229/taxbulletinvol2issue6taxdayspecial/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/10_vp22oyt.pdf",
+    "date": "2015-02-01",
+    "publisher": "Inland Revenue Department"
+  },
+  {
     "id": "ird-e9eb53a937a3c70b",
     "source": "ird",
     "title": "बार्षिक प्रतिवेदन २०६५-२०६६",
@@ -307,6 +627,16 @@
     "url": "https://ird.gov.np/content/4348/annualreport20652066/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1966551302_aea4ecr.pdf",
     "date": "2015-02-01",
+    "publisher": "Inland Revenue Department"
+  },
+  {
+    "id": "ird-fddb18a011588a9a",
+    "source": "ird",
+    "title": "कर बुलेटिन वर्ष ६, अङ्क १, २०७५ बैशाख(२०७४ माघ-२०७५ बैशाख )",
+    "category": "कर बुलेटिन",
+    "url": "https://ird.gov.np/content/4304/taxbulletinyear6issue12075baisakh2074magh2075baisakh/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/24_tczn4we.pdf",
+    "date": "2014-12-31",
     "publisher": "Inland Revenue Department"
   }
 ]

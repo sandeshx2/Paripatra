@@ -20,6 +20,18 @@
     "publisher": "Department of Environment"
   },
   {
+    "id": "doenv-e1aa9c9370c4c86e",
+    "source": "doenv",
+    "title": "AQMS Data-2025 · AQMS-Data-2025",
+    "date": "2026-06-08",
+    "category": "वायु गुणस्तर तथ्याङ्क",
+    "url": "https://doenv.gov.np/content/132/aqms-data-2025/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/files/Daily%20average%20data%202025%20all%20stations_035b2sn.xlsx",
+    "resource": true,
+    "attachment": true,
+    "publisher": "Department of Environment"
+  },
+  {
     "id": "doenv-bad446f9f1a26c72",
     "source": "doenv",
     "title": "वार्षिक प्रगति प्रतिवेदन ०८१.८२",

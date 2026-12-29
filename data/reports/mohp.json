@@ -1,5 +1,15 @@
 [
   {
+    "id": "mohp-9fd57d00fc19e683",
+    "source": "mohp",
+    "title": "राष्ट्रिय संयुक्त वार्षिक समिक्षा २०८२।०८३",
+    "category": "राष्ट्रिय संयुक्त वार्षिक समीक्षा",
+    "url": "https://mohp.gov.np/content/564/national-joint-annual-review-2082-083/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/NJAR%20Progress%20Report%202026_0wypgjr.pdf",
+    "date": "2026-12-23",
+    "publisher": "Ministry of Health and Food Safety"
+  },
+  {
     "id": "mohp-bc176fc2578abaee",
     "source": "mohp",
     "title": "Burden of Diseases and Probability of Premature Death in Nepal 1990-2023",
@@ -100,6 +110,26 @@
     "publisher": "Ministry of Health and Food Safety"
   },
   {
+    "id": "mohp-26755762cc7bb751",
+    "source": "mohp",
+    "title": "A Report on Global outbreak Alert and Response Network (GOARN) Roadshow Nepal",
+    "category": "प्रतिवेदनहरु",
+    "url": "https://mohp.gov.np/content/123/a-report-on-global-outbreak-alert-and/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Detailed%20Report_GOARN_23%20Dec%202022%20(2)_3ysxrld.pdf",
+    "date": "2025-02-25",
+    "publisher": "Ministry of Health and Food Safety"
+  },
+  {
+    "id": "mohp-4b5c2e45d894f5ee",
+    "source": "mohp",
+    "title": "Nepal Maternal Mortality Report 2021",
+    "category": "प्रतिवेदनहरु",
+    "url": "https://mohp.gov.np/content/121/nepal-maternal-mortality-report-2021/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Final%20Report-26%20March-%202023-UPDATED_ptmcdeo.pdf",
+    "date": "2025-02-25",
+    "publisher": "Ministry of Health and Food Safety"
+  },
+  {
     "id": "mohp-ce034af2037efa82",
     "source": "mohp",
     "title": "Nepal Health Facility Survey 2021",
@@ -116,6 +146,16 @@
     "category": "प्रतिवेदनहरु",
     "url": "https://mohp.gov.np/content/124/nepal-health-sector-simex-report-2022/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Nepal_Health_Sector_Simex_Report_2022_tyffct0.pdf",
+    "date": "2025-02-25",
+    "publisher": "Ministry of Health and Food Safety"
+  },
+  {
+    "id": "mohp-dd1843648488991e",
+    "source": "mohp",
+    "title": "Nepal Demographic and Health Survey 2022 Key Indicators Report",
+    "category": "प्रतिवेदनहरु",
+    "url": "https://mohp.gov.np/content/118/nepal-demographic-and-health-survey-2022-key/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Nepal%20Demographic%20and%20Health%20Survey%202022%20Key%20Indicators%20Report_5eu8uvx.pdf",
     "date": "2025-02-25",
     "publisher": "Ministry of Health and Food Safety"
   }
