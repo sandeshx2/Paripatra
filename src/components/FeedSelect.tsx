@@ -8,10 +8,12 @@ interface FeedSelectProps<T extends string> {
   placeholder?: string;
   required?: boolean;
   onChange: (value: T) => void;
+  onOptionHover?: (value: T) => void;
+  onOpen?: () => void;
 }
 
 export function FeedSelect<T extends string>({
-  id, options, value, placeholder, required, onChange,
+  id, options, value, placeholder, required, onChange, onOptionHover, onOpen,
 }: FeedSelectProps<T>) {
   const selected = options.findIndex(([key]) => key === value);
   const initialHighlight = Math.max(0, selected);
@@ -52,16 +54,22 @@ export function FeedSelect<T extends string>({
     onChange(options[index][0]);
   }
 
+  function highlightOption(index: number, notifyHover = false) {
+    if (!open) onOpen?.();
+    if (notifyHover && highlight !== index) onOptionHover?.(options[index][0]);
+    setHighlight(index);
+  }
+
   // Keep focus on the trigger so Escape and Tab leave the selection intact.
   function handleKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {
     const { key } = event;
     const count = options.length;
     if (key === 'Escape' && open) setHighlight(null);
-    else if (key === 'Home') setHighlight(0);
-    else if (key === 'End') setHighlight(count - 1);
+    else if (key === 'Home') highlightOption(0, true);
+    else if (key === 'End') highlightOption(count - 1, true);
     else if (key === 'ArrowDown' || key === 'ArrowUp') {
       const step = key === 'ArrowDown' ? 1 : -1;
-      setHighlight(open ? (highlight + step + count) % count : initialHighlight);
+      highlightOption(open ? (highlight + step + count) % count : initialHighlight, true);
     } else if (open && (key === 'Enter' || key === ' ')) {
       choose(highlight);
     } else if (key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
@@ -81,7 +89,7 @@ export function FeedSelect<T extends string>({
       }
       if (match === -1) return;
       search.current = { text, time: event.timeStamp };
-      setHighlight(match);
+      highlightOption(match, true);
     } else {
       return;
     }
@@ -107,7 +115,8 @@ export function FeedSelect<T extends string>({
         onKeyDown={handleKeyDown}
         onClick={(event) => {
           event.currentTarget.focus();
-          setHighlight(open ? null : initialHighlight);
+          if (open) setHighlight(null);
+          else highlightOption(initialHighlight);
         }}
       >
         {options[selected]?.[1] ?? placeholder}
@@ -131,7 +140,13 @@ export function FeedSelect<T extends string>({
               tabIndex={-1}
               aria-selected={value === key}
               className={highlight === index ? 'is-highlighted' : undefined}
-              onPointerMove={() => setHighlight(index)}
+              onPointerEnter={() => onOptionHover?.(key)}
+              onPointerMove={() => {
+                if (highlight !== index) {
+                  setHighlight(index);
+                  onOptionHover?.(key);
+                }
+              }}
               onClick={() => choose(index)}
             >
               {label}
