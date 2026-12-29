@@ -104,6 +104,8 @@ function loadOfficialFeed(path: OfficialFeed, url: string): Promise<ProxyRespons
 const MAX_SEARCH_QUERY_LENGTH = 200;
 const SEARCH_DETAIL_CONCURRENCY = 8;
 const SEARCH_DETAIL_TIMEOUT_MS = 4_000;
+const SEARCH_DETAIL_CACHE_MAX_ENTRIES = 500;
+const SEARCH_DETAIL_CACHE_TTL_MS = 15 * 60 * 1000;
 const SAFE_UPDATE_ID = /^[A-Za-z0-9_-]+$/;
 
 interface SearchHitPayload {
@@ -115,8 +117,114 @@ interface SearchHitPayload {
   [key: string]: unknown;
 }
 
-async function fetchSearchHitDates(id: string, signal: AbortSignal) {
-  if (!SAFE_UPDATE_ID.test(id)) return null;
+interface SearchHitDates {
+  publishedDate?: string;
+  createdAt?: string;
+}
+
+interface SearchDetailResult {
+  dates: SearchHitDates;
+  noStore: boolean;
+}
+
+interface CachedDetail {
+  dates: SearchHitDates;
+  expiresAt: number;
+}
+
+interface DetailRequestOwner {
+  readonly signal: AbortSignal;
+  retain(): () => void;
+  dispose(): void;
+}
+
+interface PendingDetail {
+  promise: Promise<SearchDetailResult | null>;
+  owner: DetailRequestOwner;
+}
+
+const detailCache = new Map<string, CachedDetail>();
+const pendingDetails = new Map<string, PendingDetail>();
+
+function getCachedSearchHitDates(id: string): SearchHitDates | null {
+  const entry = detailCache.get(id);
+  if (!entry) return null;
+  if (entry.expiresAt <= Date.now()) {
+    detailCache.delete(id);
+    return null;
+  }
+  // Refresh insertion order for simple LRU eviction.
+  detailCache.delete(id);
+  detailCache.set(id, entry);
+  return entry.dates;
+}
+
+function setCachedSearchHitDates(id: string, dates: SearchHitDates) {
+  if (detailCache.has(id)) {
+    detailCache.delete(id);
+  } else if (detailCache.size >= SEARCH_DETAIL_CACHE_MAX_ENTRIES) {
+    const oldestKey = detailCache.keys().next().value;
+    if (oldestKey !== undefined) detailCache.delete(oldestKey);
+  }
+  detailCache.set(id, {
+    dates,
+    expiresAt: Date.now() + SEARCH_DETAIL_CACHE_TTL_MS,
+  });
+}
+
+export function clearSearchDetailCache() {
+  detailCache.clear();
+  pendingDetails.clear();
+}
+
+function createDetailRequestOwner(deadline: AbortSignal): DetailRequestOwner {
+  const controller = new AbortController();
+  let holds = 0;
+  const abortIfIdle = () => {
+    if (deadline.aborted && holds === 0 && !controller.signal.aborted) {
+      controller.abort(deadline.reason);
+    }
+  };
+  deadline.addEventListener('abort', abortIfIdle, { once: true });
+  return {
+    signal: controller.signal,
+    retain() {
+      let released = false;
+      holds += 1;
+      return () => {
+        if (released) return;
+        released = true;
+        holds -= 1;
+        abortIfIdle();
+      };
+    },
+    dispose() {
+      if (!deadline.aborted && holds === 0) {
+        deadline.removeEventListener('abort', abortIfIdle);
+      }
+    },
+  };
+}
+
+function raceWithAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T | null> {
+  if (signal.aborted) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const onAbort = () => resolve(null);
+    signal.addEventListener('abort', onAbort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(value);
+      },
+      () => {
+        signal.removeEventListener('abort', onAbort);
+        resolve(null);
+      },
+    );
+  });
+}
+
+async function loadSearchHitDates(id: string, signal: AbortSignal): Promise<SearchDetailResult | null> {
   try {
     const response = await fetch(new URL('/api/updates/' + encodeURIComponent(id), SOURCE), {
       headers: { Accept: 'application/json' },
@@ -125,7 +233,7 @@ async function fetchSearchHitDates(id: string, signal: AbortSignal) {
     if (!response.ok) return null;
     const detail = (await response.json()) as { publishedDate?: unknown; createdAt?: unknown } | null;
     if (!detail || typeof detail !== 'object') return null;
-    const dates: { publishedDate?: string; createdAt?: string } = {};
+    const dates: SearchHitDates = {};
     if (typeof detail.publishedDate === 'string' && detail.publishedDate) {
       dates.publishedDate = detail.publishedDate;
     }
@@ -135,6 +243,46 @@ async function fetchSearchHitDates(id: string, signal: AbortSignal) {
     return dates.publishedDate || dates.createdAt ? { dates, noStore: restrictStorage(response) } : null;
   } catch {
     return null;
+  }
+}
+
+async function fetchSearchHitDates(
+  id: string,
+  owner: DetailRequestOwner,
+  deadline: AbortSignal,
+): Promise<SearchDetailResult | null> {
+  if (!SAFE_UPDATE_ID.test(id)) return null;
+  const cached = getCachedSearchHitDates(id);
+  if (cached) return { dates: cached, noStore: false };
+
+  const existing = pendingDetails.get(id);
+  if (existing && !existing.owner.signal.aborted) {
+    const release = existing.owner.retain();
+    try {
+      return await raceWithAbort(existing.promise, deadline);
+    } finally {
+      release();
+    }
+  }
+
+  const release = owner.retain();
+  const task = loadSearchHitDates(id, owner.signal)
+    .then((result) => {
+      if (result && !result.noStore) {
+        setCachedSearchHitDates(id, result.dates);
+      }
+      return result;
+    })
+    .finally(() => {
+      if (pendingDetails.get(id)?.promise === task) {
+        pendingDetails.delete(id);
+      }
+    });
+  pendingDetails.set(id, { promise: task, owner });
+  try {
+    return await raceWithAbort(task, deadline);
+  } finally {
+    release();
   }
 }
 
@@ -150,13 +298,14 @@ async function enrichSearchHits(body: string): Promise<{ body: string; noStore: 
   let next = 0;
   // Share one deadline across batches so slow details cannot consume the client timeout.
   const deadline = AbortSignal.timeout(SEARCH_DETAIL_TIMEOUT_MS);
+  const owner = createDetailRequestOwner(deadline);
   let noStore = false;
   const updates = [...data.updates];
   const workers = Array.from({ length: Math.min(SEARCH_DETAIL_CONCURRENCY, indices.length) }, async () => {
     while (!deadline.aborted && next < indices.length) {
       const idx = indices[next++];
       const item = updates[idx];
-      const detail = await fetchSearchHitDates(item.id as string, deadline);
+      const detail = await fetchSearchHitDates(item.id as string, owner, deadline);
       if (detail) {
         updates[idx] = { ...item, ...detail.dates };
         noStore ||= detail.noStore;
@@ -165,7 +314,11 @@ async function enrichSearchHits(body: string): Promise<{ body: string; noStore: 
       }
     }
   });
-  await Promise.all(workers);
+  try {
+    await Promise.all(workers);
+  } finally {
+    owner.dispose();
+  }
   return {
     body: JSON.stringify({ ...data, updates }),
     noStore: noStore || next < indices.length,
