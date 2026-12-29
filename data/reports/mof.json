@@ -1,12 +1,113 @@
 [
   {
+    "id": "mof-ead35f0f63730af0",
+    "source": "mof",
+    "title": "अर्थ बुलेटिन, भदौ अंक (२०८३)",
+    "category": "अर्थ बुलेटिन",
+    "url": "https://mof.gov.np/content/1851/earth-bulletin--august-issue--2083-/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/bhadau_bulletin_2083_hnrg54j.pdf",
+    "date": "2026-12-16",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-7d3ce342e62c06c0",
+    "source": "mof",
+    "title": "नेपाल र विश्व बैकद्वारा भूकम्प जोखिमका लागि विपद्‌ (क्याटास्ट्रोफ) बण्ड विकास गर्ने साझेदारीको घोषणा",
+    "category": "प्रकाशन",
+    "url": "https://mof.gov.np/content/1837/nepal-and-the-world-bank-announced-a/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/CAT%20Bond%20Press%20Release_llfqohg.pdf",
+    "date": "2026-10-15",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-0b8b110a9dee017d",
+    "source": "mof",
+    "title": "अर्थ बुलेटिन, वार्षिक अङ्क ७ (२०८२/८३)",
+    "category": "अर्थ बुलेटिन",
+    "url": "https://mof.gov.np/content/1836/earth-bulletin--annual-issue-7--2082-83-/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/annual%20bulletin%20final_lmlglhi.pdf",
+    "date": "2026-10-14",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-f2d85af03aa68473",
+    "source": "mof",
+    "title": "सुशासन (व्यवस्थापन तथा सञ्चालन) ऐन, २०६४ को दफा ४१ तथा आर्थिक कार्यविधि तथा वित्तीय उत्तरदायित्व ऐन, २०७६ को दफा २३ को उपदफा (४) बमोजिमको वार्षिक प्रतिवेदन, २०८२/८३",
+    "category": "वार्षिक प्रतिवेदन",
+    "url": "https://mof.gov.np/content/1815/annual-report-in-accordance-with-section-41/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B5%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%B7%E0%A4%BF%E0%A4%95%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%A4%E0%A4%BF%E0%A4%B5%E0%A5%87%E0%A4%A6%E0%A4%A8_gjqbcy5.pdf",
+    "date": "2026-09-21",
+    "publisher": "Ministry of Finance"
+  },
+  {
     "id": "mof-5a85c9acba3114d0",
     "source": "mof",
     "title": "आर्थिक सर्वेक्षण 2025/26",
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/1803/economic-survey/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Final%20Merged%20ES_5_15_7ym4ycg.pdf",
-    "date": "2026-09-01"
+    "date": "2026-09-01",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-1a6ad6b5bded87be",
+    "source": "mof",
+    "title": "अर्थ बुलेटिन, जेठ अंक (२०८३)",
+    "category": "अर्थ बुलेटिन",
+    "url": "https://mof.gov.np/content/1774/earth-bulletin--may-issue--2083-/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Jestha%20Bulletin%20%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A9_Final%20Version_vpykppp.pdf",
+    "date": "2026-07-24",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-233a4aa174372d23",
+    "source": "mof",
+    "title": "अर्थ बुलेटिन, चैत अंक (२०८२)",
+    "category": "अर्थ बुलेटिन",
+    "url": "https://mof.gov.np/content/1752/earth-bulletin--march-issue--2082-/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/chaitra%20Bulletin%20%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A8_Final%20Version_3_gqoe1ha.pdf",
+    "date": "2026-06-17",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-5141bd233a25eb70",
+    "source": "mof",
+    "title": "अर्थ बुलेटिन, बैशाख अंक (२०८३)",
+    "category": "अर्थ बुलेटिन",
+    "url": "https://mof.gov.np/content/1753/earth-bulletin--baisakh-issue--2083-/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Baisakh%20Bulletin%20%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A9_Final%20Version_3_mxrpybo.pdf",
+    "date": "2026-06-17",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-ab6fa41788732f00",
+    "source": "mof",
+    "title": "अर्थ बुलेटिन, फागुन अंक (२०८२)",
+    "category": "अर्थ बुलेटिन",
+    "url": "https://mof.gov.np/content/1750/earth-bulletin--february-issue--2082-/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Fagun%20Bulletin%20%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A8_3ygey2p.pdf",
+    "date": "2026-06-06",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-1f174b4c162f90a0",
+    "source": "mof",
+    "title": "बेरुजु फर्स्यौट अनुगमन समितिको आर्थिक वर्ष २०८१/८२ को वार्षिक प्रतिवेदन",
+    "category": "वार्षिक प्रतिवेदन",
+    "url": "https://mof.gov.np/content/1749/annual-report-of-the-beruzu-fersiot-monitoring/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%AC%E0%A5%87%E0%A4%B0%E0%A5%81%E0%A4%9C%E0%A5%81%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AC%E0%A4%A8%E0%A5%8D%E0%A4%A7%E0%A5%80%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%A4%E0%A4%BF%E0%A4%B5%E0%A5%87%E0%A4%A6%E0%A4%A8%2C%20%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A7-%E0%A5%AE%E0%A5%A8_ndcxirl.pdf",
+    "date": "2026-06-04",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-7a72930a667b072c",
+    "source": "mof",
+    "title": "मन्त्रालयगत प्रगति विवरण २०८३",
+    "category": "वार्षिक प्रतिवेदन",
+    "url": "https://mof.gov.np/content/1740/ministerial-progress-statement-2083/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%AE%E0%A4%A8%E0%A5%8D%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%BE%E0%A4%B2%E0%A4%AF%E0%A4%A4%E0%A4%97%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%97%E0%A4%A4%E0%A4%BF%20%E0%A4%B5%E0%A4%BF%E0%A4%B5%E0%A4%B0%E0%A4%A3-2083_dyofehh.pdf",
+    "date": "2026-05-28",
+    "publisher": "Ministry of Finance"
   },
   {
     "id": "mof-6c3bb50c15dc76e0",
@@ -15,7 +116,68 @@
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/1738/economic-survey-2082-83/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Economic%20Survey%202082%2083%20(1)_cimkjjb.pdf",
-    "date": "2026-05-27"
+    "date": "2026-05-27",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-67758f9a6a33d0d1",
+    "source": "mof",
+    "title": "उच्चस्तरीय आर्थिक सुधार सुझाव आयोगको प्रतिवेदन",
+    "category": "आयोगको प्रतिवेदन",
+    "url": "https://mof.gov.np/content/1712/report-of-the-high-level-economic-reforms/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B0%E0%A4%BE%E0%A4%AE%E0%A5%87%E0%A4%B6%E0%A4%B5%E0%A4%B0%20%E0%A4%B8%E0%A4%B0_hasywdd.pdf",
+    "date": "2026-04-05",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-8e6df0b052828049",
+    "source": "mof",
+    "title": "सार्वजनिक खर्च पुनरावलोकन आयोग, 2075 प्रतिवेदन",
+    "category": "आयोगको प्रतिवेदन",
+    "url": "https://mof.gov.np/content/1710/public-expenditure-review-commission--2075-report/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%A1%E0%A4%BF%E0%A4%B2%E0%A5%8D%E0%A4%B2%E0%A4%BF%E0%A4%B0%E0%A4%BE%E0%A4%9C%20%E0%A4%B8%E0%A4%B0_wowcwp4.pdf",
+    "date": "2026-04-05",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-9000a627c4be11ef",
+    "source": "mof",
+    "title": "कर प्रणाली सुधार सम्बन्धी उच्चस्तरीय सुझाव समितिको प्रतिवेदन",
+    "category": "आयोगको प्रतिवेदन",
+    "url": "https://mof.gov.np/content/1711/report-of-the-high-level-advisory-committee/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%AE%E0%A4%B2%E0%A5%8D%E0%A4%B2%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A4%B0_pmjj9gl.pdf",
+    "date": "2026-04-05",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-b1c358bdccfb4158",
+    "source": "mof",
+    "title": "आर्थिक वर्ष २०८२/८३ को बजेटको अर्धवार्षिक मूल्याङ्कन प्रतिवेदन",
+    "category": "बजेटको अर्धवार्षिक मूल्याङ्कन",
+    "url": "https://mof.gov.np/content/1687/half-yearly-evaluation-report-of-the-budget-for/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/MOF-Mid%20Term%20Inside%202082-83%20Book%20for%20WEB_xfmonfr.pdf",
+    "date": "2026-02-10",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-8e7466603f5900d9",
+    "source": "mof",
+    "title": "वार्षिक प्रतिवेदन, २०८१/८२",
+    "category": "वार्षिक प्रतिवेदन",
+    "url": "https://mof.gov.np/content/1635/annual-report--2081-82/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B5%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%B7%E0%A4%BF%E0%A4%95%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%A4%E0%A4%BF%E0%A4%B5%E0%A5%87%E0%A4%A6%E0%A4%A8%20New%201_naavn9s.pdf",
+    "date": "2025-10-14",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-e0dbaa700e62fe96",
+    "source": "mof",
+    "title": "आ.व. २०८०/८१ को कर खर्च सम्बन्धी एकिकृत प्रतिवेदन",
+    "category": "वार्षिक प्रतिवेदन",
+    "url": "https://mof.gov.np/content/1547/a-w-unified-reports-regarding-tax-expenditure-of-2080-81/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/MOF%20Tax%20Expenditure%20Report%20-%20Final%20Draft_5c1tkhp.pdf",
+    "date": "2025-07-13",
+    "publisher": "Ministry of Finance"
   },
   {
     "id": "mof-38309b2c56873370",
@@ -24,7 +186,8 @@
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/1520/economic-survey-2081-82/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%202081-82_ksjdgmv.pdf",
-    "date": "2025-05-29"
+    "date": "2025-05-29",
+    "publisher": "Ministry of Finance"
   },
   {
     "id": "mof-f63c76ef38a3552a",
@@ -33,7 +196,8 @@
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/281/economic-survey-2023-24/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/MOF_Economic%20Survey%20ENG%202023-24%20book%20Final_for%20WEB_miwtpw0.pdf",
-    "date": "2025-01-19"
+    "date": "2025-01-19",
+    "publisher": "Ministry of Finance"
   },
   {
     "id": "mof-263007493f3df25a",
@@ -42,7 +206,8 @@
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/211/economic-survey--english-version--2022-23/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1710323031_Economic%20Survey%20Engslish%202022-23%20Eng%20Final%20for%20WEB_abbomfw.pdf",
-    "date": "2025-01-14"
+    "date": "2025-01-14",
+    "publisher": "Ministry of Finance"
   },
   {
     "id": "mof-7a15a22bb0c14d6a",
@@ -51,7 +216,8 @@
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/210/economic-survey-2080-81-fsubs/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1717566409_Economic%20Survey%202080_81_qfdhxbg.pdf",
-    "date": "2025-01-14"
+    "date": "2025-01-14",
+    "publisher": "Ministry of Finance"
   },
   {
     "id": "mof-7ea4d2306be18f0a",
@@ -60,7 +226,8 @@
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/213/economic-survey-204-49-summary/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1653757350_%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%20%E0%A5%A8%E0%A5%A6%E0%A5%AD%E0%A5%AE_%E0%A5%AD%E0%A5%AF%20%E0%A4%B8%E0%A4%BE%E0%A4%B0%E0%A4%BE%E0%A4%82%E0%A4%B6_n1lcn1g.pdf",
-    "date": "2025-01-13"
+    "date": "2025-01-13",
+    "publisher": "Ministry of Finance"
   },
   {
     "id": "mof-c80e77c61a011259",
@@ -69,7 +236,8 @@
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/212/economic-survey-204-49/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1653758845_%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%20%E0%A5%A8%E0%A5%A6%E0%A5%AD%E0%A5%AE_%E0%A5%AD%E0%A5%AF_morioyx.pdf",
-    "date": "2025-01-13"
+    "date": "2025-01-13",
+    "publisher": "Ministry of Finance"
   },
   {
     "id": "mof-0035f5ca1481b008",
@@ -78,7 +246,8 @@
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/217/economic-survey-2019-20/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Economic%20Survey%202019_20201125024153_zfjehtn.pdf",
-    "date": "2025-01-12"
+    "date": "2025-01-12",
+    "publisher": "Ministry of Finance"
   },
   {
     "id": "mof-15103d12a396cf32",
@@ -87,7 +256,8 @@
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/218/dsfsfs/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%20%E0%A5%AD%E0%A5%AC_20201206060653_hcjc9jn.pdf",
-    "date": "2025-01-12"
+    "date": "2025-01-12",
+    "publisher": "Ministry of Finance"
   },
   {
     "id": "mof-27db4625d9673ef6",
@@ -96,7 +266,8 @@
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/215/economic-survey-2020-21/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1633341980_Economic%20Survey%20(Engslish)%202020-21_q3nra26.pdf",
-    "date": "2025-01-12"
+    "date": "2025-01-12",
+    "publisher": "Ministry of Finance"
   },
   {
     "id": "mof-486712e2fff0528b",
@@ -105,7 +276,8 @@
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/214/economic-survey-2021-22/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1674635120_Economic_Survey_2022_piyux3h.pdf",
-    "date": "2025-01-12"
+    "date": "2025-01-12",
+    "publisher": "Ministry of Finance"
   },
   {
     "id": "mof-4a92f1f2ec6b2ae0",
@@ -114,7 +286,8 @@
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/219/economic-survey-2018-19/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/compiled%20economic%20Survey%20english%207-25_20191111101758_lrs8uo0.pdf",
-    "date": "2025-01-12"
+    "date": "2025-01-12",
+    "publisher": "Ministry of Finance"
   },
   {
     "id": "mof-a2596c9db31fa63e",
@@ -123,7 +296,8 @@
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/216/economic-survey-204-4/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%20%E0%A5%A8%E0%A5%A6%E0%A5%AD%E0%A5%AD_%E0%A5%AD%E0%A5%AE%20Press_20210528090726_4zlhbwy.pdf",
-    "date": "2025-01-12"
+    "date": "2025-01-12",
+    "publisher": "Ministry of Finance"
   },
   {
     "id": "mof-5d7483edda2b368a",
@@ -132,7 +306,8 @@
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/222/economic-survey-204-45/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%20%E0%A5%A8%E0%A5%A6%E0%A5%AD%E0%A5%AA-%E0%A5%AD%E0%A5%AB_20200721070418_nve4wze.pdf",
-    "date": "2025-01-11"
+    "date": "2025-01-11",
+    "publisher": "Ministry of Finance"
   },
   {
     "id": "mof-6604afa36d57a9bb",
@@ -141,7 +316,8 @@
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/221/economic-survey-2017-18/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/for%20web_Economic%20Survey%202075%20Full%20Final%20for%20WEB%20_20180914091500_ekyojls.pdf",
-    "date": "2025-01-11"
+    "date": "2025-01-11",
+    "publisher": "Ministry of Finance"
   },
   {
     "id": "mof-d7cb4a7b498f8547",
@@ -150,7 +326,18 @@
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/224/economic-survey-2072-63/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Economic%20Survey%202072-73%20-%20Nepali_20160817092337_nebjrdv.pdf",
-    "date": "2025-01-11"
+    "date": "2025-01-11",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-de9ea0aaa77c93bf",
+    "source": "mof",
+    "title": "आर्थिक सर्वेक्षण २०७५/७६",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/220/economic-survey-2075-4/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%20%E0%A5%A8%E0%A5%A6%E0%A5%AD%E0%A5%AB-%E0%A5%AD%E0%A5%AC_20190527080515_b3rlcvx.pdf",
+    "date": "2025-01-11",
+    "publisher": "Ministry of Finance"
   },
   {
     "id": "mof-ec9804415813cbab",
@@ -159,6 +346,447 @@
     "category": "Economic survey",
     "url": "https://mof.gov.np/content/223/economic-survey-2073-4/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Economic%20Survey%202073-74_20170530085129_60n27fu.pdf",
-    "date": "2025-01-11"
+    "date": "2025-01-11",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-fd06974bd4649a0c",
+    "source": "mof",
+    "title": "आर्थिक सर्वेक्षण २०७९/८०",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/95/economic-survey-2069-60/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1687415151_Economic%20Survey%207980_sqloqch.pdf",
+    "date": "2025-01-11",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-2844cfce51ad871b",
+    "source": "mof",
+    "title": "Economic Survey 2010/11",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/233/economic-survey-2010-11/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Economic%20Survey%202010_20201125034623_moeuzux.pdf",
+    "date": "2025-01-10",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-35cf480e863bf672",
+    "source": "mof",
+    "title": "Economic Survey 2014/15",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/225/economic-survey-2014-15/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Final%20Economic%20Survey%202071-72%20English%20(Final)_20150716082638_2pjwxji.pdf",
+    "date": "2025-01-10",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-3902b99796c84ac6",
+    "source": "mof",
+    "title": "आर्थिक सर्वेक्षण २०७१/७२",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/226/economic-survey-2061-42/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Economic%20Survey%202071-72%20Nepali%20Complete_20150712012227_r1tjgzs.pdf",
+    "date": "2025-01-10",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-6759a7f66d30aadc",
+    "source": "mof",
+    "title": "Economic Survey 2011/12",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/231/economic-survey-2011-12/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/ES%202068-69_20140720094654_x8twxdf.pdf",
+    "date": "2025-01-10",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-e40e37dbf992235b",
+    "source": "mof",
+    "title": "आर्थिक सर्वेक्षण २०६८/६९",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/232/economic-survey-208-49/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%20%E0%A5%AC%E0%A5%AE-%E0%A5%AC%E0%A5%AF_20201125033623_qtzbxam.pdf",
+    "date": "2025-01-10",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-f65b82b6d8dabf85",
+    "source": "mof",
+    "title": "आर्थिक र्सर्वेक्षण २०६९/७०",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/230/economic-reservation-2089-60/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/ES%202069-70_20140720094744_fx0jr4j.pdf",
+    "date": "2025-01-10",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-1d0a0a27a0ad49c0",
+    "source": "mof",
+    "title": "Economic Survey 2008/09",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/237/economic-survey-2008-09/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Economic%20Survey%202008_20201125040333_0u6rq7g.pdf",
+    "date": "2025-01-09",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-1e2d5c57bd54f1a4",
+    "source": "mof",
+    "title": "आर्थिक सर्वेक्षण २०६५/६६",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/238/economic-survey-2085-4/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%20%E0%A5%AC%E0%A5%AB_20201125035722_uaojna5.pdf",
+    "date": "2025-01-09",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-337f4655865a3e78",
+    "source": "mof",
+    "title": "आर्थिक र्सर्वेक्षण २०६६/६७",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/236/safs/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%20%E0%A5%AC%E0%A5%AC_20201125035126_6ta9efe.pdf",
+    "date": "2025-01-09",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-4becfaeb70f3cc15",
+    "source": "mof",
+    "title": "Economic Survey 2009/10",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/235/economic-survey-2009-10/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Economic%20Survey%202009_20201125035319_idq06am.pdf",
+    "date": "2025-01-09",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-7a29ea538213c984",
+    "source": "mof",
+    "title": "आर्थिक र्सर्वेक्षण २०६७/६८",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/234/economic-reservation-208-4/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/ES%202067-68_20140720094558_dzzsdra.pdf",
+    "date": "2025-01-09",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-82265e2309b1aece",
+    "source": "mof",
+    "title": "Economic Survey 2007/08",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/239/economic-survey-2007-08/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Economic%20Survey%202007_20201125041005_jb9te6d.pdf",
+    "date": "2025-01-09",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-fab97a6ef5fbf77d",
+    "source": "mof",
+    "title": "सुशासन (व्यवस्थापन तथा सञ्चालन) ऐन, २०६४ को दफा ४१ तथा आर्थिक कार्यविधि तथा वित्तीय उत्तरदायित्व, २०७६ को दफा २३ को उपदफा (४) बमोजिमको वार्षिक प्रतिवेदन, २०८०-८१",
+    "category": "वार्षिक प्रतिवेदन",
+    "url": "https://mof.gov.np/content/47/good-government--management-and-conductor--article-4/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1731484773_MoF%20Annual%20Report%202080.81_jhp1ka6_wlc0tyf.pdf",
+    "date": "2025-01-09",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-fda3fa514f978d02",
+    "source": "mof",
+    "title": "आर्थिक सर्वेक्षण २०६४/६५",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/240/economic-survey-208-45/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%20%E0%A5%AC%E0%A5%AA_20201125040708_aysy0us.pdf",
+    "date": "2025-01-09",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-1299347e96275580",
+    "source": "mof",
+    "title": "आर्थिक र्सर्वेक्षण २०६३/६४",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/241/economic-reservation-2083-4/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%20%E0%A5%AC%E0%A5%A9_20201125041249_ym0mwh2.pdf",
+    "date": "2025-01-08",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-d56c25765a4beb73",
+    "source": "mof",
+    "title": "आर्थिक र्सर्वेक्षण २०६२/६३",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/243/economic-reservation-2042-63/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/ES%202062-63_20140720093958_n0purkz.pdf",
+    "date": "2025-01-08",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-e310f7fe0fd2bc95",
+    "source": "mof",
+    "title": "Economic Survey 2005/06",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/242/economic-survey-2005-06/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/english-full-06_20130715043400_421ncko.pdf",
+    "date": "2025-01-08",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-9b879d26b4c79090",
+    "source": "mof",
+    "title": "Economic Survey 2003/04",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/246/economic-survey-2003-04/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Economic%20Survey%202003-04_20201125043325_oxbgmpp.pdf",
+    "date": "2025-01-06",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-b345485ac88be81e",
+    "source": "mof",
+    "title": "आर्थिक र्सर्वेक्षण २०६०/६१",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/247/economic-reservation-2080-61/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/ES%202060-61_20140720093829_sltzsaj.pdf",
+    "date": "2025-01-06",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-c1f0e061fb49d85d",
+    "source": "mof",
+    "title": "Economic Survey 2002/03",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/248/economic-survey-2002-03/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Economic%20Survey%202002_20201125044815_ifiolga.pdf",
+    "date": "2025-01-06",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-053401abe1e1b97d",
+    "source": "mof",
+    "title": "Economic Survey 2001/02",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/250/economic-survey-2001-02/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/survey2001eng_20130715060946_hzo8ygh.pdf",
+    "date": "2025-01-05",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-0ffa8da04332c058",
+    "source": "mof",
+    "title": "आर्थिक सर्वेक्षण २०६१/६२",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/245/sfsfsf/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%20%E0%A5%AC%E0%A5%A7_20201125043653_6zqzxt6.pdf",
+    "date": "2025-01-05",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-2c2eefe34e8867f8",
+    "source": "mof",
+    "title": "आर्थिक सर्वेक्षण २०५९/६०",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/249/economic-survey-2059-60/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%20%E0%A5%AB%E0%A5%AF_20201125044312_vdfvoqn.pdf",
+    "date": "2025-01-05",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-46c2c546d5badd7d",
+    "source": "mof",
+    "title": "आर्थिक सर्वेक्षण २०५८/५९",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/251/economic-survey-2057-59/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%20%E0%A5%AB%E0%A5%AE_20201125045204_nlztwik.pdf",
+    "date": "2025-01-05",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-735e706217bedd5e",
+    "source": "mof",
+    "title": "Economic Survey 2004/05",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/244/economic-survey-2004-05/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Economic%20Survey%202004_20201125043945_6ku010o.pdf",
+    "date": "2025-01-05",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-33fdb97313ff6964",
+    "source": "mof",
+    "title": "आर्थिक सर्वेक्षण २०८०/८१",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/3/economic-survey-2080-61/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1717566409_Economic%20Survey%202080_81_hf6usab.pdf",
+    "date": "2024-12-19",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-aecdf01d55f47e57",
+    "source": "mof",
+    "title": "आर्थिक सर्वेक्षण २०८०/८१",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/297/my-economic/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1717566409_Economic%20Survey%202080_81_0mfdoym.pdf",
+    "date": "2024-05-26",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-c59eadd7071add7f",
+    "source": "mof",
+    "title": "Economic Survey (English Version) 2022/23",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/299/my-slug2/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1710323031_Economic%20Survey%20Engslish%202022-23%20Eng%20Final%20for%20WEB_qqoypzy.pdf",
+    "date": "2024-03-23",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-7fe585439a0fd8a6",
+    "source": "mof",
+    "title": "एकीकृत वित्तीय विवरण (संघ, प्रदेश र स्थानीय सरकारहरु) आर्थिक वर्ष २०७९/८०",
+    "category": "वार्षिक प्रतिवेदन",
+    "url": "https://mof.gov.np/content/66/annual-report/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1705486385_%E0%A4%8F%E0%A4%95%E0%A5%80%E0%A4%95%E0%A5%83%E0%A4%A4%20%20%E0%A4%B5%E0%A4%BF%E0%A4%A4%E0%A5%8D%E0%A4%A4%E0%A5%80%E0%A4%AF%20%E0%A4%B5%E0%A4%BF%E0%A4%B5%E0%A4%B0%E0%A4%A3%20(NPSAS%20%E0%A4%AE%E0%A4%BE%20%E0%A4%86%E0%A4%A7%E0%A4%BE%E0%A4%B0%E0%A4%BF%E0%A4%A4)_ui5ebyx.pdf",
+    "date": "2024-01-16",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-cef130b46edd079d",
+    "source": "mof",
+    "title": "आर्थिक सर्वेक्षण २०७९/८०",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/298/my-slug1/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1687415151_Economic%20Survey%207980_ydwlgbv.pdf",
+    "date": "2023-05-27",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-31815554df775db5",
+    "source": "mof",
+    "title": "Economic Survey 2021/22",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/300/my-slug3/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1674635120_Economic_Survey_2021.22_pftsp64.pdf",
+    "date": "2022-05-27",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-1b4a0012fbc89ff3",
+    "source": "mof",
+    "title": "Economic Survey 2020/21",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/301/my-slug4/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1633341980_Economic%20Survey%20(Engslish)%202020-21_vuhpknz.pdf",
+    "date": "2021-10-03",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-c4dcb422fa400e02",
+    "source": "mof",
+    "title": "Economic Survey 2019/20",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/302/my-slug5/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Economic%20Survey%202019_2020_kt1ys5z.pdf",
+    "date": "2020-09-30",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-633f7d570288ec8c",
+    "source": "mof",
+    "title": "Economic Survey 2018/19",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/303/my-slug6/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/compiled%20economic%20Survey%20english2018_19_xs4uz1j.pdf",
+    "date": "2019-09-30",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-33d4d96495efd1a7",
+    "source": "mof",
+    "title": "आर्थिक सर्वेक्षण २०७५/७६",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/304/my-slug7/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B8%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A5%87%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%20%E0%A5%A8%E0%A5%A6%E0%A5%AD%E0%A5%AB-%E0%A5%AD%E0%A5%AC_pzy6lc6.pdf",
+    "date": "2019-05-26",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-8ff75b87957f1be5",
+    "source": "mof",
+    "title": "Economic Survey 2017/18",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/305/my-slug8/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Economic%20Survey%202017_18_m1yqlu4.pdf",
+    "date": "2018-09-30",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-e1c35a2123ec86ae",
+    "source": "mof",
+    "title": "मन्त्रालयगत प्रगति विवरण २०७४/७५",
+    "category": "वार्षिक प्रतिवेदन",
+    "url": "https://mof.gov.np/content/134/ministry-proof-of-statement-description-2074-75/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%AE%E0%A4%A8%E0%A5%8D%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A4%BE%E0%A4%B2%E0%A4%AF%E0%A4%97%E0%A4%A4%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%97%E0%A4%A4%E0%A4%BF%20%E0%A4%B5%E0%A4%BF%E0%A4%B5%E0%A4%B0%E0%A4%A3%20%20%E0%A5%A8%E0%A5%A6%E0%A5%AD%E0%A5%AB_20201126100133_ajqwx1t.pdf",
+    "date": "2018-05-31",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-afa155aa0c1550b1",
+    "source": "mof",
+    "title": "आर्थिक सर्वेक्षण २०७१/७२",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/307/s1/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Economic%20Survey%202071-72%20Nepali%20Complete_20150712012227_zfpzyly.pdf",
+    "date": "2015-09-30",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-044d07f098bc57e9",
+    "source": "mof",
+    "title": "Economic Survey 2014/15",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/311/s5/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Final%20Economic%20Survey%202071-72%20English%20(Final)_2014_15_eiybvtz.pdf",
+    "date": "2015-08-31",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-a052f7f277f8f1e9",
+    "source": "mof",
+    "title": "Economic Survey 2014/15",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/306/my-slug9/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Final%20Economic%20Survey%202071-72%20English%20(Final)_2014_15_fcnrsrf.pdf",
+    "date": "2015-08-31",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-ba04beeba01ec19b",
+    "source": "mof",
+    "title": "Economic Survey 2013/14",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/310/s4/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Final%20Version%20of%20Economic%20Survey2013_14_zvjsyxq.pdf",
+    "date": "2014-07-13",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-2ddcf1857a6148d9",
+    "source": "mof",
+    "title": "Economic Survey 2012/13",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/309/s3/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Economic%20Survey%202012_13_us4cooi.pdf",
+    "date": "2013-08-31",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-6f0fd5cafeca9be3",
+    "source": "mof",
+    "title": "Economic Survey 2009/10",
+    "category": "Economic survey",
+    "url": "https://mof.gov.np/content/308/s2/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Economic%20Survey%202009_10_xfkmhph.pdf",
+    "date": "2010-09-30",
+    "publisher": "Ministry of Finance"
   }
 ]

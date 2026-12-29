@@ -226,7 +226,7 @@ test('directory search combines source, category and title and PDF citations ret
   const { filterReports } = await server.ssrLoadModule('/src/reports.ts');
   const { Sources, Directory } = await server.ssrLoadModule('/src/components/ReportsSection.tsx');
   const report = { id: 'mof-example', title: 'Economic Survey 2025/26', category: 'Economic survey',
-    source: 'mof', date: '2026-09-01', url: 'https://mof.gov.np/', fileUrl: 'https://mof.gov.np/report.pdf' };
+    source: 'mof', publisher: 'Ministry of Finance', date: '2026-09-01', url: 'https://mof.gov.np/', fileUrl: 'https://mof.gov.np/report.pdf' };
   assert.deepEqual(filterReports([report], 'finance SURVEY', 'Economic survey', 'mof'), [report]);
   assert.deepEqual(filterReports([report], '2025', '', 'nrb'), []);
   assert.deepEqual(filterReports([report], '', 'Statistics', ''), []);

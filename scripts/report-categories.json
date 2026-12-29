@@ -1,0 +1,235 @@
+{
+  "cehrd": {
+    "/category/flash-report/": "फ्लास रिपोर्ट",
+    "/category/research-report/": "अनुसन्धान प्रतिवेदन",
+    "/category/publication/": "प्रकाशन"
+  },
+  "customs": {
+    "/category/foreign-trade-statistics2083-084-/": "आ.व. २०८३/०८४",
+    "/category/annual-progress-report/": "वार्षिक प्रगति विवरण",
+    "/category/publication/": "प्रकाशन",
+    "/category/a-v-2042-063/": "Foreign trade statistics",
+    "/category/fts-2081-082/": "Foreign trade statistics",
+    "/category/fts-2080-081/": "Foreign trade statistics",
+    "/category/fts-2079-080/": "Foreign trade statistics",
+    "/category/fts-2078-079/": "Foreign trade statistics",
+    "/category/fts-2077-078/": "Foreign trade statistics",
+    "/category/fts-2076-077/": "Foreign trade statistics",
+    "/category/fts-2075-076/": "Foreign trade statistics",
+    "/category/fts-2074-075/": "Foreign trade statistics",
+    "/category/fts-2073-074/": "Foreign trade statistics",
+    "/category/fts-2072-073/": "Foreign trade statistics",
+    "/category/fts-2071-072/": "Foreign trade statistics",
+    "/category/fts-2070-071/": "Foreign trade statistics",
+    "/category/fts-2069-070/": "Foreign trade statistics",
+    "/category/fts-2068-069/": "Foreign trade statistics",
+    "/category/fts-2066-067/": "Foreign trade statistics",
+    "/category/fts-2065-066/": "Foreign trade statistics",
+    "/category/fts-2064-065/": "Foreign trade statistics",
+    "/category/summary-of-business-revenue-2083-084/": "Customs revenue",
+    "/category/a-v-2082-043/": "Foreign trade statistics",
+    "/category/summary-of-business-revenue-2081-82/": "Customs revenue",
+    "/category/summary-of-business-revenue-2080-81/": "Customs revenue",
+    "/category/summary-of-business-revenue-2079-80/": "Customs revenue",
+    "/category/summary-of-business-revenue-2078-79/": "Customs revenue",
+    "/category/summary-of-business-revenue-2077-78/": "Customs revenue",
+    "/category/summary-of-business-revenue-2076-77/": "Customs revenue",
+    "/category/summary-of-business-revenue-2075-76/": "Customs revenue",
+    "/category/summary-of-business-revenue-2074-75/": "Customs revenue",
+    "/category/summary-of-business-revenue-2073-74/": "Customs revenue",
+    "/category/summary-of-business-revenue-2072-73/": "Customs revenue",
+    "/category/summary-of-business-revenue-2071-72/": "Customs revenue"
+  },
+  "dnpwc": {
+    "/category/publication/": "प्रकाशन",
+    "/category/report-progress-report/": "प्रतिवेदन/ प्रगति प्रतिवेदन"
+  },
+  "doenv": {
+    "/category/annual-progress-report/": "वार्षिक प्रगति प्रतिवेदन",
+    "/category/air-quality-status-report/": "वायु गुणस्तर स्थिति प्रतिवेदन",
+    "/category/air-quality-statistics/": "वायु गुणस्तर तथ्याङ्क",
+    "/category/other-publications/": "अन्य प्रकाशन",
+    "/category/environmental-study-report/": "वातावरणीय अध्ययन प्रतिवेदन (EIA)",
+    "/category/publication/": "प्रकाशन"
+  },
+  "dofe": {
+    "/category/report-list/": "प्रतिवेदनहरु",
+    "/category/publications/": "प्रकाशन",
+    "/category/bulletin/": "बुलेटिन"
+  },
+  "dohs": {
+    "/category/publications/": "प्रकाशन",
+    "/category/ahr/": "वार्षिक स्वास्थ्य प्रतिवेदन"
+  },
+  "doli": {
+    "/category/reports/": "प्रगति विवरण",
+    "/category/monthly-report/": "Monthly Report",
+    "/category/quarterly-report/": "Quarterly Report",
+    "/category/annual-reports/": "Annual Report",
+    "/category/budget-policy-program/": "बजेट, नीति तथा कार्यक्रम",
+    "/category/road-statistics/": "Road Statistics",
+    "/category/local-road-statistics/": "Local Road Statistics",
+    "/category/provincial-road-statistics/": "Provincial Road Statistics",
+    "/category/national-road-statistics/": "National Road Statistics",
+    "/category/publications/": "प्रकाशन"
+  },
+  "dolma": {
+    "/category/publication/": "प्रकाशन"
+  },
+  "dotm": {
+    "/category/self-publication/": "स्वतः प्रकाशन",
+    "/category/publication/": "प्रकाशन"
+  },
+  "dwri": {
+    "/category/bulletin/": "सिँचाइ गितविधि",
+    "/category/report/": "प्रतिवेदन"
+  },
+  "fcgo": {
+    "/category/report/": "प्रतिवेदन",
+    "/category/internal-audit/": "आ ले प को एकिकृत बार्षिक प्रतिवेदन",
+    "/category/report-on-internal-and-external-debt/": "आन्तरिक तथा बैदेशिक ऋण सम्बन्धि प्रतिवेदन",
+    "/category/report-on-public-property/": "सार्वजनिक सम्पत्ति सम्बन्धी प्रतिवेदन",
+    "/category/bulletin/": "बुलेटिन",
+    "/category/publication/": "प्रकाशन"
+  },
+  "ird": {
+    "/category/annual-reports/": "बार्षिक प्रतिवेदन",
+    "/category/reports/": "प्रतिवेदनहरू",
+    "/category/tax-bulletins/": "कर बुलेटिन"
+  },
+  "moald": {
+    "/category/publication/": "प्रकाशन",
+    "/category/technical-publication/": "प्राविधिक प्रकाशन",
+    "/category/annual-report-of-office/": "वार्षिक प्रगती प्रतिवेदन",
+    "/category/statistics-related-to-agriculture/": "कृषि सम्बन्धित तथ्याङ्क",
+    "/category/proactive-disclosure/": "स्वत: प्रकाशन",
+    "/category/other-publications/": "अन्य प्रकाशन",
+    "/category/budgets/": "बजेटहरू",
+    "/category/annual-policy--programs-and-plans/": "वार्षिक बजेट, कार्यक्रम र योजनाहरू",
+    "/category/study-report/": "अध्ययन प्रतिवेदन",
+    "/category/bulletin/": "बुलेटिन"
+  },
+  "mocit": {
+    "/category/annual-program--report/": "वार्षिक नीति, कार्यक्रम र योजनाहरू",
+    "/category/302/": "प्रतिवेदनहरू",
+    "/category/249/": "प्रकाशनहरू",
+    "/category/344/": "ई-बुलेटिन",
+    "/category/e-bulletin/": "ई-बुलेटिन",
+    "/category/publication/": "प्रकाशन"
+  },
+  "mod": {
+    "/category/1298/": "वार्षिक प्रतिवेदन",
+    "/category/1309/": "त्रेमासिक प्रगति विवरण-सूचनाको हक सम्बन्धी स्वत: सूचना प्रकाशन",
+    "/category/publication/": "प्रकाशन"
+  },
+  "moest": {
+    "/category/10/": "प्रकाशन",
+    "/category/1703/": "प्रतिवेदन",
+    "/category/1882/": "बजेट",
+    "/category/publication/": "प्रकाशन"
+  },
+  "moewri": {
+    "/category/automatic-publications/": "स्वत : प्रकाशन",
+    "/category/budget-and-program/": "बजेट तथा कार्यक्रम",
+    "/category/report/": "प्रतिवेदन",
+    "/category/publications/": "प्रकाशनहरु"
+  },
+  "mofa": {
+    "/category/publication/": "Publication",
+    "/category/annual-report/": "Annual Reports",
+    "/category/bulletin/": "Bulletin",
+    "/category/monthly-report/": "Monthly Report"
+  },
+  "mohp": {
+    "/category/report/": "प्रतिवेदनहरु",
+    "/category/national-joint-annual-review/": "राष्ट्रिय संयुक्त वार्षिक समीक्षा",
+    "/category/publication/": "प्रकाशन"
+  },
+  "moics": {
+    "/category/2040/": "अध्ययन प्रतिवेदन",
+    "/category/the-publication-of-themselvess/": "स्वतःप्रकाशन",
+    "/category/1535/": "प्रकाशनहरू",
+    "/category/publication/": "प्रकाशन"
+  },
+  "mopit": {
+    "/category/self-publishing-notices/": "स्वत: प्रकाशन हुने सूचनाहरु",
+    "/category/annual-report/": "वार्षिक प्रतिवेदन",
+    "/category/study-report/": "अध्ययन प्रतिवेदन",
+    "/category/other-publications/": "अन्य प्रकाशन",
+    "/category/publication/": "प्रकाशन"
+  },
+  "mowcsc": {
+    "/category/budgets/": "बजेटहरू",
+    "/category/monthly-progress-report/": "मासिक प्रगति प्रतिवेदन",
+    "/category/quarterly-progress-report/": "त्रैमासिक प्रगति प्रतिवेदन",
+    "/category/half-yearly-report-report/": "अर्धवार्षिक प्रगति प्रतिवेदन",
+    "/category/annual-progress-report/": "वार्षिक प्रगति प्रतिवेदन",
+    "/category/the-office-related-data/": "कार्यालय सम्बन्धित तथ्याङ्क",
+    "/category/the-publication-of-themselves/": "स्वत: प्रकाशन",
+    "/category/report/": "प्रतिवेदन",
+    "/category/factual-publication/": "तथ्यांकीय प्रकाशन",
+    "/category/old-records/": "पुराना प्रकाशनहरु",
+    "/category/otherr/": "अन्य प्रकाशनहरु",
+    "/category/rasauwa-daily-report/": "दैनिक प्रतिवेदन",
+    "/category/publication/": "प्रकाशन"
+  },
+  "opmcm": {
+    "/category/national-policies-reports/": "राष्ट्रिय नितिहरु तथा निति परीक्षण प्रतिवेदन",
+    "/category/policy-test-report/": "नीति परिक्षण प्रतिवेदन",
+    "/category/publications-other-documents/": "प्रकाशन तथा अन्य दस्तावेजहरु",
+    "/category/publication/": "प्रकाशन"
+  },
+  "tourism": {
+    "/category/publication/": "प्रकाशन",
+    "/category/reportS/": "प्रतिवेदन",
+    "/category/tourism-statistics/": "नेपाल पर्यटन तथ्यांक"
+  },
+  "wecs": {
+    "/category/reports-publications/": "प्रतिवेदन तथा प्रकाशनहरु",
+    "/category/publication/": "प्रकाशन"
+  },
+  "npc": {
+    "/category/bulletin/": "बुलेटिन",
+    "/category/626/": "Annual reports",
+    "/category/634/": "अनुगमन तथा भम्रण प्रतिवेदन",
+    "/category/635/": "आन्तरिक मूल्याङ्कन प्रतिवेदन",
+    "/category/636/": "तेश्राे पक्ष मुल्यांकन प्रतिवेदन",
+    "/category/652/": "रा.वि.स.स. प्रतिवेदनहरू",
+    "/category/642/": "कार्यालय फर्केपछिको प्रतिवेदन",
+    "/category/639/": "Nepal Human Development Reports",
+    "/category/640/": "सहश्राब्दी विकास प्रतिवेदनहरू",
+    "/category/643/": "अन्य मुख्य प्रतिवेदनहरू",
+    "/category/publication/": "प्रकाशन",
+    "/category/projects-of-national-pride/": "National Pride Projects"
+  },
+  "nso": {
+    "/category/1039/": "जनसंख्या तथ्याङ्क",
+    "/category/1045/": "गरिबी, जीवनस्तर र श्रमशक्ति तथ्याङ्क",
+    "/category/1058/": "लैङ्मिक तथा सामाजिक तथ्याङ्क",
+    "/category/1063/": "वातावरण तथ्याङ्क",
+    "/category/1065/": "राष्ट्रिय लेखा तथ्याङ्क",
+    "/category/1090/": "मूल्य तथ्याङ्क",
+    "/category/1114/": "प्रतिष्ठान तथ्याङ्क",
+    "/category/1115/": "कृषि तथ्याङ्क",
+    "/category/1135/": "औद्योगिक तथ्याङ्क",
+    "/category/1138/": "व्यापार तथ्याङ्क",
+    "/category/1163/": "प्रदेश तथ्याङ्क",
+    "/category/1164/": "जिल्ला तथ्याङ्क",
+    "/category/puplications/": "प्रकाशनहरु",
+    "/category/1247/": "वार्षिक प्रतिवेदन",
+    "/category/prices-statistics-section/": "मूल्य तथ्याङ्क",
+    "/category/publication/": "Statistics"
+  },
+  "mof": {
+    "/category/economic-survey/": "Economic survey",
+    "/category/report/": "वार्षिक प्रतिवेदन",
+    "/category/budget-speech/": "बजेट वक्तव्य",
+    "/category/bulletin/": "अर्थ बुलेटिन",
+    "/category/yellowbook/": "सार्वजनिक संस्थानहरूको वार्षिक स्थिति समीक्षा",
+    "/category/self/": "स्वतः प्रकाशन",
+    "/category/half-yearly-elemental-assessment/": "बजेटको अर्धवार्षिक मूल्याङ्कन",
+    "/category/other-publication/": "अन्य प्रकाशनहरु",
+    "/category/report-of-the-commission/": "आयोगको प्रतिवेदन",
+    "/category/publication/": "प्रकाशन"
+  }
+}

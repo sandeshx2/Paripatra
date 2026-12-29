@@ -1,3 +1,4 @@
+import { pagesAssets } from './server/pages';
 import { defineConfig, loadEnv } from 'vite';
 import type { Connect, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -149,7 +150,7 @@ function seoDiscoveryFiles(): Plugin {
  * first visit blank when offline). Dev serves the template unchanged
  * (registration is production-only in src/pwa.ts, but the endpoint
  * stays smoke-testable). dist/sw.js is served with max-age=0 via
- * vercel.json so worker updates propagate immediately.
+ * server/routes.json so worker updates propagate immediately.
  */
 const SW_ASSETS_TOKEN = '/*__PWA_BUILD_ASSETS__*/[]';
 
@@ -215,7 +216,7 @@ function pwaServiceWorker(): Plugin {
  * Serves the static FAQ entry (faq.html) at the clean /faq route locally:
  * dev renders it through transformIndexHtml (so %SITE_URL% substitution
  * and HMR match production), preview serves the built dist/faq.html.
- * Production gets the same mapping from the vercel.json rewrite
+ * Production gets the same mapping from the server/routes.json rewrite
  * (/faq -> /faq.html), so crawlers and visitors see one canonical URL.
  */
 function faqCleanRoute(): Plugin {
@@ -282,7 +283,7 @@ function governmentUpdatesProxy(): Plugin {
   };
 }
 
-// Match Vercel's static 404 page before Vite falls back to the news shell.
+// Match Pages’ static 404 page before Vite falls back to the news shell.
 function createMissingPage(pagePath: URL, cache: boolean): Connect.NextHandleFunction {
   let cachedPage: Buffer | undefined;
   return (request, response, next) => {
@@ -318,7 +319,7 @@ function notFoundPage(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), publicationFiles(), seoDiscoveryFiles(), pwaServiceWorker(), faqCleanRoute(), notFoundPage(), governmentUpdatesProxy()],
+  plugins: [react(), pagesAssets(), publicationFiles(), seoDiscoveryFiles(), pwaServiceWorker(), faqCleanRoute(), notFoundPage(), governmentUpdatesProxy()],
   server: { proxy: { '/api/price-watcher': 'http://127.0.0.1:4179' } },
   build: {
     minify: 'terser',

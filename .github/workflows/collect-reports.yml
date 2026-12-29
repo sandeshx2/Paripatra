@@ -17,7 +17,7 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
-    timeout-minutes: 25
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -52,13 +52,13 @@ jobs:
           fi
           echo 'changed=true' >> "$GITHUB_OUTPUT"
       # Pushes made by GITHUB_TOKEN do not trigger the normal push workflow.
-      - name: Dispatch existing deployment checks
+      - name: Verify the published snapshots
         if: steps.publish.outputs.changed == 'true'
         uses: actions/github-script@v7
         with:
           script: |
             await github.rest.actions.createWorkflowDispatch({
-              ...context.repo, workflow_id: 'deploy.yml', ref: 'main'
+              ...context.repo, workflow_id: 'ci.yml', ref: 'main'
             })
       - name: Surface incomplete collection
         if: steps.collect.outcome == 'failure'

@@ -93,7 +93,7 @@ test('StoryAccordion renders collapsed state, singular attachment, custom conten
 });
 
 test('HTML entrypoints and serverless endpoint contracts hold', async () => {
-  const [indexHtml, feedFrameHtml, faqHtml, vercelEndpoints] = await Promise.all([
+  const [indexHtml, feedFrameHtml, faqHtml, apiEndpoints] = await Promise.all([
     readFile(new URL('../index.html', import.meta.url), 'utf8'),
     readFile(new URL('../feed-frame.html', import.meta.url), 'utf8'),
     readFile(new URL('../faq.html', import.meta.url), 'utf8'),
@@ -106,7 +106,7 @@ test('HTML entrypoints and serverless endpoint contracts hold', async () => {
   assert.match(faqHtml, /<html[^>]*\blang="ne"/);
   assert.match(faqHtml, /<main>[\s\S]*<h1>Frequently asked questions<\/h1>/);
 
-  assert.deepEqual(vercelEndpoints.sort(), ['ipo.ts', 'loksewa.ts', 'pdf.ts', 'search.ts', 'updates.ts']);
+  assert.deepEqual(apiEndpoints.sort(), ['ipo.ts', 'loksewa.ts', 'pdf.ts', 'search.ts', 'updates.ts']);
 });
 
 test('notices offer an in-site action for each PDF and retain the source link', () => {

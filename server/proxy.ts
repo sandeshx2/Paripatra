@@ -35,7 +35,7 @@ export function setFeedCacheHeaders(
   }
   response.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300');
   // Revalidate at the edge within the existing five-minute freshness window.
-  response.setHeader('Vercel-CDN-Cache-Control', 'public, max-age=240, stale-while-revalidate=60');
+  response.setHeader('Cloudflare-CDN-Cache-Control', 'public, max-age=240, stale-while-revalidate=60');
 }
 
 export function fetchOfficialFeed(path: OfficialFeed, search = ''): Promise<ProxyResponse> {

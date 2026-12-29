@@ -70,10 +70,10 @@ test('faq.html is a crawlable FAQ page at the clean /faq route', async () => {
     assert.equal(question.acceptedAnswer.text, answer.replace(/<[^>]+>/g, '').trim().replace(/\s+/g, ' '));
   }
 
-  // Clean-route wiring: Vercel rewrite + Vite dev/preview input entry.
-  const vercel = JSON.parse(await read('vercel.json'));
-  assert.ok(vercel.rewrites.some(rule => rule.source === '/faq' && rule.destination === '/faq.html'));
-  assert.ok(vercel.rewrites.some(rule => rule.source === '/faq/' && rule.destination === '/faq.html'));
+  // Clean-route wiring: Pages rewrite + Vite dev/preview input entry.
+  const pagesConfig = JSON.parse(await read('server/routes.json'));
+  assert.ok(pagesConfig.rewrites.some(rule => rule.source === '/faq' && rule.destination === '/faq.html'));
+  assert.ok(pagesConfig.rewrites.some(rule => rule.source === '/faq/' && rule.destination === '/faq.html'));
   assert.match(faq, /color-scheme:\s*light;/, 'explicit light color-scheme for light-dark() scrollbars');
   const viteConfig = await read('vite.config.ts');
   assert.match(viteConfig, /faqCleanRoute/, 'dev/preview serve /faq locally');
@@ -141,8 +141,8 @@ test('openapi.json is valid and documents every feed endpoint', async () => {
 });
 
 test('discovery headers and feed-frame indexing rules hold', async () => {
-  const vercel = JSON.parse(await read('vercel.json'));
-  const flat = JSON.stringify(vercel);
+  const pagesConfig = JSON.parse(await read('server/routes.json'));
+  const flat = JSON.stringify(pagesConfig);
   assert.match(flat, /llms\.txt/);
   assert.match(flat, /X-Robots-Tag/);
   assert.match(flat, /\/\.well-known\/api-catalog/);
@@ -251,7 +251,7 @@ test('built dist output substitutes configured site URL and emits discovery file
 
 test('feed rewrites serve matching HTML before JavaScript runs', async () => {
   const base = normalizeSiteUrl(process.env.VITE_SITE_URL) || DEFAULT_SITE_URL;
-  const { rewrites, headers } = JSON.parse(await read('vercel.json'));
+  const { rewrites, headers } = JSON.parse(await read('server/routes.json'));
   assert.deepEqual(headers.find(rule => rule.source === '/api/(.*)').headers,
     [{ key: 'X-Robots-Tag', value: 'noindex' }]);
   for (const page of SEO_PAGES.filter(page => page.key !== 'home' && page.key !== 'faq')) {
@@ -262,7 +262,7 @@ test('feed rewrites serve matching HTML before JavaScript runs', async () => {
             rule.has?.some(match => match.type === 'query' && match.key === key && match.value === value));
         })()
       : rewrites.find(rule => rule.source === page.path);
-    assert.ok(route, `vercel.json rewrites ${page.path}`);
+    assert.ok(route, `server/routes.json rewrites ${page.path}`);
     const html = await read('dist' + route.destination);
     const title = page.title.replaceAll('&', '&amp;');
     assert.ok(html.includes(`<title>${title}</title>`));
@@ -281,7 +281,7 @@ test('feed rewrites serve matching HTML before JavaScript runs', async () => {
 });
 
 test('calendar aliases and trailing slashes resolve to the same built page', async () => {
-  const { rewrites } = JSON.parse(await read('vercel.json'));
+  const { rewrites } = JSON.parse(await read('server/routes.json'));
   for (const path of ['/calendar', '/calander', '/reports', '/tools', '/faq']) {
     for (const suffix of ['', '/']) {
       const route = rewrites.find(rule => rule.source === path + suffix);

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { ExternalLink, FileText, Search } from 'lucide-react';
-import { directory, filterReports, publishers, statistics, type Report } from '../reports';
+import { directory, filterReports, fiscalMonths, statistics, type Report } from '../reports';
 import { ReportsLoader } from './BrandMark';
 import PdfViewer from './PdfViewer';
 import { FeedSelect } from './FeedSelect';
@@ -9,21 +9,32 @@ const Visuals = lazy(() => import('./ReportChart'));
 const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
 const format = (iso: string) => date.format(new Date(iso));
 
+function Coverage({ report }: { report: Report }) {
+  const months = fiscalMonths(report);
+  return months ? <p className="folio-subheading">Months covered · {months}</p> : null;
+}
+
 export function Sources({ report, page }: { report: Report; page?: number }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="story-brief-footer">
       <a className="story-action-link" href={report.url} target="_blank" rel="noreferrer">
-        <ExternalLink className="ui-icon" aria-hidden="true" /> {publishers[report.source]}
+        <ExternalLink className="ui-icon" aria-hidden="true" /> {report.publisher}
       </a>
-      <button
-        type="button"
-        className="story-action-link"
-        aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
-      >
-        <FileText className="ui-icon" aria-hidden="true" /> {page ? 'PDF · Page ' + page : 'View PDF'}
-      </button>
+      {report.resource ? (
+        <a className="story-action-link" href={report.fileUrl} target="_blank" rel="noreferrer">
+          Open data {report.fileUrl.match(/\.(xlsx?|csv|xml)$/i)?.[1].toUpperCase()}
+        </a>
+      ) : (
+        <button
+          type="button"
+          className="story-action-link"
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+        >
+          <FileText className="ui-icon" aria-hidden="true" /> {page ? 'PDF · Page ' + page : 'View PDF'}
+        </button>
+      )}
       {open && (
         <PdfViewer
           file={{ path: report.id, name: report.title + '.pdf' }}
@@ -41,7 +52,10 @@ export function Directory({ reports }: { reports: Report[] }) {
   const [category, setCategory] = useState('');
   const [publisher, setPublisher] = useState('');
   const [limit, setLimit] = useState(12);
-  const categories = useMemo(() => [...new Set(reports.map((r) => r.category))].sort(), [reports]);
+  const sources = useMemo(() => [...new Set(reports.map(r => r.source))].sort(), [reports]);
+  const categories = useMemo(() => [...new Set(reports
+    .filter(r => !publisher || r.source === publisher)
+    .map(r => r.category))].sort(), [reports, publisher]);
   const results = useMemo(
     () => filterReports(reports, query, category, publisher),
     [reports, query, category, publisher],
@@ -71,9 +85,10 @@ export function Directory({ reports }: { reports: Report[] }) {
             <FeedSelect
               id="publisher"
               value={publisher}
-              options={[['', 'All'], ...Object.keys(publishers).map((k) => [k, k.toUpperCase()] as const)]}
+              options={[['', 'All'], ...sources.map((k) => [k, k.toUpperCase()] as const)]}
               onChange={(v) => {
                 setPublisher(v);
+                setCategory('');
                 setLimit(12);
               }}
             />
@@ -100,9 +115,10 @@ export function Directory({ reports }: { reports: Report[] }) {
           <article key={report.id} className="story-brief">
             <div className="story-meta">
               <span className="story-badge story-badge--policy">{report.category}</span>
-              <time dateTime={report.date}>{format(report.date)}</time>
+              {report.date && <time dateTime={report.date}>{format(report.date)}</time>}
             </div>
             <h2 className="story-headline">{report.title}</h2>
+            <Coverage report={report} />
             <Sources report={report} />
           </article>
         ))}
@@ -171,6 +187,7 @@ function Statistics({ reports }: { reports: Report[] }) {
           <Visuals stats={entry.stats} charts={entry.charts} />
         </Suspense>
         <p className="folio-subheading">{source.title}</p>
+        <Coverage report={source} />
         <Sources report={source} page={entry.page} />
       </article>
     );

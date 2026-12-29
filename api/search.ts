@@ -1,7 +1,7 @@
 import { fetchSearchFeed, setFeedCacheHeaders } from '../server/proxy.js';
-import type { VercelRequest, VercelResponse } from '../server/vercel.js';
+import type { HandlerRequest, HandlerResponse } from '../server/http.js';
 
-export default async function handler(request: VercelRequest, response: VercelResponse): Promise<void> {
+export default async function handler(request: HandlerRequest, response: HandlerResponse): Promise<void> {
   try {
     const result = await fetchSearchFeed(new URL(request.url, `https://${request.headers.host}`).search);
     response.setHeader('Content-Type', result.contentType);

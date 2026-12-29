@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { load } from 'cheerio';
 import { isArcChart, resolveLabels, resolveValues } from '../src/charts.ts';
-import { isReportFile, origins } from '../server/report-sources.ts';
+import { governmentCdn, isReportFile, origins, publishers } from '../server/report-sources.ts';
 import { collect, mergeReports, parseBankPage, parseGovernmentPage, publishedDate, request } from '../scripts/collect-reports.mjs';
 
 test('dates are converted from Nepali digits and BS months locally', () => {
@@ -50,12 +50,21 @@ test('checked-in reports are unique and every curated entry cites a published PD
   const reports = await entries('data/reports');
   const ids = new Set(reports.map(r => r.id));
   assert.equal(ids.size, reports.length);
-  for (const source of ['mof', 'nso', 'nrb']) assert.ok(reports.some(r => r.source === source));
+  for (const source of Object.keys(origins)) assert.ok(reports.some(r => r.source === source));
   for (const r of reports) {
     assert.ok(r.title && r.category && r.id.startsWith(r.source + '-'));
-    assert.equal(new Date(r.date).toISOString().slice(0, 10), r.date);
-    assert.ok(isReportFile(r.source, r.fileUrl), r.fileUrl);
     assert.equal(new URL(r.url).origin, origins[r.source]);
+    assert.equal(r.publisher, publishers[r.source]);
+    if (r.resource) {
+      const file = new URL(r.fileUrl);
+      assert.equal(file.origin, r.source === 'nrb' ? origins.nrb : governmentCdn);
+      if (r.source !== 'nrb') assert.match(file.pathname, /\.(xlsx?|csv)$/i);
+      assert.ok(!isReportFile(r.source, r.fileUrl));
+      continue;
+    }
+    if (!r.date) assert.ok(r.source === 'oag' && ['Provincial audit', 'Local government audit'].includes(r.category));
+    else assert.equal(new Date(r.date).toISOString().slice(0, 10), r.date);
+    assert.ok(isReportFile(r.source, r.fileUrl), r.fileUrl);
   }
   const citations = new Set();
   for (const entry of await entries('data/statistics')) {
@@ -99,6 +108,7 @@ test('malformed NRB rows do not discard the rest of the monthly listing', () => 
 test('failed pagination and homepage preserve earlier discoveries', async t => {
   const warning = t.mock.method(console, 'warn', () => {});
   const { found, failed } = await collect('nso', [], async url => {
+    if (url.includes('/category/') && !url.includes('/category/publication/')) return load('');
     if (url.includes('?page=2') || url === origins.nso + '/') throw Error('Unavailable');
     if (url.endsWith('/content/1/')) return load(`
       <h1 class="news__title">Survey</h1>
@@ -250,4 +260,50 @@ test('publication validation permits explicit gaps but rejects typos', () => {
   assert.deepEqual(validateSeries('4.2,,5.6'), [4.2, null, 5.6]);
   assert.throws(() => validateSeries('1,abc,3'));
   assert.throws(() => validateSeries([null, null]));
+});
+
+test('NRB coverage follows the fiscal year and is searchable', async () => {
+  const { fiscalMonths, filterReports } = await import('../src/reports.ts');
+  const rows = await entries('data/reports');
+  const three = rows.find(r => r.url.includes('subcategory=three-months'));
+  assert.equal(fiscalMonths(three), 'Shrawan, Bhadra, Ashwin');
+  assert.deepEqual(filterReports([three], 'ashwin', '', ''), [three]);
+  assert.equal(fiscalMonths(rows.find(r => r.url.includes('subcategory=annual'))).split(', ').length, 12);
+  for (const category of ['Nepal Summary Data Page', 'Database on Nepalese Economy', 'Monthly balance sheet',
+    'National Pride Projects', 'Nepal Human Development Reports', 'Performance Audit Report']) {
+    assert.ok(rows.some(r => r.category === category), category);
+  }
+});
+
+test('government tables retain older pages and stop when a page repeats', async () => {
+  const { found } = await collect('ird', [], async url => {
+    if (!url.includes('/annual-reports/')) return load('');
+    const n = Math.min(5, Number(new URL(url).searchParams.get('page') || 1));
+    return load(`<div class="org-table-wrapper"><table><tbody><tr>
+      <td>1</td><td>Annual report ${n}</td><td>मंसिर २०, २०८२, शनिबार १४:८</td>
+      <td><a href="https://giwmscdnone.gov.np/media/${n}.pdf"></a></td>
+      <td><a href="/content/${n}/"></a></td></tr></tbody></table></div>
+      <a class="next__pagination"></a>`);
+  });
+  assert.equal(found.size, 5);
+  assert.equal(publishedDate('July 23, 2026, 01:25 PM'), '2026-07-23');
+});
+
+test('one archive page can publish multiple distinct spreadsheets', async () => {
+  const { found } = await collect('customs', [], async url => {
+    if (url.endsWith('/category/fts-2080-081/')) return load(`
+      <div class="category-1-grid"><div class="card__title"><a href="/content/45/">Trade</a></div></div>`);
+    if (!url.endsWith('/content/45/')) return load('');
+    return load(`<h1 class="news__title">Trade</h1>
+      <div class="detail__page-inner-seperator"><p class="meta date">१६ भदौ, २०८३</p></div>
+      <a href="${governmentCdn}/a.xlsx">Annual</a><a href="${governmentCdn}/b.xls">Monthly</a>
+      <a href="${governmentCdn}/b.xls">Duplicate</a><a href="https://example.org/c.csv">Other</a>`);
+  });
+  assert.deepEqual([...found.values()].map(r => r.title), ['Trade · Annual', 'Trade · Monthly']);
+});
+
+test('an updated data listing preserves earlier downloads from that page', () => {
+  const old = { id: 'old', url: origins.nrb + '/nsdp/', date: '', resource: true, fileUrl: origins.nrb + '/old.xlsx' };
+  const latest = { ...old, id: 'new', fileUrl: origins.nrb + '/new.xlsx' };
+  assert.deepEqual(mergeReports([old], new Map([[latest.id, latest]])), [latest, old]);
 });

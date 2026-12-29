@@ -62,11 +62,11 @@ test('index.html carries iOS home-screen meta tags alongside the manifest link',
   assert.match(html, /rel="manifest" href="\/manifest\.webmanifest"/);
 });
 
-test('vercel headers serve the worker uncached and the manifest with its MIME type', async () => {
-  const vercel = JSON.parse(await read('vercel.json'));
-  const flat = JSON.stringify(vercel);
+test('pagesConfig headers serve the worker uncached and the manifest with its MIME type', async () => {
+  const pagesConfig = JSON.parse(await read('server/routes.json'));
+  const flat = JSON.stringify(pagesConfig);
   assert.match(flat, /application\/manifest\+json/);
-  const swEntry = vercel.headers.find((entry) => entry.source === '/sw.js');
+  const swEntry = pagesConfig.headers.find((entry) => entry.source === '/sw.js');
   assert.ok(swEntry, '/sw.js header rule exists');
   assert.equal(
     swEntry.headers.find((header) => header.key === 'Service-Worker-Allowed')?.value,

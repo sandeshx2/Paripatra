@@ -1,9 +1,8 @@
 name: CI
 
 on:
-  # No push trigger: pushes to main are already verified by deploy.yml
-  # (which gates the production deploy). Running CI there too duplicated
-  # the identical verify job on every push.
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -27,3 +26,6 @@ jobs:
         uses: actions/checkout@v4
 
       - uses: ./.github/actions/verify
+
+      - name: Compile Cloudflare Pages Functions
+        run: npx wrangler pages functions build --outdir .wrangler/functions --compatibility-flags nodejs_compat fetch_redirect_error

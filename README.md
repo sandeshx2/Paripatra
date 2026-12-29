@@ -23,7 +23,7 @@ npm run dev
 
 ## Reports
 
-Open `/reports` to search publications from Nepal Rastra Bank, the Ministry of Finance, and the National Statistics Office. The [reports guide](data/README.md) covers scheduled collection and adding verified statistics with PDF citations. After an online visit, the directory is available offline. Opening a PDF requires a connection.
+Open `/reports` to search historical PDFs, spreadsheets and economic data from government ministries, departments, Nepal Rastra Bank and the Auditor General. Filter by publisher or category. The [reports guide](data/README.md) covers scheduled collection and adding verified statistics with PDF citations. After an online visit, the directory is available offline. Opening a PDF requires a connection.
 
 ## Install as an app (PWA)
 
@@ -39,7 +39,11 @@ The Nepali calendar uses the bundled `nepali-calendar-api` package locally inste
 
 ## Deploy
 
-Deploys to Vercel via GitHub Actions on push to `main`; set `VITE_SITE_URL` only for a custom domain (see `.env.example`).
+Connect the repository to Cloudflare Pages through GitHub. Select `main` as the production branch, the repository root as the build directory, `npm run build` as the build command and `dist` as the output directory. Use Node 26. Match the Pages project name to `name` in [wrangler.jsonc](wrangler.jsonc), currently `paripatra`. Set `VITE_SITE_URL` in Pages only if the canonical domain changes.
+
+Pages builds production and branch previews directly from GitHub. GitHub Actions runs checks independently, without Cloudflare credentials. Require the CI check before merging to main if you want it to gate publication. Verify the Pages URL and a PDF before switching the custom domain and disabling the old deployment integration.
+
+Run `npm run build && npx wrangler pages dev dist` to test locally. The build generates `_headers` and `_routes.json`. Static assets and report snapshots use Pages' CDN directly. Public updates, Loksewa and IPO feeds use the edge Cache API for up to five minutes, with background refresh during the last minute. Search queries and PDF streams bypass that shared cache.
 
 ## License
 

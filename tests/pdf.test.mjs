@@ -8,6 +8,9 @@ import { normalizeFeedItem, officialPdfUrl } from '../src/utils.ts';
 
 const { default: pdf, documentUrl } = await import('../api/pdf.ts');
 
+const { default: bankReports } = await import('../data/reports/nrb.json', { with: { type: 'json' } });
+const bankPdfs = bankReports.filter(r => !r.resource && r.fileUrl.startsWith('https://www.nrb.org.np/red/'));
+
 const id = '0a08a4d4-1627-4a18-b4ef-32ff251c12de';
 const attachment = '2c76f458-bc04-4fe0-a188-77d662b59df2';
 const path = `/api/updates/${id}/attachments/${attachment}`;
@@ -99,7 +102,7 @@ test('unsupported files remain source attachments without a broken preview actio
 });
 
 test('report viewer resolves catalog IDs and follows only NRB PDF redirects', async t => {
-  const { default: [bank] } = await import('../data/reports/nrb.json', { with: { type: 'json' } });
+  const bank = bankPdfs[0];
   const { default: [ministry] } = await import('../data/reports/mof.json', { with: { type: 'json' } });
   const request = globalThis.fetch;
   const server = createServer(pdf).listen(0, '127.0.0.1');
@@ -130,7 +133,7 @@ test('report viewer resolves catalog IDs and follows only NRB PDF redirects', as
 });
 
 test('NRB redirect cache reuses verified PDF URLs and re-resolves once on stale target', async t => {
-  const { default: [, bank] } = await import('../data/reports/nrb.json', { with: { type: 'json' } });
+  const bank = bankPdfs[1];
   const request = globalThis.fetch;
   const server = createServer(pdf).listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -321,7 +324,7 @@ test('PDF endpoint forwards validators and supports conditional 304 revalidation
 });
 
 test('NRB warm redirect cache retains target on conditional 304 and skips /red/', async t => {
-  const { default: [, , bank] } = await import('../data/reports/nrb.json', { with: { type: 'json' } });
+  const bank = bankPdfs[2];
   const request = globalThis.fetch;
   const server = createServer(pdf).listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -404,7 +407,7 @@ test('NRB warm redirect cache retains target on conditional 304 and skips /red/'
 });
 
 test('NRB cold conditional 304 caches redirect target while unrequested cold 304 does not', async t => {
-  const { default: [, , , bank] } = await import('../data/reports/nrb.json', { with: { type: 'json' } });
+  const bank = bankPdfs[3];
   const request = globalThis.fetch;
   const server = createServer(pdf).listen(0, '127.0.0.1');
   await once(server, 'listening');

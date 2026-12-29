@@ -293,10 +293,10 @@ test('production bundles meet per-entry gzip budgets and ship no font files', as
 });
 
 test('static caching policy marks only content-hashed assets immutable', async () => {
-  const vercel = JSON.parse(await read('vercel.json'));
+  const pagesConfig = JSON.parse(await read('server/routes.json'));
   const cacheControlFor = (source) => {
-    const entry = vercel.headers.find((rule) => rule.source === source);
-    assert.ok(entry, `vercel.json has a header rule for ${source}`);
+    const entry = pagesConfig.headers.find((rule) => rule.source === source);
+    assert.ok(entry, `server/routes.json has a header rule for ${source}`);
     const header = entry.headers.find((item) => item.key.toLowerCase() === 'cache-control');
     return header?.value ?? '';
   };
@@ -309,14 +309,14 @@ test('static caching policy marks only content-hashed assets immutable', async (
   assert.match(cacheControlFor('/manifest.webmanifest'), /max-age=\d+/, 'manifest has a TTL');
   assert.match(cacheControlFor('/offline.html'), /max-age=\d+/, 'offline shell has a TTL');
 
-  const staticImageRule = vercel.headers.find((rule) =>
+  const staticImageRule = pagesConfig.headers.find((rule) =>
     rule.headers.some(
       (header) =>
         header.key.toLowerCase() === 'cache-control' &&
         header.value === 'public, max-age=86400',
     ),
   );
-  assert.ok(staticImageRule, 'vercel.json has a public, max-age=86400 rule');
+  assert.ok(staticImageRule, 'server/routes.json has a public, max-age=86400 rule');
   const staticImagePattern = new RegExp(`^${staticImageRule.source.replaceAll('.', '\\.')}$`);
   for (const asset of ['/404-himalaya.webp', '/og-image.png', '/og-image.svg']) {
     assert.match(
@@ -326,7 +326,7 @@ test('static caching policy marks only content-hashed assets immutable', async (
     );
   }
 
-  const globallyCached = vercel.headers.find(
+  const globallyCached = pagesConfig.headers.find(
     (entry) =>
       entry.source === '/(.*)' &&
       entry.headers.some((header) => header.key.toLowerCase() === 'cache-control'),
@@ -337,7 +337,7 @@ test('static caching policy marks only content-hashed assets immutable', async (
     'no catch-all Cache-Control rule; mutable HTML/API responses must not become immutable',
   );
 
-  const immutableSources = vercel.headers
+  const immutableSources = pagesConfig.headers
     .filter((entry) =>
       entry.headers.some(
         (header) =>
@@ -353,7 +353,7 @@ test('static caching policy marks only content-hashed assets immutable', async (
 });
 
 test('reports use stable, separately cacheable JSON outside the shell', async () => {
-  const policy = JSON.parse(await read('vercel.json')).headers.find(rule => rule.source === '/data/(reports|statistics).json');
+  const policy = JSON.parse(await read('server/routes.json')).headers.find(rule => rule.source === '/data/(reports|statistics).json');
   assert.match(policy.headers[0].value, /max-age=300/);
   const files = await readdir('dist/assets');
   assert.ok(!files.some(name => name.endsWith('.json')));

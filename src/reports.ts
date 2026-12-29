@@ -1,19 +1,17 @@
 import type { ReportChartConfig, ReportStat } from './charts';
 
-export const publishers = {
-  nrb: 'Nepal Rastra Bank',
-  mof: 'Ministry of Finance',
-  nso: 'National Statistics Office',
-};
+import type { origins } from '../server/report-sources';
 
 export interface Report {
   id: string;
-  source: keyof typeof publishers;
+  source: keyof typeof origins;
+  publisher: string;
   category: string;
   title: string;
   date: string;
   url: string;
   fileUrl: string;
+  resource?: boolean;
 }
 
 export interface Statistic {
@@ -57,7 +55,19 @@ export function filterReports(reports: Report[], query: string, category: string
   if (!terms[0] && !category && !publisher) return reports;
   return reports.filter((r) => {
     if ((category && category !== r.category) || (publisher && publisher !== r.source)) return false;
-    const text = [r.title, r.source, publishers[r.source], r.category, r.date].join(' ').toLowerCase();
+    const text = [r.title, r.source, r.publisher, r.category, r.date, fiscalMonths(r)].join(' ').toLowerCase();
     return terms.every((term) => text.includes(term));
   });
+}
+
+const fiscalOrder = ['Shrawan', 'Bhadra', 'Ashwin', 'Kartik', 'Mangsir', 'Poush',
+  'Magh', 'Falgun', 'Chaitra', 'Baisakh', 'Jestha', 'Ashadh'];
+const periods = ['one-month', 'two-months', 'three-months', 'four-months', 'five-months',
+  'six-months', 'seven-months', 'eight-months', 'nine-months', 'ten-months', 'eleven-months', 'annual'];
+
+export function fiscalMonths(report: Report) {
+  if (report.source !== 'nrb' || report.category !== 'Macroeconomy') return '';
+  const params = new URL(report.url).searchParams;
+  const count = periods.indexOf(params.get('subcategory') ?? '') + 1;
+  return count ? fiscalOrder.slice(0, count).join(', ') : '';
 }

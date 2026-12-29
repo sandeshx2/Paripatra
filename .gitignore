@@ -14,3 +14,6 @@ PERF-SCORES.md
 !.env.example
 .DS_Store
 vite.config.js.tmp
+
+.wrangler/
+.dev.vars*

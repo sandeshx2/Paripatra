@@ -176,7 +176,7 @@ test('cursor eviction preserves first pages and search cache stays separate', as
 
 test('offline navigation uses a direct shell and skips redirected responses', async () => {
   const { dispatch, get, env, stores } = worker();
-  const { redirects, rewrites } = JSON.parse(await readFile('vercel.json', 'utf8'));
+  const { redirects, rewrites } = JSON.parse(await readFile('server/routes.json', 'utf8'));
   await dispatch('install');
   const cache = [...stores.values()][0];
   assert.ok(cache.has(origin + '/news'));

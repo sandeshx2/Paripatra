@@ -2,15 +2,46 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { pipeline } from 'node:stream/promises';
 import { governmentCdn, isReportFile, origins } from '../server/report-sources.js';
 import { documentUrl } from '../src/document-url.js';
-import nrb from '../data/reports/nrb.json' with { type: 'json' };
-import mof from '../data/reports/mof.json' with { type: 'json' };
+import cehrd from '../data/reports/cehrd.json' with { type: 'json' };
+import customs from '../data/reports/customs.json' with { type: 'json' };
+import dnpwc from '../data/reports/dnpwc.json' with { type: 'json' };
+import doenv from '../data/reports/doenv.json' with { type: 'json' };
+import dofe from '../data/reports/dofe.json' with { type: 'json' };
+import dohs from '../data/reports/dohs.json' with { type: 'json' };
+import doli from '../data/reports/doli.json' with { type: 'json' };
+import dolma from '../data/reports/dolma.json' with { type: 'json' };
+import dotm from '../data/reports/dotm.json' with { type: 'json' };
+import dwri from '../data/reports/dwri.json' with { type: 'json' };
+import fcgo from '../data/reports/fcgo.json' with { type: 'json' };
+import ird from '../data/reports/ird.json' with { type: 'json' };
+import moald from '../data/reports/moald.json' with { type: 'json' };
+import mocit from '../data/reports/mocit.json' with { type: 'json' };
+import mod from '../data/reports/mod.json' with { type: 'json' };
+import moest from '../data/reports/moest.json' with { type: 'json' };
+import moewri from '../data/reports/moewri.json' with { type: 'json' };
+import mofa from '../data/reports/mofa.json' with { type: 'json' };
+import mohp from '../data/reports/mohp.json' with { type: 'json' };
+import moics from '../data/reports/moics.json' with { type: 'json' };
+import mopit from '../data/reports/mopit.json' with { type: 'json' };
+import mowcsc from '../data/reports/mowcsc.json' with { type: 'json' };
+import opmcm from '../data/reports/opmcm.json' with { type: 'json' };
+import tourism from '../data/reports/tourism.json' with { type: 'json' };
+import wecs from '../data/reports/wecs.json' with { type: 'json' };
+import npc from '../data/reports/npc.json' with { type: 'json' };
 import nso from '../data/reports/nso.json' with { type: 'json' };
+import mof from '../data/reports/mof.json' with { type: 'json' };
+import nrb from '../data/reports/nrb.json' with { type: 'json' };
+import oag from '../data/reports/oag.json' with { type: 'json' };
 
 export { documentUrl };
 
 // Only IDs from the published snapshots can select a report upstream.
 const bank = origins.nrb;
-const reportUrls = new Map([...nrb, ...mof, ...nso]
+const reportUrls = new Map([
+  cehrd, customs, dnpwc, doenv, dofe, dohs, doli, dolma, dotm, dwri,
+  fcgo, ird, moald, mocit, mod, moest, moewri, mofa, mohp, moics,
+  mopit, mowcsc, opmcm, tourism, wecs, npc, nso, mof, nrb, oag,
+].flat()
   .filter(r => isReportFile(r.source, r.fileUrl))
   .map(r => [r.id, r.fileUrl]));
 
@@ -56,17 +87,17 @@ function getConditionalHeaders(headers: IncomingMessage['headers']): Record<stri
   return conditional;
 }
 
-function applyCacheHeaders(upstream: Response, response: ServerResponse) {
+function applyCacheHeaders(upstream: Response, response: Headers) {
   // Reopens can reuse a verified scan in this browser, never a shared cache.
   const policy = upstream.headers.get('cache-control') ?? '';
   if (/\b(?:no-cache|no-store)\b/i.test(policy)) return;
   const maxAge = Number(policy.match(/\bmax-age=(\d+)/i)?.[1] ?? 300);
   const ttl = Math.min(300, maxAge - Number(upstream.headers.get('age')));
-  if (ttl > 0) response.setHeader('Cache-Control', `private, max-age=${ttl}, must-revalidate`);
+  if (ttl > 0) response.set('Cache-Control', `private, max-age=${ttl}, must-revalidate`);
   const etag = upstream.headers.get('etag');
-  if (etag) response.setHeader('ETag', etag);
+  if (etag) response.set('ETag', etag);
   const lastModified = upstream.headers.get('last-modified');
-  if (lastModified) response.setHeader('Last-Modified', lastModified);
+  if (lastModified) response.set('Last-Modified', lastModified);
 }
 
 async function fetchDocument(
@@ -123,33 +154,30 @@ async function fetchDocument(
 
 const maxBytes = 32 * 1024 * 1024;
 
-export default async function pdf(request: IncomingMessage, response: ServerResponse) {
+export async function pdfResponse(request: Pick<IncomingMessage, 'url' | 'method' | 'headers'>, signal: AbortSignal) {
+  const response = new Headers();
   const params = new URL(request.url || '/', 'http://localhost').searchParams;
   const file = params.get('file') ?? '';
   const report = reportUrls.get(file);
   const url = report ?? documentUrl(file);
-  response.setHeader('Cache-Control', 'no-store');
+  response.set('Cache-Control', 'no-store');
   if (request.method !== 'GET' || !url) {
-    response.writeHead(400).end();
-    return;
+    return new Response(null, { status: 400, headers: response });
   }
 
   const conditionalHeaders = getConditionalHeaders(request.headers);
   const hasConditional = Object.keys(conditionalHeaders).length > 0;
-  const controller = new AbortController();
-  response.once('close', () => controller.abort());
   try {
     const upstream = await fetchDocument(
       url,
-      AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]),
+      AbortSignal.any([signal, AbortSignal.timeout(45000)]),
       conditionalHeaders,
     );
     if (upstream.status === 304) {
       await upstream.body?.cancel();
       if (!hasConditional) throw new Error('Unexpected not modified');
       applyCacheHeaders(upstream, response);
-      response.writeHead(304).end();
-      return;
+      return new Response(null, { status: 304, headers: response });
     }
     const limit = report ? 128 * 1024 * 1024 : maxBytes;
     if (upstream.status !== 200 || !upstream.body) {
@@ -158,8 +186,7 @@ export default async function pdf(request: IncomingMessage, response: ServerResp
     }
     if (Number(upstream.headers.get('content-length')) > limit) {
       await upstream.body.cancel();
-      response.writeHead(413).end();
-      return;
+      return new Response(null, { status: 413, headers: response });
     }
     // Stream large scans without buffering a copy in the serverless function.
     const reader = upstream.body.getReader();
@@ -169,8 +196,7 @@ export default async function pdf(request: IncomingMessage, response: ServerResp
       if (chunk.done) throw new Error('Empty PDF');
       if (prefix.length + chunk.value.length > limit) {
         await reader.cancel();
-        response.writeHead(413).end();
-        return;
+        return new Response(null, { status: 413, headers: response });
       }
       prefix = Buffer.concat([prefix, chunk.value]);
     }
@@ -179,27 +205,43 @@ export default async function pdf(request: IncomingMessage, response: ServerResp
       throw new Error('Invalid PDF');
     }
 
-    async function* checked() {
-      let size = prefix.length;
-      yield prefix;
-      while (true) {
+    let size = prefix.length;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) { controller.enqueue(prefix); },
+      async pull(controller) {
         const chunk = await reader.read();
-        if (chunk.done) return;
+        if (chunk.done) return controller.close();
         size += chunk.value.length;
         if (size > limit) {
           await reader.cancel();
           throw new Error('PDF too large');
         }
-        yield chunk.value;
-      }
-    }
+        controller.enqueue(chunk.value);
+      },
+      cancel(reason) { return reader.cancel(reason); },
+    });
     applyCacheHeaders(upstream, response);
-    response.setHeader('Content-Type', 'application/pdf');
-    response.setHeader('X-Content-Type-Options', 'nosniff');
+    response.set('Content-Type', 'application/pdf');
+    response.set('X-Content-Type-Options', 'nosniff');
     const disposition = params.has('inline') ? 'inline' : 'attachment';
     const name = report ? file + '.pdf' : file.startsWith('/site_uploads/') ? file.split('/').pop() : 'notice.pdf';
-    response.setHeader('Content-Disposition', `${disposition}; filename="${name}"`);
-    await pipeline(checked(), response);
+    response.set('Content-Disposition', `${disposition}; filename="${name}"`);
+    return new Response(body, { headers: response });
+  } catch {
+    return new Response(null, { status: 502, headers: { 'Cache-Control': 'no-store' } });
+  }
+}
+
+// Local Vite middleware uses the same streaming response as Pages.
+export default async function pdf(request: IncomingMessage, response: ServerResponse) {
+  const controller = new AbortController();
+  response.once('close', () => controller.abort());
+  try {
+    const result = await pdfResponse(request, controller.signal);
+    result.headers.forEach((value, key) => response.setHeader(key, value));
+    response.statusCode = result.status;
+    if (result.body) await pipeline(result.body, response);
+    else response.end();
   } catch {
     if (!response.headersSent && !response.destroyed) response.writeHead(502).end();
     else response.destroy();
