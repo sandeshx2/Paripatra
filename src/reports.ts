@@ -25,30 +25,44 @@ export interface Statistic {
   charts?: ReportChartConfig[];
 }
 
+export interface ReportIndex {
+  total: number;
+  sources: string[];
+  categoriesBySource: Record<string, string[]>;
+  items: Report[];
+}
+
+const isReportIndex = (data: unknown): data is ReportIndex => {
+  const d = data as ReportIndex | null;
+  return !!d && typeof d.total === 'number' && Array.isArray(d.sources) &&
+    Array.isArray(d.items) && typeof d.categoriesBySource === 'object' && !!d.categoriesBySource;
+};
+
 // Match the public five-minute cache window when returning to a tab.
-function snapshot<T>(url: string) {
-  let cached: T[] | undefined;
+function snapshot<T>(url: string, valid: (data: unknown) => data is T = Array.isArray as (data: unknown) => data is T) {
+  let cached: T | undefined;
   let expires = 0;
   const read = () => Date.now() < expires ? cached : undefined;
   return {
     read,
-    async load(signal: AbortSignal): Promise<T[]> {
-      const rows = read();
-      if (rows) return rows;
+    async load(signal: AbortSignal): Promise<T> {
+      const data = read();
+      if (data) return data;
       const response = await fetch(url, { signal });
       if (!response.ok) throw Error('Report directory unavailable');
-      const data = await response.json();
-      if (!Array.isArray(data)) throw Error('Invalid report data');
+      const parsed: unknown = await response.json();
+      if (!valid(parsed)) throw Error('Invalid report data');
       signal.throwIfAborted();
-      cached = data;
+      cached = parsed;
       expires = Date.now() + 300_000;
-      return data;
+      return parsed;
     },
   };
 }
 
-export const directory = snapshot<Report>('/data/reports.json');
-export const statistics = snapshot<Statistic>('/data/statistics.json');
+export const reportIndex = snapshot<ReportIndex>('/data/reports-index.json', isReportIndex);
+export const directory = snapshot<Report[]>('/data/reports.json');
+export const statistics = snapshot<Statistic[]>('/data/statistics.json');
 
 export function filterReports(reports: Report[], query: string, category: string, publisher: string) {
   const terms = query.toLowerCase().trim().split(/\s+/);

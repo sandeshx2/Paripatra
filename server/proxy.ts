@@ -86,8 +86,8 @@ async function loadOfficialJson(
   };
 }
 
-function loadOfficialFeed(path: OfficialFeed, url: string): Promise<ProxyResponse> {
-  return loadOfficialJson(
+async function loadOfficialFeed(path: OfficialFeed, url: string): Promise<ProxyResponse> {
+  const result = await loadOfficialJson(
     url,
     'Invalid official feed',
     (data) =>
@@ -102,10 +102,15 @@ function loadOfficialFeed(path: OfficialFeed, url: string): Promise<ProxyRespons
         })
       : undefined,
   );
+  if (path === 'updates' && result.status === 200 && !result.noStore) {
+    seedSearchDetailCache(result.body);
+  }
+  return result;
 }
 
 const MAX_SEARCH_QUERY_LENGTH = 200;
 const SEARCH_DETAIL_CONCURRENCY = 8;
+const SEARCH_DETAIL_MAX_REQUESTS = 20;
 const SEARCH_DETAIL_TIMEOUT_MS = 4_000;
 const SEARCH_DETAIL_CACHE_MAX_ENTRIES = 500;
 const SEARCH_DETAIL_CACHE_TTL_MS = 15 * 60 * 1000;
@@ -178,6 +183,25 @@ function setCachedSearchHitDates(id: string, dates: SearchHitDates) {
 export function clearSearchDetailCache() {
   detailCache.clear();
   pendingDetails.clear();
+}
+
+function seedSearchDetailCache(body: string) {
+  try {
+    const parsed = JSON.parse(body) as SearchHitPayload[] | { items?: SearchHitPayload[] };
+    const items = Array.isArray(parsed) ? parsed : parsed?.items;
+    if (!Array.isArray(items)) return;
+    for (const item of items) {
+      if (!item || typeof item !== 'object' || typeof item.id !== 'string' || !SAFE_UPDATE_ID.test(item.id)) {
+        continue;
+      }
+      const dates: SearchHitDates = {};
+      if (typeof item.publishedDate === 'string' && item.publishedDate) dates.publishedDate = item.publishedDate;
+      if (typeof item.createdAt === 'string' && item.createdAt) dates.createdAt = item.createdAt;
+      if (dates.publishedDate || dates.createdAt) setCachedSearchHitDates(item.id, dates);
+    }
+  } catch {
+    // Feed validation already succeeded; never fail the feed response on cache seeding.
+  }
 }
 
 function createDetailRequestOwner(deadline: AbortSignal): DetailRequestOwner {
@@ -292,28 +316,46 @@ async function fetchSearchHitDates(
   }
 }
 
-// nepal.gov.np /api/search omits timestamps, so enrich each hit from /api/updates/:id
-// behind this endpoint's shared cache with bounded concurrency and graceful fallback.
+// nepal.gov.np /api/search omits timestamps, so enrich each hit from cached
+// updates or /api/updates/:id with deduplication, a hard subrequest cap (to
+// stay under Cloudflare Workers' 50-subrequest limit), and bounded concurrency.
 async function enrichSearchHits(body: string): Promise<{ body: string; noStore: boolean }> {
   const data = JSON.parse(body) as { updates: SearchHitPayload[]; [key: string]: unknown };
-  const indices = data.updates
-    .map((item, idx) => (item && typeof item === 'object' && typeof item.id === 'string' && !item.publishedDate && !item.createdAt ? idx : -1))
-    .filter((idx) => idx >= 0);
-  if (!indices.length) return { body, noStore: false };
+  const updates = [...data.updates];
+  const uncachedById = new Map<string, number[]>();
+  for (let idx = 0; idx < updates.length; idx += 1) {
+    const item = updates[idx];
+    if (!item || typeof item !== 'object' || typeof item.id !== 'string' || !SAFE_UPDATE_ID.test(item.id) || item.publishedDate || item.createdAt) {
+      continue;
+    }
+    const cached = getCachedSearchHitDates(item.id);
+    if (cached) {
+      updates[idx] = { ...item, ...cached };
+      continue;
+    }
+    const group = uncachedById.get(item.id);
+    if (group) group.push(idx);
+    else uncachedById.set(item.id, [idx]);
+  }
+  if (!uncachedById.size) {
+    return { body: JSON.stringify({ ...data, updates }), noStore: false };
+  }
 
+  const allIds = [...uncachedById.keys()];
+  const ids = allIds.slice(0, SEARCH_DETAIL_MAX_REQUESTS);
+  let noStore = allIds.length > ids.length;
   let next = 0;
   // Share one deadline across batches so slow details cannot consume the client timeout.
   const deadline = AbortSignal.timeout(SEARCH_DETAIL_TIMEOUT_MS);
   const owner = createDetailRequestOwner(deadline);
-  let noStore = false;
-  const updates = [...data.updates];
-  const workers = Array.from({ length: Math.min(SEARCH_DETAIL_CONCURRENCY, indices.length) }, async () => {
-    while (!deadline.aborted && next < indices.length) {
-      const idx = indices[next++];
-      const item = updates[idx];
-      const detail = await fetchSearchHitDates(item.id as string, owner, deadline);
+  const workers = Array.from({ length: Math.min(SEARCH_DETAIL_CONCURRENCY, ids.length) }, async () => {
+    while (!deadline.aborted && next < ids.length) {
+      const id = ids[next++];
+      const detail = await fetchSearchHitDates(id, owner, deadline);
       if (detail) {
-        updates[idx] = { ...item, ...detail.dates };
+        for (const idx of uncachedById.get(id)!) {
+          updates[idx] = { ...updates[idx], ...detail.dates };
+        }
         noStore ||= detail.noStore;
       } else {
         noStore = true;
@@ -327,7 +369,7 @@ async function enrichSearchHits(body: string): Promise<{ body: string; noStore: 
   }
   return {
     body: JSON.stringify({ ...data, updates }),
-    noStore: noStore || next < indices.length,
+    noStore: noStore || next < ids.length,
   };
 }
 

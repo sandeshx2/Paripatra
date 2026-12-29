@@ -197,11 +197,16 @@ test('first visit and subsequent refreshes keep report data available offline', 
   const { dispatch, get, env } = worker();
   await dispatch('install');
   env.self.clients.matchAll = async () => [{ url: origin + '/reports/' }];
-  env.fetch = () => Response.json([{ title: 'Initial' }]);
+  const warmed = [];
+  env.fetch = (req) => {
+    warmed.push(new URL(req instanceof Request ? req.url : req).pathname);
+    return Response.json([{ title: 'Initial' }]);
+  };
   await dispatch('activate');
+  assert.deepEqual(warmed.sort(), ['/data/reports-index.json', '/data/statistics.json']);
   env.fetch = offline;
+  assert.deepEqual(await (await get('/data/reports-index.json')).json(), [{ title: 'Initial' }]);
   const path = '/data/reports.json';
-  assert.deepEqual(await (await get(path)).json(), [{ title: 'Initial' }]);
   env.fetch = () => Response.json([{ title: 'Updated' }], { headers: { Date: new Date().toUTCString() } });
   await get(path);
   await get('/data/statistics.json');

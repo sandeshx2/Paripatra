@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { ExternalLink, FileText, Search } from 'lucide-react';
-import { directory, filterReports, fiscalMonths, statistics, type Report } from '../reports';
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { FileText, Search } from 'lucide-react';
+import { directory, filterReports, fiscalMonths, reportIndex, statistics, type Report, type ReportIndex } from '../reports';
 import { ReportsLoader } from './BrandMark';
 import PdfViewer from './PdfViewer';
 import { FeedSelect } from './FeedSelect';
@@ -8,6 +8,8 @@ import { FeedSelect } from './FeedSelect';
 const Visuals = lazy(() => import('./ReportChart'));
 const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
 const format = (iso: string) => date.format(new Date(iso));
+const uniqueSorted = (values: string[]) => [...new Set(values)].sort();
+const LOADING = <p role="status">Loading…</p>;
 
 function Coverage({ report }: { report: Report }) {
   const months = fiscalMonths(report);
@@ -16,14 +18,18 @@ function Coverage({ report }: { report: Report }) {
 
 export function Sources({ report, page }: { report: Report; page?: number }) {
   const [open, setOpen] = useState(false);
+  const ext = report.resource && report.fileUrl.match(/\.(xlsx?|csv|xml)$/i);
   return (
     <div className="story-brief-footer">
       <a className="story-action-link" href={report.url} target="_blank" rel="noreferrer">
-        <ExternalLink className="ui-icon" aria-hidden="true" /> {report.publisher}
+        <svg className="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="M7 17 17 7M7 7h10v10" />
+        </svg>{' '}
+        {report.publisher}
       </a>
       {report.resource ? (
         <a className="story-action-link" href={report.fileUrl} target="_blank" rel="noreferrer">
-          Open data {report.fileUrl.match(/\.(xlsx?|csv|xml)$/i)?.[1].toUpperCase()}
+          Open data {ext && ext[1].toUpperCase()}
         </a>
       ) : (
         <button
@@ -47,19 +53,41 @@ export function Sources({ report, page }: { report: Report; page?: number }) {
   );
 }
 
-export function Directory({ reports }: { reports: Report[] }) {
+export function Directory({
+  reports,
+  index,
+  onLoad,
+  loading,
+  retry,
+}: {
+  reports?: Report[];
+  index?: ReportIndex;
+  onLoad?: () => void;
+  loading?: boolean;
+  retry?: ReactNode;
+}) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
   const [publisher, setPublisher] = useState('');
   const [limit, setLimit] = useState(12);
-  const sources = useMemo(() => [...new Set(reports.map(r => r.source))].sort(), [reports]);
-  const categories = useMemo(() => [...new Set(reports
-    .filter(r => !publisher || r.source === publisher)
-    .map(r => r.category))].sort(), [reports, publisher]);
+  const sources = reports ? uniqueSorted(reports.map(r => r.source)) : index ? index.sources : [];
+  const categories = reports
+    ? uniqueSorted(reports.filter(r => !publisher || r.source === publisher).map(r => r.category))
+    : index
+      ? publisher ? index.categoriesBySource[publisher] ?? [] : uniqueSorted(Object.values(index.categoriesBySource).flat())
+      : [];
+  const filtering = query.trim() || category || publisher;
   const results = useMemo(
-    () => filterReports(reports, query, category, publisher),
-    [reports, query, category, publisher],
+    () => reports ? filterReports(reports, query, category, publisher) : index ? index.items : [],
+    [reports, index, query, category, publisher],
   );
+  const total = reports ? results.length : index ? index.total : 0;
+  const load = () => !reports && onLoad && onLoad();
+  const onFilter = (apply: () => void, active: unknown) => {
+    apply();
+    setLimit(12);
+    if (active) load();
+  };
 
   return (
     <>
@@ -68,13 +96,10 @@ export function Directory({ reports }: { reports: Report[] }) {
           <Search className="ui-icon" aria-hidden="true" />
           <input
             type="search"
-            placeholder="Search reports, publishers or years…"
+            placeholder="Search reports…"
             aria-label="Search reports"
             value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setLimit(12);
-            }}
+            onChange={(e) => onFilter(() => setQuery(e.target.value), e.target.value.trim())}
           />
         </label>
         <div className="feed-controls">
@@ -86,11 +111,7 @@ export function Directory({ reports }: { reports: Report[] }) {
               id="publisher"
               value={publisher}
               options={[['', 'All'], ...sources.map((k) => [k, k.toUpperCase()] as const)]}
-              onChange={(v) => {
-                setPublisher(v);
-                setCategory('');
-                setLimit(12);
-              }}
+              onChange={(v) => onFilter(() => { setPublisher(v); setCategory(''); }, v)}
             />
           </div>
           <div className="feed-sort report-category">
@@ -101,15 +122,15 @@ export function Directory({ reports }: { reports: Report[] }) {
               id="category"
               value={category}
               options={[['', 'All'], ...categories.map((k) => [k, k] as const)]}
-              onChange={(v) => {
-                setCategory(v);
-                setLimit(12);
-              }}
+              onChange={(v) => onFilter(() => setCategory(v), v)}
             />
           </div>
-          <span role="status">{results.length ? results.length + ' results' : 'No matching reports'}</span>
+          <span role="status">
+            {!reports && filtering ? (retry ? '' : 'Loading…') : total ? total + ' results' : 'No matching reports'}
+          </span>
         </div>
       </div>
+      {retry}
       <div className="story-summary-main" style={{ gap: 12 }}>
         {results.slice(0, limit).map((report) => (
           <article key={report.id} className="story-brief">
@@ -123,56 +144,52 @@ export function Directory({ reports }: { reports: Report[] }) {
           </article>
         ))}
       </div>
-      {results.length > limit && (
+      {total > limit && (reports || !filtering) && (
         <button
           className="story-action-link"
           style={{ alignSelf: 'center' }}
-          onClick={() => setLimit(limit + 12)}
+          disabled={loading}
+          onClick={() => {
+            setLimit(limit + 12);
+            load();
+          }}
         >
-          Show more
+          {loading ? 'Loading…' : 'Show more'}
         </button>
       )}
     </>
   );
 }
 
-function useSnapshot<T>(source: {
-  read: () => T[] | undefined;
-  load: (signal: AbortSignal) => Promise<T[]>;
-}) {
+function useSnapshot<T>(
+  source: { read: () => T | undefined; load: (signal: AbortSignal) => Promise<T> },
+  enabled = true,
+) {
   const [rows, setRows] = useState(source.read);
   const [error, setError] = useState(false);
   useEffect(() => {
-    if (rows || error) return;
+    if (!enabled || rows || error) return;
     const controller = new AbortController();
-    source
-      .load(controller.signal)
-      .then(setRows)
-      .catch(() => {
-        if (!controller.signal.aborted) setError(true);
-      });
+    source.load(controller.signal).then(setRows, () => {
+      if (!controller.signal.aborted) setError(true);
+    });
     return () => controller.abort();
-  }, [source, rows, error]);
+  }, [source, enabled, rows, error]);
 
   const retry = error && (
     <p role="alert">
-      Reports couldn't load.{' '}
-      <button className="story-action-link" onClick={() => setError(false)}>
-        Retry
-      </button>
+      Reports couldn't load. <button className="story-action-link" onClick={() => setError(false)}>Retry</button>
     </p>
   );
-  return { rows, retry };
+  return { rows, loading: enabled && !rows && !error, retry, clearError: () => setError(false) };
 }
 
 function Statistics({ reports }: { reports: Report[] }) {
   const { rows, retry } = useSnapshot(statistics);
   const byId = useMemo(() => new Map(reports.map((r) => [r.id, r])), [reports]);
-  if (!rows) return retry || <p role="status">Loading statistics…</p>;
+  if (!rows) return retry || LOADING;
   if (!rows.length)
-    return (
-      <p>Statistics will appear here after editorial review. Browse All Reports for the original PDFs.</p>
-    );
+    return <p>No statistics yet.</p>;
   return rows.map((entry) => {
     const source = byId.get(entry.reportId);
     if (!source) return null;
@@ -183,7 +200,7 @@ function Statistics({ reports }: { reports: Report[] }) {
         </div>
         <h2 className="story-headline">{entry.title}</h2>
         {entry.summary && <p className="story-brief-text">{entry.summary}</p>}
-        <Suspense fallback={<p>Loading charts…</p>}>
+        <Suspense fallback={LOADING}>
           <Visuals stats={entry.stats} charts={entry.charts} />
         </Suspense>
         <p className="folio-subheading">{source.title}</p>
@@ -196,32 +213,51 @@ function Statistics({ reports }: { reports: Report[] }) {
 
 export function ReportsSection() {
   const [showStats, setShowStats] = useState(false);
-  const { rows: reports, retry } = useSnapshot(directory);
-  if (!reports) return retry || <ReportsLoader />;
+  const [needFull, setNeedFull] = useState(() => !!directory.read());
+  const full = useSnapshot(directory, needFull || showStats);
+  const preview = useSnapshot(reportIndex, !full.rows);
+  const loadFull = () => {
+    full.clearError();
+    setNeedFull(true);
+  };
+
+  if (!full.rows && !preview.rows) return (needFull ? full.retry : preview.retry) || <ReportsLoader />;
 
   return (
     <section className="folio-canvas" style={{ width: '100%' }} aria-labelledby="reports-heading">
       <header className="folio-header">
-        <h1 id="reports-heading" className="folio-heading">
-          Reports
-        </h1>
-        <p className="folio-subheading">
-          Official publications from Nepal and statistics curated by Paripatra.
-        </p>
+        <h1 id="reports-heading" className="folio-heading">Reports</h1>
+        <p className="folio-subheading">Official publications from Nepal.</p>
       </header>
       <div className="pill-tablist" role="group" aria-label="Report views" style={{ alignSelf: 'start' }}>
-        {['All Reports', 'Statistics'].map((label, i) => (
-          <button
-            key={label}
-            aria-pressed={showStats === (i === 1)}
-            className={showStats === (i === 1) ? 'topic-filter-btn is-active' : 'topic-filter-btn'}
-            onClick={() => setShowStats(i === 1)}
-          >
-            {label}
-          </button>
-        ))}
+        {['All Reports', 'Statistics'].map((label, i) => {
+          const isStats = i === 1;
+          return (
+            <button
+              key={label}
+              aria-pressed={showStats === isStats}
+              className={showStats === isStats ? 'topic-filter-btn is-active' : 'topic-filter-btn'}
+              onClick={() => {
+                if (isStats) loadFull();
+                setShowStats(isStats);
+              }}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
-      {showStats ? <Statistics reports={reports} /> : <Directory reports={reports} />}
+      {showStats ? (
+        full.rows ? <Statistics reports={full.rows} /> : full.retry || LOADING
+      ) : (
+        <Directory
+          reports={full.rows}
+          index={preview.rows}
+          onLoad={loadFull}
+          loading={full.loading}
+          retry={full.retry}
+        />
+      )}
     </section>
   );
 }

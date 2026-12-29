@@ -1440,3 +1440,7 @@ if (!rootElement) throw new Error('Missing #root mount point');
 initInstallCapture();
 registerServiceWorker();
 createRoot(rootElement).render(<App />);
+const collectVitals = () =>
+  import('./web-vitals').then(m => m.startWebVitals(import.meta.env.VITE_WEB_VITALS_ENDPOINT));
+if ('requestIdleCallback' in window) requestIdleCallback(collectVitals, { timeout: 2000 });
+else setTimeout(collectVitals, 1500);

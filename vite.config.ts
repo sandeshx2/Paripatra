@@ -18,13 +18,32 @@ import {
 
 // Keep mutable snapshots out of Rollup's import graph and the shell revision.
 function publicationFiles(): Plugin {
-  const files = ['reports', 'statistics'];
-  function snapshot(name: string) {
+  const files = ['reports', 'reports-index', 'statistics'];
+  function loadRows(name: 'reports' | 'statistics') {
     const dir = new URL(`./data/${name}/`, import.meta.url);
     const rows = readdirSync(dir).filter(file => file.endsWith('.json')).sort()
       .flatMap(file => JSON.parse(readFileSync(new URL(file, dir), 'utf8')));
     const field = name === 'reports' ? 'date' : 'updated';
-    return JSON.stringify(rows.sort((a, b) => b[field].localeCompare(a[field])));
+    return rows.sort((a, b) => b[field].localeCompare(a[field]));
+  }
+  function snapshot(name: string) {
+    if (name === 'reports-index') {
+      const rows = loadRows('reports');
+      const categoriesBySource: Record<string, string[]> = {};
+      for (const row of rows) {
+        const list = (categoriesBySource[row.source] ??= []);
+        if (!list.includes(row.category)) list.push(row.category);
+      }
+      const sources = Object.keys(categoriesBySource).sort();
+      for (const source of sources) categoriesBySource[source].sort();
+      return JSON.stringify({
+        total: rows.length,
+        sources,
+        categoriesBySource,
+        items: rows.slice(0, 12),
+      });
+    }
+    return JSON.stringify(loadRows(name as 'reports' | 'statistics'));
   }
 
   return {
@@ -64,7 +83,7 @@ function feedHtml(html: string, page: SeoPage, siteUrl: string): string {
   const description = escape(page.description);
   const canonical = escape(siteUrl + page.path);
   if (page.key === 'reports') {
-    html = html.replace('</head>', '<link rel="preload" href="/data/reports.json" as="fetch" crossorigin />\n  </head>');
+    html = html.replace('</head>', '<link rel="preload" href="/data/reports-index.json" as="fetch" crossorigin />\n  </head>');
   }
   return html
     .replace(/<title>.*?<\/title>/, () => `<title>${title}</title>`)

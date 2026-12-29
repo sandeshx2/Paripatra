@@ -8,7 +8,8 @@ const STATIC_CACHE = `${CACHE_VERSION}-static-__PWA_SHELL_REVISION__`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 const MAX_EXTRA_PAGES = 24;
 const MAX_SEARCH_ENTRIES = 12;
-const PUBLICATIONS = ['/data/reports.json', '/data/statistics.json'];
+const PUBLICATIONS = ['/data/reports-index.json', '/data/reports.json', '/data/statistics.json'];
+const WARM_PUBLICATIONS = ['/data/reports-index.json', '/data/statistics.json'];
 const FIRST_PAGES = new Set([
   ...PUBLICATIONS,
   '/api/updates', '/api/updates?department=Tender', '/api/ipo', '/api/loksewa?page=1',
@@ -87,7 +88,7 @@ self.addEventListener('activate', (event) => {
     // Reuse the HTTP cache for that visit without fetching reports for News.
     const clients = await self.clients.matchAll({ type: 'window' });
     if (clients.some(client => /^\/reports\/?$/.test(new URL(client.url).pathname))) {
-      await Promise.allSettled(PUBLICATIONS.map(async path => {
+      await Promise.allSettled(WARM_PUBLICATIONS.map(async path => {
         if (await match(API_CACHE, path)) return;
         const response = await fetch(new URL(path, self.location.origin));
         await storePublicJson(path, response);

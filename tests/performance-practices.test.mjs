@@ -353,22 +353,41 @@ test('static caching policy marks only content-hashed assets immutable', async (
 });
 
 test('reports use stable, separately cacheable JSON outside the shell', async () => {
-  const policy = JSON.parse(await read('server/routes.json')).headers.find(rule => rule.source === '/data/(reports|statistics).json');
+  const policy = JSON.parse(await read('server/routes.json')).headers.find(rule => rule.source === '/data/(reports|reports-index|statistics).json');
+  assert.ok(policy);
   assert.match(policy.headers[0].value, /max-age=300/);
   const files = await readdir('dist/assets');
   assert.ok(!files.some(name => name.endsWith('.json')));
   const reportsHtml = await read('dist/reports.html');
-  assert.match(reportsHtml, /rel="preload" href="\/data\/reports.json" as="fetch" crossorigin/);
+  assert.match(reportsHtml, /rel="preload" href="\/data\/reports-index\.json" as="fetch" crossorigin/);
+  assert.doesNotMatch(reportsHtml, /href="\/data\/reports\.json"/);
   assert.doesNotMatch(await read('dist/index.html'), /\/data\//);
+  const indexRaw = await read('dist/data/reports-index.json');
+  assert.ok(Buffer.byteLength(indexRaw) < 16 * 1024, 'initial reports index stays under 16 KiB raw');
+  const index = JSON.parse(indexRaw);
   for (const [group, field] of [['reports', 'date'], ['statistics', 'updated']]) {
     const dir = 'data/' + group;
     const sources = (await readdir(dir)).filter(file => file.endsWith('.json')).sort();
     const sets = await Promise.all(sources.map(async file => JSON.parse(await read(dir + '/' + file))));
     const expected = sets.flat().sort((a, b) => b[field].localeCompare(a[field]));
     assert.deepEqual(JSON.parse(await read('dist/' + dir + '.json')), expected);
+    if (group === 'reports') {
+      assert.equal(index.total, expected.length);
+      assert.deepEqual(index.items, expected.slice(0, 12));
+      const expectedCategories = {};
+      for (const row of expected) {
+        const list = (expectedCategories[row.source] ??= []);
+        if (!list.includes(row.category)) list.push(row.category);
+      }
+      const expectedSources = Object.keys(expectedCategories).sort();
+      for (const source of expectedSources) expectedCategories[source].sort();
+      assert.deepEqual(index.sources, expectedSources);
+      assert.deepEqual(index.categoriesBySource, expectedCategories);
+    }
   }
   const scripts = await Promise.all(files.filter(file => file.endsWith('.js')).map(file => read('dist/assets/' + file)));
   const js = scripts.join('\n');
+  assert.match(js, /\/data\/reports-index\.json/);
   assert.match(js, /\/data\/reports\.json/);
   assert.match(js, /\/data\/statistics\.json/);
   assert.doesNotMatch(js, /(?:nrb|mof|nso)-[a-f0-9]{16}|giwmscdnone\.gov\.np/);

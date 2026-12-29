@@ -457,6 +457,56 @@ test('detail cache evicts least-recently-used entries past max size', async () =
   clearSearchDetailCache();
 });
 
+test('updates feed seeds search detail cache so matching hits skip extra detail requests', async () => {
+  clearSearchDetailCache();
+  const detailCalls = [];
+  await withMockFetch(async (url) => {
+    const href = String(url);
+    if (href.includes('/api/updates?')) {
+      return Response.json({ items: [{ id: 'seeded-1', createdAt: '2026-12-01T10:00:00.000Z' }] });
+    }
+    if (href.includes('/api/search?')) {
+      return Response.json({ updates: [{ id: 'seeded-1', title: 'Hit' }] });
+    }
+    detailCalls.push(href);
+    return Response.json({ id: 'unexpected', createdAt: '2026-12-02T10:00:00.000Z' });
+  }, async () => {
+    await fetchOfficialFeed('updates', '?cursor=seed');
+    const result = await fetchSearchFeed('?q=seeded');
+    assert.equal(result.noStore, false);
+    assert.equal(JSON.parse(result.body).updates[0].createdAt, '2026-12-01T10:00:00.000Z');
+  });
+  assert.equal(detailCalls.length, 0);
+  clearSearchDetailCache();
+});
+
+test('duplicate search hit IDs fetch once and large result sets cap detail subrequests', async () => {
+  clearSearchDetailCache();
+  const detailCalls = [];
+  await withMockFetch(async (url) => {
+    const href = String(url);
+    if (href.includes('/api/search?q=dup')) {
+      return Response.json({ updates: [{ id: 'dup-1' }, { id: 'dup-1' }, { id: 'dup-2' }] });
+    }
+    if (href.includes('/api/search?q=many')) {
+      return Response.json({ updates: Array.from({ length: 30 }, (_, i) => ({ id: `cap-${i}` })) });
+    }
+    detailCalls.push(href);
+    return Response.json({ createdAt: '2026-12-01T10:00:00.000Z' });
+  }, async () => {
+    const dup = await fetchSearchFeed('?q=dup');
+    assert.equal(detailCalls.length, 2);
+    assert.equal(JSON.parse(dup.body).updates.filter((h) => h.createdAt).length, 3);
+    detailCalls.length = 0;
+
+    const many = await fetchSearchFeed('?q=many');
+    assert.equal(detailCalls.length, 20, 'caps detail lookups to stay well under Workers 50-subrequest limit');
+    assert.equal(many.noStore, true, 'truncated enrichment is marked noStore');
+    assert.equal(JSON.parse(many.body).updates.filter((h) => h.createdAt).length, 20);
+  });
+  clearSearchDetailCache();
+});
+
 test('earlier caller abort does not cancel a coalesced detail request for a newer caller', async t => {
   clearSearchDetailCache();
   t.after(clearSearchDetailCache);

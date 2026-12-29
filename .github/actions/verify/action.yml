@@ -36,10 +36,20 @@ runs:
 
     - name: Typecheck, build and run test suite
       shell: bash
-      env:
-        PERF_SKIP_REAL: '1'
       run: |
         npm run typecheck &
         typecheck=$!
-        npm test
+        PERF_SKIP_REAL=1 npm test
         wait "$typecheck"
+
+    - name: Run isolated performance benchmark
+      shell: bash
+      run: npm run test:perf
+
+    - name: Publish performance summary
+      if: always()
+      shell: bash
+      run: |
+        if [[ -f PERF-SCORES.md && -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+          cat PERF-SCORES.md >> "$GITHUB_STEP_SUMMARY"
+        fi

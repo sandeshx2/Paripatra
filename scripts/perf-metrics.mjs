@@ -146,10 +146,16 @@ export function collectFeedBenchmarks({
         author: { department: 'Ministry' },
       }));
 
-      const runOnce = () =>
-        items.forEach((item, itemIndex) =>
-          normalizeFeedItem(item, 'government', itemIndex),
-        );
+      // Run small batches multiple times per sample so sub-50us OS timer
+      // jitter cannot dominate the measured median.
+      const passes = Math.max(1, Math.ceil(1000 / size));
+      const runOnce = () => {
+        for (let pass = 0; pass < passes; pass += 1) {
+          items.forEach((item, itemIndex) =>
+            normalizeFeedItem(item, 'government', itemIndex),
+          );
+        }
+      };
       // Pool several rounds so a single loaded-machine spike cannot skew
       // the median; 3 rounds x 21 runs keeps the sample count at 63.
       const samples = [];
@@ -159,8 +165,8 @@ export function collectFeedBenchmarks({
         );
       }
 
-      const medianMs = median(samples);
-      const p95Ms = percentile(samples, 0.95);
+      const medianMs = median(samples) / passes;
+      const p95Ms = percentile(samples, 0.95) / passes;
       results.push({
         scenario: scenario.name,
         size,
