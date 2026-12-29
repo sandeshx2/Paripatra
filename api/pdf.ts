@@ -43,15 +43,49 @@ function setCachedNrbRedirect(url: string, targetUrl: string) {
   nrbRedirects.set(url, { targetUrl, expiresAt: now + nrbRedirectTtlMs });
 }
 
-async function fetchDocument(url: string, signal: AbortSignal) {
+function getConditionalHeaders(headers: IncomingMessage['headers']): Record<string, string> {
+  const conditional: Record<string, string> = {};
+  const ifNoneMatch = headers['if-none-match'];
+  if (typeof ifNoneMatch === 'string' && ifNoneMatch.trim()) {
+    conditional['If-None-Match'] = ifNoneMatch.trim();
+  }
+  const ifModifiedSince = headers['if-modified-since'];
+  if (typeof ifModifiedSince === 'string' && ifModifiedSince.trim()) {
+    conditional['If-Modified-Since'] = ifModifiedSince.trim();
+  }
+  return conditional;
+}
+
+function applyCacheHeaders(upstream: Response, response: ServerResponse) {
+  // Reopens can reuse a verified scan in this browser, never a shared cache.
+  const policy = upstream.headers.get('cache-control') ?? '';
+  if (/\b(?:no-cache|no-store)\b/i.test(policy)) return;
+  const maxAge = Number(policy.match(/\bmax-age=(\d+)/i)?.[1] ?? 300);
+  const ttl = Math.min(300, maxAge - Number(upstream.headers.get('age')));
+  if (ttl > 0) response.setHeader('Cache-Control', `private, max-age=${ttl}, must-revalidate`);
+  const etag = upstream.headers.get('etag');
+  if (etag) response.setHeader('ETag', etag);
+  const lastModified = upstream.headers.get('last-modified');
+  if (lastModified) response.setHeader('Last-Modified', lastModified);
+}
+
+async function fetchDocument(
+  url: string,
+  signal: AbortSignal,
+  conditionalHeaders: Record<string, string>,
+) {
+  const hasConditional = Object.keys(conditionalHeaders).length > 0;
+  const pdfOptions: RequestInit = hasConditional
+    ? { redirect: 'error', signal, headers: conditionalHeaders }
+    : { redirect: 'error', signal };
   const { origin } = new URL(url);
   if (origin !== bank) {
     // The government CDN occasionally resets a connection before sending headers.
     try {
-      return await fetch(url, { redirect: 'error', signal });
+      return await fetch(url, pdfOptions);
     } catch (error) {
       if (origin !== governmentCdn || signal.aborted) throw error;
-      return fetch(url, { redirect: 'error', signal });
+      return fetch(url, pdfOptions);
     }
   }
 
@@ -59,8 +93,10 @@ async function fetchDocument(url: string, signal: AbortSignal) {
   const cached = getCachedNrbRedirect(url);
   if (cached) {
     try {
-      const cachedResult = await fetch(cached, { redirect: 'error', signal });
-      if (cachedResult.status === 200) return cachedResult;
+      const cachedResult = await fetch(cached, pdfOptions);
+      if (cachedResult.status === 200 || (hasConditional && cachedResult.status === 304)) {
+        return cachedResult;
+      }
       await cachedResult.body?.cancel();
       nrbRedirects.delete(url);
     } catch (error) {
@@ -78,7 +114,7 @@ async function fetchDocument(url: string, signal: AbortSignal) {
   if (!isReportFile('nrb', target.href) || !target.pathname.toLowerCase().endsWith('.pdf')) {
     throw Error('Unexpected attachment destination');
   }
-  const pdfResult = await fetch(target.href, { redirect: 'error', signal });
+  const pdfResult = await fetch(target.href, pdfOptions);
   if (pdfResult.status === 200) setCachedNrbRedirect(url, target.href);
   return pdfResult;
 }
@@ -96,10 +132,23 @@ export default async function pdf(request: IncomingMessage, response: ServerResp
     return;
   }
 
+  const conditionalHeaders = getConditionalHeaders(request.headers);
+  const hasConditional = Object.keys(conditionalHeaders).length > 0;
   const controller = new AbortController();
   response.once('close', () => controller.abort());
   try {
-    const upstream = await fetchDocument(url, AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]));
+    const upstream = await fetchDocument(
+      url,
+      AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]),
+      conditionalHeaders,
+    );
+    if (upstream.status === 304) {
+      await upstream.body?.cancel();
+      if (!hasConditional) throw new Error('Unexpected not modified');
+      applyCacheHeaders(upstream, response);
+      response.writeHead(304).end();
+      return;
+    }
     const limit = report ? 128 * 1024 * 1024 : maxBytes;
     if (upstream.status !== 200 || !upstream.body) {
       await upstream.body?.cancel();
@@ -142,13 +191,7 @@ export default async function pdf(request: IncomingMessage, response: ServerResp
         yield chunk.value;
       }
     }
-    // Reopens can reuse a verified scan in this browser, never a shared cache.
-    const policy = upstream.headers.get('cache-control') ?? '';
-    if (!/\b(?:no-cache|no-store)\b/i.test(policy)) {
-      const maxAge = Number(policy.match(/\bmax-age=(\d+)/i)?.[1] ?? 300);
-      const ttl = Math.min(300, maxAge - Number(upstream.headers.get('age')));
-      if (ttl > 0) response.setHeader('Cache-Control', `private, max-age=${ttl}, must-revalidate`);
-    }
+    applyCacheHeaders(upstream, response);
     response.setHeader('Content-Type', 'application/pdf');
     response.setHeader('X-Content-Type-Options', 'nosniff');
     const disposition = params.has('inline') ? 'inline' : 'attachment';

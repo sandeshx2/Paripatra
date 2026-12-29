@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
+import { Writable } from 'node:stream';
 import './register-ts.mjs';
 import { normalizeFeedItem, officialPdfUrl } from '../src/utils.ts';
 
@@ -204,5 +205,200 @@ test('NRB redirect cache reuses verified PDF URLs and re-resolves once on stale 
   assert.equal(await (await read(bank.id)).text(), '%PDF-1.7 cached');
   assert.deepEqual(calls, [
     { url: 'https://www.nrb.org.np/contents/uploads/cached-v3.pdf', redirect: 'error' },
+  ]);
+});
+
+test('PDF endpoint forwards validators and supports conditional 304 revalidation', async t => {
+  const fetchLocal = globalThis.fetch;
+  const server = createServer(pdf).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const endpoint = `http://127.0.0.1:${server.address().port}/api/pdf?inline&file=${encodeURIComponent(path)}`;
+  const etag = '"notice-v1"';
+  const lastModified = 'Tue, 01 Dec 2026 00:00:00 GMT';
+  const sentHeaders = [];
+  let upstream;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, 'https://nepal.gov.np' + path);
+    assert.equal(options.redirect, 'error');
+    sentHeaders.push(options.headers);
+    return upstream;
+  });
+
+  // 200 forwards ETag and Last-Modified when cacheable.
+  upstream = new Response('%PDF-1.7 body', {
+    headers: { 'Cache-Control': 'max-age=120', Age: '20', ETag: etag, 'Last-Modified': lastModified },
+  });
+  const cacheable = await fetchLocal(endpoint);
+  assert.equal(cacheable.status, 200);
+  assert.equal(cacheable.headers.get('cache-control'), 'private, max-age=100, must-revalidate');
+  assert.equal(cacheable.headers.get('etag'), etag);
+  assert.equal(cacheable.headers.get('last-modified'), lastModified);
+  assert.equal(sentHeaders.at(-1), undefined);
+  assert.equal(await cacheable.text(), '%PDF-1.7 body');
+
+  // 200 omits ETag and Last-Modified when upstream forbids caching.
+  for (const directive of ['no-store', 'no-cache']) {
+    upstream = new Response('%PDF-1.7 body', {
+      headers: { 'Cache-Control': directive, ETag: etag, 'Last-Modified': lastModified },
+    });
+    const uncacheable = await fetchLocal(endpoint);
+    assert.equal(uncacheable.status, 200);
+    assert.equal(uncacheable.headers.get('cache-control'), 'no-store');
+    assert.equal(uncacheable.headers.get('etag'), null);
+    assert.equal(uncacheable.headers.get('last-modified'), null);
+    assert.equal(await uncacheable.text(), '%PDF-1.7 body');
+  }
+
+  // Conditional If-None-Match returns 304 with empty body and validators, without Content-Type/Disposition.
+  let cancelled304 = false;
+  upstream = {
+    status: 304,
+    headers: new Headers({ 'Cache-Control': 'max-age=200', Age: '50', ETag: etag, 'Last-Modified': lastModified }),
+    body: new ReadableStream({ cancel() { cancelled304 = true; } }),
+  };
+  const notModified = await fetchLocal(endpoint, { headers: { 'If-None-Match': etag } });
+  assert.equal(notModified.status, 304);
+  assert.ok(cancelled304, 'cancel any upstream body on 304');
+  assert.deepEqual(sentHeaders.at(-1), { 'If-None-Match': etag });
+  assert.equal(notModified.headers.get('cache-control'), 'private, max-age=150, must-revalidate');
+  assert.equal(notModified.headers.get('etag'), etag);
+  assert.equal(notModified.headers.get('last-modified'), lastModified);
+  assert.equal(notModified.headers.get('content-type'), null);
+  assert.equal(notModified.headers.get('content-disposition'), null);
+  assert.equal((await notModified.arrayBuffer()).byteLength, 0);
+
+  // Conditional If-Modified-Since works and respects upstream no-store/no-cache.
+  upstream = new Response(null, {
+    status: 304,
+    headers: { 'Cache-Control': 'no-cache', ETag: etag, 'Last-Modified': lastModified },
+  });
+  const notModifiedNoCache = await fetchLocal(endpoint, { headers: { 'If-Modified-Since': lastModified } });
+  assert.equal(notModifiedNoCache.status, 304);
+  assert.deepEqual(sentHeaders.at(-1), { 'If-Modified-Since': lastModified });
+  assert.equal(notModifiedNoCache.headers.get('cache-control'), 'no-store');
+  assert.equal(notModifiedNoCache.headers.get('etag'), null);
+  assert.equal(notModifiedNoCache.headers.get('last-modified'), null);
+  assert.equal((await notModifiedNoCache.arrayBuffer()).byteLength, 0);
+
+  // Upstream 304 without client conditional header is treated as 502.
+  let cancelledUnexpected = false;
+  upstream = {
+    status: 304,
+    headers: new Headers({ ETag: etag }),
+    body: new ReadableStream({ cancel() { cancelledUnexpected = true; } }),
+  };
+  const unexpected = await fetchLocal(endpoint, { headers: { 'If-None-Match': '   ' } });
+  assert.equal(unexpected.status, 502);
+  assert.ok(cancelledUnexpected, 'cancel upstream body on unexpected 304');
+  assert.equal(sentHeaders.at(-1), undefined);
+  assert.equal(unexpected.headers.get('cache-control'), 'no-store');
+
+  // Non-string (array) and empty conditional headers are never forwarded.
+  upstream = new Response('%PDF-1.7 body');
+  let statusCode;
+  const responseHeaders = new Map();
+  const chunks = [];
+  const mockRes = Object.assign(new Writable({
+    write(chunk, _encoding, callback) {
+      chunks.push(chunk);
+      callback();
+    },
+  }), {
+    headersSent: false,
+    setHeader(k, v) { responseHeaders.set(k.toLowerCase(), v); },
+    writeHead(code) { statusCode = code; return this; },
+  });
+  await pdf({
+    method: 'GET',
+    url: `/api/pdf?inline&file=${encodeURIComponent(path)}`,
+    headers: { 'if-none-match': [etag, '"other"'], 'if-modified-since': '' },
+  }, mockRes);
+  assert.equal(sentHeaders.at(-1), undefined);
+  assert.equal(statusCode, undefined);
+  assert.equal(responseHeaders.get('content-type'), 'application/pdf');
+  assert.equal(Buffer.concat(chunks).toString(), '%PDF-1.7 body');
+});
+
+test('NRB warm redirect cache retains target on conditional 304 and skips /red/', async t => {
+  const { default: [, , bank] } = await import('../data/reports/nrb.json', { with: { type: 'json' } });
+  const request = globalThis.fetch;
+  const server = createServer(pdf).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const read = headers => request(
+    `http://127.0.0.1:${server.address().port}/api/pdf?inline&file=${encodeURIComponent(bank.id)}`,
+    headers ? { headers } : undefined,
+  );
+  const etag = '"nrb-report-v1"';
+  const lastModified = 'Wed, 02 Dec 2026 00:00:00 GMT';
+  const pdfUrl = 'https://www.nrb.org.np/contents/uploads/conditional-v1.pdf';
+  const calls = [];
+  let mode = '200';
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push({ url, redirect: options.redirect, headers: options.headers });
+    if (url === bank.fileUrl) {
+      assert.equal(options.redirect, 'manual');
+      assert.equal(options.headers, undefined, 'never send conditional headers to /red/');
+      return new Response(null, { status: 302, headers: { location: '/contents/uploads/conditional-v1.pdf' } });
+    }
+    assert.equal(options.redirect, 'error');
+    assert.equal(url, pdfUrl);
+    if (mode === '304') {
+      return new Response(null, {
+        status: 304,
+        headers: { 'Cache-Control': 'max-age=300', ETag: etag, 'Last-Modified': lastModified },
+      });
+    }
+    return new Response('%PDF-1.7 nrb-conditional', {
+      headers: { ETag: etag, 'Last-Modified': lastModified },
+    });
+  });
+
+  // Cold conditional miss resolves /red/ without conditional headers, forwards them only to the PDF URL, and caches redirect on 200.
+  const cold = await read({ 'If-None-Match': '"stale"' });
+  assert.equal(cold.status, 200);
+  assert.equal(cold.headers.get('etag'), etag);
+  assert.equal(cold.headers.get('last-modified'), lastModified);
+  assert.equal(await cold.text(), '%PDF-1.7 nrb-conditional');
+  assert.deepEqual(calls, [
+    { url: bank.fileUrl, redirect: 'manual', headers: undefined },
+    { url: pdfUrl, redirect: 'error', headers: { 'If-None-Match': '"stale"' } },
+  ]);
+
+  // Warm conditional hit returning 304 skips /red/ and returns 304 with empty body.
+  calls.length = 0;
+  mode = '304';
+  const revalidated = await read({ 'If-None-Match': etag });
+  assert.equal(revalidated.status, 304);
+  assert.equal(revalidated.headers.get('cache-control'), 'private, max-age=300, must-revalidate');
+  assert.equal(revalidated.headers.get('etag'), etag);
+  assert.equal(revalidated.headers.get('last-modified'), lastModified);
+  assert.equal(revalidated.headers.get('content-type'), null);
+  assert.equal(revalidated.headers.get('content-disposition'), null);
+  assert.equal((await revalidated.arrayBuffer()).byteLength, 0);
+  assert.deepEqual(calls, [
+    { url: pdfUrl, redirect: 'error', headers: { 'If-None-Match': etag } },
+  ]);
+
+  // Following warm request still reuses the cached PDF URL without re-fetching /red/.
+  calls.length = 0;
+  mode = '200';
+  const warmAfter304 = await read();
+  assert.equal(warmAfter304.status, 200);
+  assert.equal(await warmAfter304.text(), '%PDF-1.7 nrb-conditional');
+  assert.deepEqual(calls, [
+    { url: pdfUrl, redirect: 'error', headers: undefined },
+  ]);
+
+  // Warm 304 when client sent NO conditional header evicts and fails with 502 if still 304.
+  calls.length = 0;
+  mode = '304';
+  const bad = await read();
+  assert.equal(bad.status, 502);
+  assert.deepEqual(calls, [
+    { url: pdfUrl, redirect: 'error', headers: undefined },
+    { url: bank.fileUrl, redirect: 'manual', headers: undefined },
+    { url: pdfUrl, redirect: 'error', headers: undefined },
   ]);
 });
