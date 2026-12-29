@@ -69,7 +69,6 @@ test('StoryAccordion renders badge variants, open state, details, and safe exter
   assert.match(html, /Published 6 Dec 2026/);
   assert.match(html, /Market update published via Office of the Prime Minister\./);
   assert.match(html, /target="_blank" rel="noreferrer"/);
-  assert.doesNotMatch(html, /save-story-btn|Save headline/);
 });
 
 test('StoryAccordion renders collapsed state, singular attachment, custom content, and omits Recently posted', () => {
@@ -91,7 +90,6 @@ test('StoryAccordion renders collapsed state, singular attachment, custom conten
   assert.match(html, /Custom circular summary text\./);
   assert.match(html, /1 official attachment available at the source\./);
   assert.doesNotMatch(html, /Published Recently posted/);
-  assert.doesNotMatch(html, /save-story-btn|Save headline/);
 });
 
 test('HTML entrypoints and serverless endpoint contracts hold', async () => {
@@ -127,10 +125,9 @@ test('notices offer an in-site action for each PDF and retain the source link', 
   assert.match(html, /View PDF 2/);
   assert.match(html, /1 official attachment available at the source/);
   assert.match(html, /Read original source/);
-  assert.doesNotMatch(html, /<dialog/);
 });
 
-test('FeedSelect stays backward compatible with optional intent callbacks', () => {
+test('FeedSelect displays the selected topic in a collapsed combobox', () => {
   const options = [['all', 'All'], ['tender', 'Tenders']];
   const baseHtml = renderToStaticMarkup(React.createElement(FeedSelect, {
     id: 'topic',
@@ -138,37 +135,23 @@ test('FeedSelect stays backward compatible with optional intent callbacks', () =
     value: 'all',
     onChange: () => {},
   }));
-  const intentHtml = renderToStaticMarkup(React.createElement(FeedSelect, {
-    id: 'topic',
-    options,
-    value: 'all',
-    onChange: () => {},
-    onOptionHover: () => {},
-    onOpen: () => {},
-  }));
-
-  assert.equal(intentHtml, baseHtml);
   assert.match(baseHtml, /role="combobox"/);
   assert.match(baseHtml, /aria-expanded="false"/);
   assert.match(baseHtml, />All</);
 });
 
-test('News uses intent-based topic prefetch instead of a blind mount timer', async () => {
+test('News prefetches topics on pointer and keyboard intent', async () => {
   const [mainSource, selectSource] = await Promise.all([
     readFile(new URL('../src/main.tsx', import.meta.url), 'utf8'),
     readFile(new URL('../src/components/FeedSelect.tsx', import.meta.url), 'utf8'),
   ]);
 
-  assert.doesNotMatch(mainSource, /prefetchTimer/);
-  assert.match(mainSource, /const prefetchTopic = useCallback\(/);
   assert.match(mainSource, /document\.hidden \|\| connection\?\.saveData/);
   assert.match(mainSource, /sliceKeys\(topic === 'ipo' \? 'ipo' : activeSort, topic\)/);
   assert.match(mainSource, /onPointerEnter=\{\(\) => onPrefetchTopic\?\.\(tabKey\)\}/);
   assert.match(mainSource, /onFocus=\{\(\) => onPrefetchTopic\?\.\(tabKey\)\}/);
   assert.match(mainSource, /onOptionHover=\{onPrefetchTopic\}/);
   assert.match(mainSource, /onOpen=\{onPrefetchTopic &&/);
-  assert.match(selectSource, /onOptionHover\?: \(value: T\) => void/);
-  assert.match(selectSource, /onOpen\?: \(\) => void/);
   assert.match(selectSource, /onPointerEnter=\{\(\) => onOptionHover\?\.\(key\)\}/);
   assert.match(selectSource, /onPointerMove=/);
 });

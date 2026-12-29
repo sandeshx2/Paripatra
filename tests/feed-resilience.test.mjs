@@ -39,6 +39,9 @@ test('resolveReadyFeedStatus covers every status and error combination', () => {
 });
 
 test('waitForAnyFeedSuccess handles empty arrays, rejections, and partial success', async () => {
+  // An unresolved sibling must not hold up the first successful feed.
+  assert.equal(await waitForAnyFeedSuccess([new Promise(() => {}), Promise.resolve(true)]), true);
+  assert.equal(await waitForAnyFeedSuccess([Promise.resolve(false), Promise.resolve(false)]), false);
   assert.equal(await waitForAnyFeedSuccess([]), false);
   assert.equal(
     await waitForAnyFeedSuccess([
@@ -166,4 +169,17 @@ test('searchOfficialUpdates requests the search endpoint, normalizes hits, and f
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test('stalled feed requests abort and reject after their timeout', async () => {
+  await assert.rejects(
+    withFeedRequestTimeout(
+      (signal) =>
+        new Promise((_, reject) => {
+          signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+        }),
+      5,
+    ),
+    { name: 'AbortError' },
+  );
 });

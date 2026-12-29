@@ -211,7 +211,7 @@ test('NRB collector fetches monthly listings with bounded concurrency and preser
       active++;
       maxActive = Math.max(maxActive, active);
       try {
-        await new Promise(resolve => setTimeout(resolve, 20));
+        await new Promise(resolve => setImmediate(resolve));
         if (fy === '1' && sub === '2') throw Error('Unavailable');
         if (fy === '2' && sub === '4') return load('<ul class="card-bt-section"></ul>');
         return load(monthlyHtml(fy, sub));

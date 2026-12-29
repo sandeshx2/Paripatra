@@ -19,7 +19,6 @@ test('manifest is installable: identity, display, icons and shortcuts', async ()
   assert.equal(manifest.id, '/');
   assert.ok(['standalone', 'fullscreen', 'minimal-ui'].includes(manifest.display));
   assert.match(manifest.theme_color, /^#[0-9a-f]{6}$/i);
-  assert.match(manifest.background_color, /^#[0-9a-f]{6}$/i);
   // Installed-app icon is a white logo on black (splash matches it); the
   // transparent maroon browser-tab favicon must not be the manifest icon.
   assert.equal(manifest.background_color, '#000000', 'splash matches the black installed icon');
@@ -51,31 +50,6 @@ test('manifest is installable: identity, display, icons and shortcuts', async ()
   for (const expected of ['/news', '/news?feed=ipo', '/news?feed=loksewa', '/news?department=Tender']) {
     assert.ok(shortcutUrls.includes(expected), `shortcut for ${expected}`);
   }
-});
-
-test('service worker precaches the app shell and never caches API routes as static', async () => {
-  const sw = await read('sw.template.js');
-  assert.match(sw, /addEventListener\('install'/);
-  assert.match(sw, /addEventListener\('activate'/);
-  assert.match(sw, /addEventListener\('fetch'/);
-  assert.match(sw, /skipWaiting\(\)/, 'new worker takes over without manual reload');
-  assert.match(sw, /clients\.claim\(\)/);
-  assert.match(sw, /offline\.html/, 'offline fallback is part of the worker');
-  for (const url of ['/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png']) {
-    assert.ok(sw.includes(url), `precaches ${url}`);
-  }
-  // Build assets are injected by the Vite plugin so a first visit works
-  // fully offline; a failed cache write must never break a response.
-  assert.match(sw, /\/\*__PWA_BUILD_ASSETS__\*\/\[\]/);
-  assert.match(sw, /putSafely/);
-  assert.match(sw, /event\.preloadResponse/, 'navigation preload is consumed');
-  // Live feeds must stay network-first with a cache fallback, never be
-  // precached at install time (they change every few minutes).
-  assert.match(sw, /url\.pathname\.startsWith\('\/api\/'\)/);
-  const precacheBlock = sw.slice(sw.indexOf('PRECACHE_URLS'), sw.indexOf('];', sw.indexOf('PRECACHE_URLS')));
-  assert.doesNotMatch(precacheBlock, /\/api\//);
-  // Old cache versions are deleted on activate.
-  assert.match(sw, /caches\.delete/);
 });
 
 test('index.html carries iOS home-screen meta tags alongside the manifest link', async () => {

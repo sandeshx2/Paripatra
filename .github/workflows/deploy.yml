@@ -21,22 +21,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 26
-        uses: actions/setup-node@v4
-        with:
-          node-version: '26'
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Build and run test suite
-        env:
-          PERF_SKIP_REAL: '1'
-        run: npm test
+      - uses: ./.github/actions/verify
 
   deploy-vercel:
     name: Deploy to Vercel

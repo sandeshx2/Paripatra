@@ -240,30 +240,31 @@ test('production bundles meet per-entry gzip budgets and ship no font files', as
   const gzipBytes = async (name) =>
     gzipSync(await readFile(new URL(name, assetDirectory))).byteLength;
 
+  assert.ok(cssFiles.length > 0, 'production CSS assets exist');
+  const sizes = new Map(await Promise.all(javascriptFiles.map(async name => [name, await gzipBytes(name)])));
+  assert.ok([...sizes.values()].reduce((sum, size) => sum + size, 0) < 120 * 1024,
+    'all production JavaScript stays below 120 KiB gzipped');
+
   const mainFile = javascriptFiles.find((name) => /^main-[^.]+\.js$/.test(name));
   assert.ok(mainFile, 'main JavaScript entry exists');
   const news = await read('dist/index.html');
   const initial = [...new Set([...news.matchAll(/(?:src|href)="\/assets\/([^"]+\.js)"/g)].map(m => m[1]))];
   assert.ok(initial.includes(mainFile));
   assert.ok(!initial.some(file => /^(ReportsSection|ReportChart)-/.test(file)));
-  const initialSizes = await Promise.all(initial.map(gzipBytes));
+  const initialSizes = initial.map(name => sizes.get(name));
   assert.ok(initialSizes.reduce((sum, size) => sum + size, 0) < 90 * 1024,
     'News including module preloads stays below 90 KiB gzipped');
   const feedFrameFile = javascriptFiles.find((name) => /^feedFrame-[^.]+\.js$/.test(name));
   assert.ok(feedFrameFile, 'separate feed frame entry exists');
 
   assert.ok(
-    (await gzipBytes(mainFile)) < 90 * 1024,
-    'main entry stays below 90 KiB gzipped (existing budget has headroom)',
-  );
-  assert.ok(
-    (await gzipBytes(feedFrameFile)) < 8 * 1024,
+    sizes.get(feedFrameFile) < 8 * 1024,
     'embedded feed frame stays below 8 KiB gzipped',
   );
   const cssBytes = await Promise.all(cssFiles.map(gzipBytes));
   assert.ok(
     cssBytes.reduce((total, size) => total + size, 0) < 8.5 * 1024,
-    'CSS stays below 8.5 KiB gzipped before considering the 10 KiB hard cap',
+    'CSS stays below 8.5 KiB gzipped',
   );
 
   for (const name of cssFiles) {
@@ -287,7 +288,7 @@ test('production bundles meet per-entry gzip budgets and ship no font files', as
   assert.deepEqual(
     shippedFonts,
     [],
-    'no icon/webfont binaries are bundled after replacing Material Symbols with SVG icons',
+    'no icon/webfont binaries are bundled',
   );
 });
 

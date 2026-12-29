@@ -1,0 +1,45 @@
+name: Verify Paripatra
+description: Install locked dependencies, typecheck, build and test
+runs:
+  using: composite
+  steps:
+    - name: Use the hosted runner's Node 26 when available
+      id: node
+      shell: bash
+      run: |
+        for bin in "$RUNNER_TOOL_CACHE"/node/26.*/x64/bin; do
+          if [[ -x "$bin/node" && -x "$bin/npm" ]]; then
+            echo "$bin" >> "$GITHUB_PATH"
+            echo "version=$("$bin/node" -v)" >> "$GITHUB_OUTPUT"
+            break
+          fi
+        done
+
+    - uses: actions/setup-node@v4
+      id: setup
+      if: steps.node.outputs.version == ''
+      with:
+        node-version: '26'
+
+    # No partial restores. Changes to either manifest must run npm ci.
+    - name: Restore installed dependencies
+      uses: actions/cache@v4
+      id: deps
+      with:
+        path: node_modules
+        key: deps-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.version || steps.setup.outputs.node-version }}-${{ hashFiles('package.json', 'package-lock.json', '.npmrc') }}
+
+    - name: Install dependencies
+      if: steps.deps.outputs.cache-hit != 'true'
+      shell: bash
+      run: npm ci --no-audit
+
+    - name: Typecheck, build and run test suite
+      shell: bash
+      env:
+        PERF_SKIP_REAL: '1'
+      run: |
+        npm run typecheck &
+        typecheck=$!
+        npm test
+        wait "$typecheck"

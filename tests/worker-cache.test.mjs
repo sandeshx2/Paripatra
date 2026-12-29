@@ -36,11 +36,11 @@ function worker(stores = new Map()) {
   };
   const env = { self, caches, URL, URLSearchParams, Request, Response, Headers, fetch: offline };
   runInNewContext(source, env);
-  async function dispatch(type, request) {
+  async function dispatch(type, request, preloadResponse) {
     const writes = [];
     let result;
     handlers[type]({
-      request, waitUntil(task) { writes.push(task); }, respondWith(task) { result = task; },
+      request, preloadResponse, waitUntil(task) { writes.push(task); }, respondWith(task) { result = task; },
     });
     const response = await result;
     await Promise.all(writes);
@@ -63,13 +63,21 @@ function headlines(policy = 'public', date = new Date()) {
 
 test('worker installs a versioned shell without accumulating URLs or deleting unrelated caches', async () => {
   const { dispatch, get, env, stores } = worker();
+  const lifecycle = [];
+  env.self.skipWaiting = () => lifecycle.push('skipWaiting');
+  env.self.clients.claim = () => lifecycle.push('claim');
   await env.caches.open('another-app');
   await env.caches.open('paripatra-v4-runtime');
   await dispatch('install');
   await dispatch('activate');
+  assert.deepEqual(lifecycle, ['skipWaiting', 'claim']);
   assert.ok(stores.has('another-app'));
   assert.ok(!stores.has('paripatra-v4-runtime'));
   const shell = [...stores.values()].find(cache => cache.has(origin + '/news'));
+  for (const path of ['/offline.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png']) {
+    assert.ok(shell.has(origin + path), `precaches ${path}`);
+  }
+  assert.ok(![...shell.keys()].some(url => new URL(url).pathname.startsWith('/api/')));
   const size = shell.size;
   env.fetch = () => new Response('online');
   for (let i = 0; i < 50; i++) {
@@ -175,6 +183,9 @@ test('offline navigation uses a direct shell and skips redirected responses', as
   assert.ok(!cache.has(origin + '/'));
   assert.ok(!redirects.some(rule => rule.source === '/news'));
   assert.ok(rewrites.some(rule => rule.source === '/news' && rule.destination === '/index.html' && !rule.has));
+  const preloaded = new Response('preloaded');
+  const request = { url: origin + '/news', method: 'GET', mode: 'navigate', headers: new Headers() };
+  assert.equal(await dispatch('fetch', request, Promise.resolve(preloaded)), preloaded);
   env.fetch = () => new Response('outage', { status: 503 });
   assert.equal(await (await get('/reports', { mode: 'navigate' })).text(), '/news');
   env.fetch = offline;
