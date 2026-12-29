@@ -511,3 +511,87 @@ test('earlier caller abort does not cancel a coalesced detail request for a newe
   assert.equal(detailCalls, 1);
   assert.equal(wasAborted, false);
 });
+
+test('cancels discarded non-ok upstream response bodies without buffering', async () => {
+  clearSearchDetailCache();
+  const makeTrackedStream = ({ rejectOnCancel = false } = {}) => {
+    const state = { bytesPulled: 0, cancelled: false, cancelCompleted: false };
+    const chunk = new Uint8Array(1024).fill(65);
+    let sent = 0;
+    const stream = new ReadableStream(
+      {
+        pull(controller) {
+          if (sent >= 100) {
+            controller.close();
+            return;
+          }
+          sent += 1;
+          state.bytesPulled += chunk.byteLength;
+          controller.enqueue(chunk);
+        },
+        async cancel() {
+          state.cancelled = true;
+          await Promise.resolve();
+          state.cancelCompleted = true;
+          if (rejectOnCancel) throw new Error('stream already errored');
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    return { stream, state };
+  };
+
+  try {
+    const ipo = makeTrackedStream();
+    await withMockFetch(async () => new Response(ipo.stream, { status: 429 }), async () => {
+      const result = await fetchIpoFeed('?cursor=cancel-check');
+      assert.equal(result.status, 429);
+      assert.equal(result.contentType, 'application/json');
+      assert.deepEqual(JSON.parse(result.body), { error: 'Sharesansar returned 429' });
+    });
+    assert.equal(ipo.state.bytesPulled, 0);
+    assert.equal(ipo.state.cancelled, true);
+    assert.equal(ipo.state.cancelCompleted, true);
+
+    const loksewa = makeTrackedStream();
+    await withMockFetch(async () => new Response(loksewa.stream, { status: 503 }), async () => {
+      const result = await fetchOfficialFeed('loksewa', '?page=cancel-check');
+      assert.equal(result.status, 503);
+      assert.deepEqual(JSON.parse(result.body), {
+        error: 'The Public Service Commission feed is currently unavailable.',
+      });
+    });
+    assert.equal(loksewa.state.bytesPulled, 0);
+    assert.equal(loksewa.state.cancelled, true);
+    assert.equal(loksewa.state.cancelCompleted, true);
+
+    const loksewaReject = makeTrackedStream({ rejectOnCancel: true });
+    await withMockFetch(async () => new Response(loksewaReject.stream, { status: 503 }), async () => {
+      const result = await fetchOfficialFeed('loksewa', '?page=cancel-reject');
+      assert.equal(result.status, 503);
+      assert.deepEqual(JSON.parse(result.body), {
+        error: 'The Public Service Commission feed is currently unavailable.',
+      });
+    });
+    assert.equal(loksewaReject.state.cancelled, true);
+    assert.equal(loksewaReject.state.cancelCompleted, true);
+
+    const detail = makeTrackedStream();
+    await withMockFetch(async (url) => {
+      if (String(url).includes('/api/search?')) {
+        return Response.json({ updates: [{ id: 'cancel-detail-1' }] });
+      }
+      return new Response(detail.stream, { status: 500 });
+    }, async () => {
+      const result = await fetchSearchFeed('?q=cancel-detail');
+      assert.equal(result.status, 200);
+      assert.equal(result.noStore, true);
+      assert.equal(JSON.parse(result.body).updates[0].createdAt, undefined);
+    });
+    assert.equal(detail.state.bytesPulled, 0);
+    assert.equal(detail.state.cancelled, true);
+    assert.equal(detail.state.cancelCompleted, true);
+  } finally {
+    clearSearchDetailCache();
+  }
+});

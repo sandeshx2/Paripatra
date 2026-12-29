@@ -60,7 +60,10 @@ async function loadOfficialJson(
   });
   if (!response.ok) {
     const mapped = onError?.(response.status);
-    if (mapped) return mapped;
+    if (mapped) {
+      await response.body?.cancel().catch(() => {});
+      return mapped;
+    }
   }
   const body = await response.text();
   if (response.ok) {
@@ -230,7 +233,10 @@ async function loadSearchHitDates(id: string, signal: AbortSignal): Promise<Sear
       headers: { Accept: 'application/json' },
       signal,
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
+      return null;
+    }
     const detail = (await response.json()) as { publishedDate?: unknown; createdAt?: unknown } | null;
     if (!detail || typeof detail !== 'object') return null;
     const dates: SearchHitDates = {};
@@ -375,8 +381,11 @@ async function loadIpoFeed(requestUrl: URL): Promise<ProxyResponse> {
     headers: { Accept: 'text/html', 'User-Agent': 'Mozilla/5.0 (compatible; NepalUpdates/1.0)' },
     signal: AbortSignal.timeout(15_000),
   });
+  if (!response.ok) {
+    await response.body?.cancel().catch(() => {});
+    return { status: response.status, contentType: 'application/json', body: JSON.stringify({ error: `Sharesansar returned ${response.status}` }) };
+  }
   const html = await response.text();
-  if (!response.ok) return { status: response.status, contentType: 'application/json', body: JSON.stringify({ error: `Sharesansar returned ${response.status}` }) };
 
   const decoded = (value = '') => value
     .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'")
