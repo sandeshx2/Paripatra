@@ -27,5 +27,5 @@ jobs:
 
       - uses: ./.github/actions/verify
 
-      - name: Compile Cloudflare Pages Functions
-        run: npx wrangler pages functions build --outdir .wrangler/functions --compatibility-flags nodejs_compat fetch_redirect_error
+      - name: Validate Cloudflare Worker bundle
+        run: npx wrangler deploy --dry-run

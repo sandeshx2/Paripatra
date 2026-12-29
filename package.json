@@ -18,6 +18,7 @@
     "test": "node scripts/test.mjs",
     "perf:bench": "node scripts/perf-benchmark.mjs",
     "perf:score": "node scripts/perf-score.mjs",
+    "news:collect": "NODE_EXTRA_CA_CERTS=./scripts/geotrust-tls-rsa-g1.pem node scripts/collect-news.mjs",
     "reports:collect": "NODE_EXTRA_CA_CERTS=./scripts/geotrust-tls-rsa-g1.pem node scripts/collect-reports.mjs"
   },
   "dependencies": {

@@ -1,0 +1,38 @@
+name: Collect department news
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: department-news
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci --ignore-scripts --omit=optional
+      - run: npm run news:collect
+      - run: node --test tests/department-news.test.mjs
+      - name: Publish changed notices
+        run: |
+          git add -- data/department-news.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh national department notices"
+          git pull --rebase origin main
+          node --test tests/department-news.test.mjs
+          git push origin HEAD:main

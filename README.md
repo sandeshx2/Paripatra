@@ -37,13 +37,17 @@ The installed app opens full-screen (standalone), gets home-screen/dock shortcut
 
 The Nepali calendar uses the bundled `nepali-calendar-api` package locally instead of calling an external API, so date conversion, month grids and holidays work instantaneously and offline once the app loads.
 
+## National department news
+
+The government feed combines the national portal with dated notices collected directly from national departments. The [source list](scripts/news-offices.json) was selected from [GovTech Nepal's directory](https://github.com/nirajbhusal/GovTech/tree/main/directory). District, municipal, provincial and overseas offices are excluded. Each notice links to its publisher. Run `npm run news:collect` with Node 26 to refresh the snapshot.
+
+GitHub Actions checks the department sites every three hours and publishes changed snapshots. The collector keeps up to 12 recent entries per department and retains prior entries on outages. Search includes titles and department names. The combined feed skips matching portal headlines on the same page. The original portal API remains available for filtered requests.
+
 ## Deploy
 
-Connect the repository to Cloudflare Pages through GitHub. Select `main` as the production branch, the repository root as the build directory, `npm run build` as the build command and `dist` as the output directory. Use Node 26. Match the Pages project name to `name` in [wrangler.jsonc](wrangler.jsonc), currently `paripatra`. Set `VITE_SITE_URL` in Pages only if the canonical domain changes.
+Connect Cloudflare Workers Builds to GitHub with production branch `main`, project root at the repository root, deploy command `npx wrangler deploy`. Use Node 26. Wrangler runs `npm run build` automatically, so the dashboard build command can stay blank. The Worker name is `paripatra`. Set `VITE_SITE_URL` only if the canonical domain changes. GitHub Actions runs checks independently of the Cloudflare build.
 
-Pages builds production and branch previews directly from GitHub. GitHub Actions runs checks independently, without Cloudflare credentials. Require the CI check before merging to main if you want it to gate publication. Verify the Pages URL and a PDF before switching the custom domain and disabling the old deployment integration.
-
-Run `npm run build && npx wrangler pages dev dist` to test locally. The build generates `_headers` and `_routes.json`. Static assets and report snapshots use Pages' CDN directly. Public updates, Loksewa and IPO feeds use the edge Cache API for up to five minutes, with background refresh during the last minute. Search queries and PDF streams bypass that shared cache.
+Use `npx wrangler dev` for local verification and `npx wrangler deploy --dry-run` to check the bundle. The Worker serves the feed APIs, streamed PDFs and clean HTML routes. Static assets and report snapshots use the ASSETS binding. Public government, Loksewa and IPO feeds use a five-minute edge cache with background refresh in the last minute. Search and PDFs bypass shared caching.
 
 ## License
 

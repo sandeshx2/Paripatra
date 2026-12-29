@@ -232,7 +232,7 @@ export async function pdfResponse(request: Pick<IncomingMessage, 'url' | 'method
   }
 }
 
-// Local Vite middleware uses the same streaming response as Pages.
+// Local Vite middleware uses the same streaming response as Workers.
 export default async function pdf(request: IncomingMessage, response: ServerResponse) {
   const controller = new AbortController();
   response.once('close', () => controller.abort());

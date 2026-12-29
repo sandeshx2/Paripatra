@@ -1,5 +1,5 @@
-import { cachedFeed } from '../server/edge-cache.js';
-import config from '../server/routes.json' with { type: 'json' };
+import { cachedFeed } from './edge-cache.js';
+import config from './routes.json' with { type: 'json' };
 import updates from '../api/updates.ts';
 import loksewa from '../api/loksewa.ts';
 import search from '../api/search.ts';
@@ -25,22 +25,20 @@ async function apiResponse(request, path) {
   return new Response(body, { status, headers });
 }
 
-export async function onRequest(context) {
-  const { request, env } = context;
+async function handle(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/$/, '') || '/';
   const api = path.startsWith('/api/');
   let result;
   if (api) {
-    result = await cachedFeed(context, url, path, () => apiResponse(request, path));
+    result = await cachedFeed({ request, waitUntil: task => ctx.waitUntil(task) }, url, path, () => apiResponse(request, path));
   } else if (path === '/') {
     url.pathname = config.redirects[0].destination;
     result = Response.redirect(url, 307);
   } else {
     const rule = config.rewrites.find(r => r.source === path &&
       (!r.has || r.has.every(h => url.searchParams.get(h.key) === h.value)));
-    // Use the clean asset URL to avoid Pages' automatic .html redirects.
-    url.pathname = (rule?.destination ?? path).replace(/\.html$/, '').replace(/^\/index$/, '/');
+    url.pathname = rule?.destination ?? path;
     result = await env.ASSETS.fetch(new Request(url, request));
   }
   const response = new Response(result.body, result);
@@ -56,3 +54,5 @@ export async function onRequest(context) {
   }
   return response;
 }
+
+export default { fetch: handle };

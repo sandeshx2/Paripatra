@@ -1,9 +1,10 @@
-import { fetchSearchFeed, setFeedCacheHeaders } from '../server/proxy.js';
+import { searchNews } from '../server/news.js';
+import { setFeedCacheHeaders } from '../server/proxy.js';
 import type { HandlerRequest, HandlerResponse } from '../server/http.js';
 
 export default async function handler(request: HandlerRequest, response: HandlerResponse): Promise<void> {
   try {
-    const result = await fetchSearchFeed(new URL(request.url, `https://${request.headers.host}`).search);
+    const result = await searchNews(new URL(request.url, `https://${request.headers.host}`).search);
     response.setHeader('Content-Type', result.contentType);
     setFeedCacheHeaders(response, result);
     response.status(result.status).send(result.body);

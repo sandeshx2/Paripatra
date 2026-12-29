@@ -70,7 +70,7 @@ test('faq.html is a crawlable FAQ page at the clean /faq route', async () => {
     assert.equal(question.acceptedAnswer.text, answer.replace(/<[^>]+>/g, '').trim().replace(/\s+/g, ' '));
   }
 
-  // Clean-route wiring: Pages rewrite + Vite dev/preview input entry.
+  // Clean-route wiring: Worker rewrite + Vite dev/preview input entry.
   const pagesConfig = JSON.parse(await read('server/routes.json'));
   assert.ok(pagesConfig.rewrites.some(rule => rule.source === '/faq' && rule.destination === '/faq.html'));
   assert.ok(pagesConfig.rewrites.some(rule => rule.source === '/faq/' && rule.destination === '/faq.html'));

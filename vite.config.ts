@@ -1,4 +1,4 @@
-import { pagesAssets } from './server/pages';
+import { workerAssets } from './server/worker-assets';
 import { defineConfig, loadEnv } from 'vite';
 import type { Connect, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -261,12 +261,13 @@ function governmentUpdatesProxy(): Plugin {
         if (!['/api/updates', '/api/loksewa', '/api/ipo', '/api/search'].includes(pathname)) return next();
         try {
           const { search } = new URL(request.url || '/', 'http://localhost');
-          const { fetchOfficialFeed, fetchIpoFeed, fetchSearchFeed, setFeedCacheHeaders } = await import('./server/proxy.js');
+          const { fetchOfficialFeed, fetchIpoFeed, setFeedCacheHeaders } = await import('./server/proxy.js');
+          const { fetchUpdates, searchNews } = await import('./server/news.js');
           const result = pathname === '/api/ipo'
             ? await fetchIpoFeed(search)
             : pathname === '/api/search'
-              ? await fetchSearchFeed(search)
-              : await fetchOfficialFeed(pathname === '/api/loksewa' ? 'loksewa' : 'updates', search);
+              ? await searchNews(search)
+              : pathname === '/api/loksewa' ? await fetchOfficialFeed('loksewa', search) : await fetchUpdates(search);
           response.statusCode = result.status;
           response.setHeader('Content-Type', result.contentType);
           setFeedCacheHeaders(response, result);
@@ -283,7 +284,7 @@ function governmentUpdatesProxy(): Plugin {
   };
 }
 
-// Match Pages’ static 404 page before Vite falls back to the news shell.
+// Match Workers’ static 404 page before Vite falls back to the news shell.
 function createMissingPage(pagePath: URL, cache: boolean): Connect.NextHandleFunction {
   let cachedPage: Buffer | undefined;
   return (request, response, next) => {
@@ -319,7 +320,7 @@ function notFoundPage(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), pagesAssets(), publicationFiles(), seoDiscoveryFiles(), pwaServiceWorker(), faqCleanRoute(), notFoundPage(), governmentUpdatesProxy()],
+  plugins: [react(), workerAssets(), publicationFiles(), seoDiscoveryFiles(), pwaServiceWorker(), faqCleanRoute(), notFoundPage(), governmentUpdatesProxy()],
   server: { proxy: { '/api/price-watcher': 'http://127.0.0.1:4179' } },
   build: {
     minify: 'terser',

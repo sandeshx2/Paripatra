@@ -73,6 +73,8 @@ export async function searchOfficialUpdates(
         id?: string;
         title?: string;
         description?: string;
+        url?: string;
+        author?: RawFeedItem['author'];
         publishedDate?: string;
         createdAt?: string;
       } => Boolean(item) && typeof item === 'object',
@@ -86,9 +88,10 @@ export async function searchOfficialUpdates(
             content: item.description,
             publishedDate: item.publishedDate,
             createdAt: item.createdAt,
+            author: item.author,
             url: item.id
               ? `https://nepal.gov.np/updates/${encodeURIComponent(item.id)}`
-              : undefined,
+              : item.url,
           },
           'government',
           idx,

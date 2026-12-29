@@ -2,19 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import './register-ts.mjs';
 
-const { onRequest } = await import('../functions/[[path]].js');
+const { default: worker } = await import('../server/worker.js');
+const onRequest = context => worker.fetch(context.request, context.env, context);
 
 const env = { ASSETS: { fetch: request => new Response(new URL(request.url).pathname) } };
 const read = path => onRequest({ request: new Request('https://example.org' + path), env });
 
-test('Pages serves clean routes, feed metadata and direct offline shell responses', async () => {
+test('The Worker serves clean routes, feed metadata and direct offline shell responses', async () => {
   const root = await read('/?source=test');
   assert.equal(root.status, 307);
   assert.equal(root.headers.get('location'), 'https://example.org/news?source=test');
   for (const [url, asset] of Object.entries({
-    '/news': '/', '/news/?feed=ipo': '/ipo', '/news?feed=loksewa': '/loksewa',
-    '/news?department=Tender': '/tender', '/reports/': '/reports', '/calander': '/calendar',
-    '/faq.html': '/faq', '/tools.html': '/tools', '/offline.html': '/offline',
+    '/news': '/index.html', '/news/?feed=ipo': '/ipo.html', '/news?feed=loksewa': '/loksewa.html',
+    '/news?department=Tender': '/tender.html', '/reports/': '/reports.html', '/calander': '/calendar.html',
+    '/faq.html': '/faq.html', '/tools.html': '/tools.html', '/offline.html': '/offline.html',
   })) {
     const response = await read(url);
     assert.equal(response.status, 200);
@@ -23,7 +24,7 @@ test('Pages serves clean routes, feed metadata and direct offline shell response
   }
 });
 
-test('Pages API rejects invalid requests and excludes them from indexing', async () => {
+test('The Worker API rejects invalid requests and excludes them from indexing', async () => {
   for (const path of ['/api/pdf?file=invalid', '/api/search', '/api/unknown']) {
     const response = await read(path);
     assert.equal(response.status, path.endsWith('unknown') ? 404 : 400);

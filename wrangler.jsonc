@@ -1,7 +1,16 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "paripatra",
-  "pages_build_output_dir": "./dist",
+  "main": "./server/worker.js",
+  "build": { "command": "npm run build" },
   "compatibility_date": "2026-06-01",
-  "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"]
+  "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/", "/api/*", "/news", "/news/", "/calander", "/calander/", "/reports", "/reports/", "/faq", "/faq/", "/calendar", "/calendar/", "/tools", "/tools/"]
+  },
+  "observability": { "enabled": true, "head_sampling_rate": 0.1 }
 }
