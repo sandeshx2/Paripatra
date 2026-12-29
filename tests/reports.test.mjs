@@ -141,6 +141,101 @@ test('collector bounds same-origin redirects and only retries transient failures
   }
 });
 
+test('request skips the initial delay and pauses on retries and redirects', async t => {
+  const url = origins.mof + '/listing';
+  const delays = [];
+  const responses = [];
+  const run = () => {
+    delays.length = 0;
+    return request(url, async ms => delays.push(ms));
+  };
+  t.mock.method(globalThis, 'fetch', async () => {
+    const result = responses.shift();
+    if (result instanceof Error) throw result;
+    return result;
+  });
+  const redirect = location => new Response(null, { status: 302, headers: { location } });
+
+  responses.push(new Response('ok'));
+  assert.equal(await run(), 'ok');
+  assert.deepEqual(delays, []);
+
+  responses.push(new Response(null, { status: 404 }));
+  await assert.rejects(run(), /HTTP 404/);
+  assert.deepEqual(delays, []);
+
+  responses.push(redirect('/canonical/'), new Response('redirected'));
+  assert.equal(await run(), 'redirected');
+  assert.deepEqual(delays, [350]);
+
+  responses.push(new Response(null, { status: 503 }), new Response('retried'));
+  assert.equal(await run(), 'retried');
+  assert.deepEqual(delays, [350]);
+
+  responses.push(redirect('/canonical/'), new Response(null, { status: 429 }), new Response('both'));
+  assert.equal(await run(), 'both');
+  assert.deepEqual(delays, [350, 350]);
+
+  responses.push(new Error('reset'), new Error('still down'));
+  await assert.rejects(run(), /still down/);
+  assert.deepEqual(delays, [350]);
+});
+
+test('NRB collector fetches monthly listings with bounded concurrency and preserves partial failures', async t => {
+  const warning = t.mock.method(console, 'warn', () => {});
+  let active = 0;
+  let maxActive = 0;
+  let monthlyFetches = 0;
+  const macroHtml = '<ul class="arrowed-list">' +
+    '<a href="/category/current-macroeconomic-situation/?department=red&fy=1">FY1</a>' +
+    '<a href="/category/current-macroeconomic-situation/?department=red&fy=2">FY2</a></ul>';
+  const annualHtml = {
+    1: '<div class="card-bt-body">' +
+      [1, 2, 3, 4].map(m => `<a href="/category/current-macroeconomic-situation/?department=red&fy=1&subcategory=${m}">M${m}</a>`).join('') +
+      '<a href="https://example.org/?subcategory=bad">Bad</a></div>',
+    2: '<div class="card-bt-body">' +
+      [1, 2, 3, 4].map(m => `<a href="/category/current-macroeconomic-situation/?department=red&fy=2&subcategory=${m}">M${m}</a>`).join('') +
+      '</div>',
+  };
+  const monthlyHtml = (fy, m) => `<ul class="card-bt-section"><li>
+    <span class="text-primary"><a href="/red/fy${fy}-m${m}.pdf">Report ${fy}-${m}</a></span>
+    <span class="text-muted">December ${String(Number(m)).padStart(2, '0')}, 2025</span>
+    <i class="icon-pdf"></i></li></ul>`;
+
+  const { found, failed } = await collect('nrb', [], async url => {
+    const parsed = new URL(url);
+    const fy = parsed.searchParams.get('fy');
+    const sub = parsed.searchParams.get('subcategory');
+    if (sub) {
+      monthlyFetches++;
+      active++;
+      maxActive = Math.max(maxActive, active);
+      try {
+        await new Promise(resolve => setTimeout(resolve, 20));
+        if (fy === '1' && sub === '2') throw Error('Unavailable');
+        if (fy === '2' && sub === '4') return load('<ul class="card-bt-section"></ul>');
+        return load(monthlyHtml(fy, sub));
+      } finally {
+        active--;
+      }
+    }
+    if (fy) return load(annualHtml[fy]);
+    return load(macroHtml);
+  });
+
+  assert.equal(monthlyFetches, 8);
+  assert.ok(maxActive > 1, `expected concurrency > 1, got ${maxActive}`);
+  assert.ok(maxActive <= 3, `expected concurrency <= 3, got ${maxActive}`);
+  assert.equal(failed, true);
+  assert.equal(warning.mock.callCount(), 3);
+  assert.equal(found.size, 6);
+  const titles = mergeReports([], found).map(r => r.title).sort();
+  assert.deepEqual(titles, [
+    'Report 1-1', 'Report 1-3', 'Report 1-4',
+    'Report 2-1', 'Report 2-2', 'Report 2-3',
+  ]);
+});
+
 function validateSeries(input) {
   const tokens = typeof input === 'string' ? input.split(',').map(s => s.trim() || null) : input;
   const values = resolveValues(input);
