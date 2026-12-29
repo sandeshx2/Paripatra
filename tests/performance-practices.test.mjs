@@ -303,6 +303,23 @@ test('static caching policy marks only content-hashed assets immutable', async (
   assert.match(cacheControlFor('/manifest.webmanifest'), /max-age=\d+/, 'manifest has a TTL');
   assert.match(cacheControlFor('/offline.html'), /max-age=\d+/, 'offline shell has a TTL');
 
+  const staticImageRule = vercel.headers.find((rule) =>
+    rule.headers.some(
+      (header) =>
+        header.key.toLowerCase() === 'cache-control' &&
+        header.value === 'public, max-age=86400',
+    ),
+  );
+  assert.ok(staticImageRule, 'vercel.json has a public, max-age=86400 rule');
+  const staticImagePattern = new RegExp(`^${staticImageRule.source.replaceAll('.', '\\.')}$`);
+  for (const asset of ['/404-himalaya.webp', '/og-image.png', '/og-image.svg']) {
+    assert.match(
+      asset,
+      staticImagePattern,
+      `${asset} is covered by the non-immutable public, max-age=86400 rule`,
+    );
+  }
+
   const globallyCached = vercel.headers.find(
     (entry) =>
       entry.source === '/(.*)' &&
