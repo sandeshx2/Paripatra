@@ -42,7 +42,7 @@ export function fetchOfficialFeed(path: OfficialFeed, search = ''): Promise<Prox
   const url = new URL('/api/' + path, SOURCE);
   const params = new URLSearchParams(search);
   for (const field of path === 'loksewa' ? ['page'] : ['department', 'cursor', 'limit']) {
-    const value = params.get(field);
+    const value = params.get(field) || (path === 'loksewa' ? '1' : null);
     if (value) url.searchParams.set(field, value);
   }
   return coalesce(url.href, () => loadOfficialFeed(path, url.href));

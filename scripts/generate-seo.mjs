@@ -95,7 +95,7 @@ ${SEO_PAGES.map((page) => `- [${page.title}](${u(page.path)}): ${page.descriptio
 No API key or authentication. Same-origin GET endpoints returning JSON. Poll at most every 5 minutes (successful responses carry \`Cache-Control: public, max-age=300\`); a \`502\` with \`{"error": "..."}\` means the upstream source could not be reached — retry with backoff. Other upstream HTTP failures pass their status through (with an \`{"error": "..."}\` body, except updates which forwards the upstream body as-is).
 
 - [Government updates API](${u('/api/updates')}): approved notices from nepal.gov.np — Singha Durbar policy updates, cabinet decisions, NRB directives and ministry circulars. Query: \`?department=Tender\` for tender notices only, \`?cursor=<nextCursor>\` to paginate.
-- [Loksewa notices API](${u('/api/loksewa')}): Public Service Commission (Loksewa Aayog) exam and vacancy notices. Query: \`?page=1,2,3...\`.
+- [Loksewa notices API](${u('/api/loksewa?page=1')}): Public Service Commission (Loksewa Aayog) exam and vacancy notices. Query: \`?page=1,2,3...\`.
 - [Government updates search API](${u('/api/search')}): full-text search across nepal.gov.np updates (max 20 hits with id/title/description). Query: \`?q=<keywords>\` (required). Does not cover Loksewa or IPO feeds.
 - [IPO / FPO news API](${u('/api/ipo')}): NEPSE IPO/FPO headlines from Sharesansar, including SEBON approval and MeroShare schedule items. Query: \`?cursor=<nextCursor>\` to paginate.
 - [OpenAPI specification](${u('/openapi.json')}): machine-readable schema for every endpoint above (OpenAPI 3.1).
