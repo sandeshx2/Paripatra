@@ -127,3 +127,82 @@ test('report viewer resolves catalog IDs and follows only NRB PDF redirects', as
   assert.equal(await (await read(ministry.id)).text(), '%PDF-1.7 report');
   assert.equal(attempts, 2);
 });
+
+test('NRB redirect cache reuses verified PDF URLs and re-resolves once on stale target', async t => {
+  const { default: [, bank] } = await import('../data/reports/nrb.json', { with: { type: 'json' } });
+  const request = globalThis.fetch;
+  const server = createServer(pdf).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const read = (file, inline = true) => request(
+    `http://127.0.0.1:${server.address().port}/api/pdf?${inline ? 'inline&' : ''}file=${encodeURIComponent(file)}`,
+  );
+
+  let location = '/contents/uploads/cached-v1.pdf';
+  let staleMode = null;
+  let staleCancelled = false;
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push({ url, redirect: options.redirect });
+    if (url === bank.fileUrl) {
+      assert.equal(options.redirect, 'manual');
+      return new Response(null, { status: 302, headers: { location } });
+    }
+    assert.equal(options.redirect, 'error');
+    if (staleMode === '404' && url.endsWith('/cached-v1.pdf')) {
+      return new Response(new ReadableStream({ cancel() { staleCancelled = true; } }), { status: 404 });
+    }
+    if (staleMode === 'throw' && url.endsWith('/cached-v2.pdf')) {
+      throw new TypeError('Connection reset');
+    }
+    return new Response('%PDF-1.7 cached');
+  });
+
+  // Cold open resolves /red/ and fetches the verified PDF (2 upstream requests).
+  assert.equal(await (await read(bank.id, true)).text(), '%PDF-1.7 cached');
+  assert.deepEqual(calls, [
+    { url: bank.fileUrl, redirect: 'manual' },
+    { url: 'https://www.nrb.org.np/contents/uploads/cached-v1.pdf', redirect: 'error' },
+  ]);
+
+  // Warm second open (e.g., Download after Preview) skips /red/ (1 upstream request).
+  calls.length = 0;
+  const download = await read(bank.id, false);
+  assert.equal(await download.text(), '%PDF-1.7 cached');
+  assert.match(download.headers.get('content-disposition'), /^attachment;/);
+  assert.equal(download.headers.get('cache-control'), 'private, max-age=300, must-revalidate');
+  assert.deepEqual(calls, [
+    { url: 'https://www.nrb.org.np/contents/uploads/cached-v1.pdf', redirect: 'error' },
+  ]);
+
+  // 404 on cached target cancels its body, evicts it, and re-resolves /red/ once.
+  calls.length = 0;
+  staleMode = '404';
+  location = '/contents/uploads/cached-v2.pdf';
+  assert.equal(await (await read(bank.id)).text(), '%PDF-1.7 cached');
+  assert.ok(staleCancelled, 'cancel the stale 404 upstream body');
+  assert.deepEqual(calls, [
+    { url: 'https://www.nrb.org.np/contents/uploads/cached-v1.pdf', redirect: 'error' },
+    { url: bank.fileUrl, redirect: 'manual' },
+    { url: 'https://www.nrb.org.np/contents/uploads/cached-v2.pdf', redirect: 'error' },
+  ]);
+
+  // Network throw on cached target evicts it and re-resolves /red/ once.
+  calls.length = 0;
+  staleMode = 'throw';
+  location = '/contents/uploads/cached-v3.pdf';
+  assert.equal(await (await read(bank.id)).text(), '%PDF-1.7 cached');
+  assert.deepEqual(calls, [
+    { url: 'https://www.nrb.org.np/contents/uploads/cached-v2.pdf', redirect: 'error' },
+    { url: bank.fileUrl, redirect: 'manual' },
+    { url: 'https://www.nrb.org.np/contents/uploads/cached-v3.pdf', redirect: 'error' },
+  ]);
+
+  // Next warm open reuses the newly cached target directly (1 upstream request).
+  calls.length = 0;
+  staleMode = null;
+  assert.equal(await (await read(bank.id)).text(), '%PDF-1.7 cached');
+  assert.deepEqual(calls, [
+    { url: 'https://www.nrb.org.np/contents/uploads/cached-v3.pdf', redirect: 'error' },
+  ]);
+});
