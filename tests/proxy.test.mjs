@@ -298,6 +298,25 @@ test('only concurrent reads of the same canonical feed share an upstream request
   ]);
 });
 
+test('concurrent loksewa default and page=1 reads coalesce to one upstream request', async () => {
+  const calls = [];
+  await withMockFetch(async (url) => {
+    calls.push(String(url));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    return new Response('{"items":[]}');
+  }, async () => {
+    const [withoutPage, emptyPage, pageOne] = await Promise.all([
+      fetchOfficialFeed('loksewa'),
+      fetchOfficialFeed('loksewa', '?page='),
+      fetchOfficialFeed('loksewa', '?page=1'),
+    ]);
+    assert.equal(withoutPage.status, 200);
+    assert.equal(emptyPage.status, 200);
+    assert.equal(pageOne.status, 200);
+  });
+  assert.deepEqual(calls, ['https://nepal.gov.np/api/loksewa?page=1']);
+});
+
 test('a failed in-flight scrape is released for retry', async () => {
   let calls = 0;
   await withMockFetch(async () => {
