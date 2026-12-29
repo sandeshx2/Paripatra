@@ -41,12 +41,17 @@ const PRECACHE_URLS = [
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(STATIC_CACHE);
-    const reload = (path) => new Request(new URL(path, self.location.origin), { cache: 'reload', redirect: 'error' });
+    const request = (path, mode = 'reload') =>
+      new Request(new URL(path, self.location.origin), { cache: mode, redirect: 'error' });
     // A broken deploy must not replace the previous working shell.
-    await cache.addAll([APP_SHELL_URL, ...BUILD_ASSETS].map(reload));
+    // Content-hashed build assets are immutable, so reuse the HTTP cache on reinstall.
+    await cache.addAll([
+      request(APP_SHELL_URL),
+      ...BUILD_ASSETS.map((path) => request(path, 'default')),
+    ]);
     await Promise.allSettled(PRECACHE_URLS
       .filter((path) => path !== APP_SHELL_URL && !BUILD_ASSETS.includes(path))
-      .map((path) => cache.add(reload(path))));
+      .map((path) => cache.add(request(path))));
     await self.skipWaiting();
   })());
 });

@@ -21,9 +21,10 @@ function worker(stores = new Map()) {
         async put(request, response) { entries.set(key(request), response); },
         async delete(request) { return entries.delete(key(request)); },
         async add(request) {
-          assert.equal(request.cache, 'reload');
+          const { pathname } = new URL(request.url);
+          assert.equal(request.cache, pathname.startsWith('/assets/') ? 'default' : 'reload');
           assert.equal(request.redirect, 'error');
-          entries.set(key(request), new Response(new URL(request.url).pathname));
+          entries.set(key(request), new Response(pathname));
         },
         async addAll(requests) { await Promise.all(requests.map(r => this.add(r))); },
       };
