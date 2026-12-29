@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fetchIpoFeed, fetchOfficialFeed, fetchSearchFeed } from '../server/proxy.ts';
+import { clearSearchDetailCache, fetchIpoFeed, fetchOfficialFeed, fetchSearchFeed } from '../server/proxy.ts';
 
 async function withMockFetch(handler, fn) {
   const originalFetch = globalThis.fetch;
@@ -310,4 +310,185 @@ test('a failed in-flight scrape is released for retry', async () => {
     await assert.rejects(fetchIpoFeed(), /offline/);
     assert.equal(calls, 2);
   });
+});
+
+test('repeated search queries reuse cached detail dates', async () => {
+  clearSearchDetailCache();
+  const detailCalls = new Map();
+  await withMockFetch(async (url) => {
+    const href = String(url);
+    if (href.includes('/api/search?')) {
+      return Response.json({ updates: [{ id: 'cache-a' }, { id: 'cache-b' }] });
+    }
+    const id = href.split('/').pop();
+    detailCalls.set(id, (detailCalls.get(id) ?? 0) + 1);
+    return Response.json({ id, createdAt: `2026-11-06T09:30:07.143Z` });
+  }, async () => {
+    const first = await fetchSearchFeed('?q=prefix-t');
+    const second = await fetchSearchFeed('?q=prefix-te');
+    assert.equal(first.noStore, false);
+    assert.equal(second.noStore, false);
+    assert.equal(JSON.parse(first.body).updates[0].createdAt, '2026-11-06T09:30:07.143Z');
+    assert.equal(JSON.parse(second.body).updates[0].createdAt, '2026-11-06T09:30:07.143Z');
+  });
+  assert.equal(detailCalls.get('cache-a'), 1);
+  assert.equal(detailCalls.get('cache-b'), 1);
+});
+
+test('concurrent overlapping searches coalesce detail fetches for shared IDs', async () => {
+  clearSearchDetailCache();
+  const detailCalls = new Map();
+  await withMockFetch(async (url) => {
+    const href = String(url);
+    if (href.includes('/api/search?')) {
+      return Response.json({ updates: [{ id: 'coalesce-1' }, { id: 'coalesce-2' }] });
+    }
+    const id = href.split('/').pop();
+    detailCalls.set(id, (detailCalls.get(id) ?? 0) + 1);
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    return Response.json({ id, publishedDate: '2026-11-05' });
+  }, async () => {
+    const results = await Promise.all([
+      fetchSearchFeed('?q=overlap-t'),
+      fetchSearchFeed('?q=overlap-te'),
+      fetchSearchFeed('?q=overlap-ten'),
+    ]);
+    for (const result of results) {
+      assert.equal(result.noStore, false);
+      assert.deepEqual(
+        JSON.parse(result.body).updates.map((hit) => hit.publishedDate),
+        ['2026-11-05', '2026-11-05'],
+      );
+    }
+  });
+  assert.equal(detailCalls.get('coalesce-1'), 1);
+  assert.equal(detailCalls.get('coalesce-2'), 1);
+});
+
+test('failed and private detail responses are not cached and preserve noStore', async () => {
+  clearSearchDetailCache();
+  const detailCalls = new Map();
+  await withMockFetch(async (url) => {
+    const href = String(url);
+    if (href.includes('/api/search?')) {
+      return Response.json({
+        updates: [{ id: 'ok-1' }, { id: 'fail-1' }, { id: 'priv-1' }, { id: 'nostore-1' }],
+      });
+    }
+    const id = href.split('/').pop();
+    detailCalls.set(id, (detailCalls.get(id) ?? 0) + 1);
+    if (id === 'fail-1') return new Response('boom', { status: 500 });
+    if (id === 'priv-1') {
+      return Response.json({ id, createdAt: '2026-11-06T09:30:07.143Z' }, {
+        headers: { 'Cache-Control': 'private' },
+      });
+    }
+    if (id === 'nostore-1') {
+      return Response.json({ id, createdAt: '2026-11-06T09:30:07.143Z' }, {
+        headers: { 'Cache-Control': 'no-store' },
+      });
+    }
+    return Response.json({ id, createdAt: '2026-11-06T09:30:07.143Z' });
+  }, async () => {
+    const first = await fetchSearchFeed('?q=partial-1');
+    const second = await fetchSearchFeed('?q=partial-2');
+    assert.equal(first.noStore, true);
+    assert.equal(second.noStore, true);
+    const secondHits = JSON.parse(second.body).updates;
+    assert.equal(secondHits.find((h) => h.id === 'ok-1').createdAt, '2026-11-06T09:30:07.143Z');
+    assert.equal(secondHits.find((h) => h.id === 'fail-1').createdAt, undefined);
+    assert.equal(secondHits.find((h) => h.id === 'priv-1').createdAt, '2026-11-06T09:30:07.143Z');
+    assert.equal(secondHits.find((h) => h.id === 'nostore-1').createdAt, '2026-11-06T09:30:07.143Z');
+  });
+  assert.equal(detailCalls.get('ok-1'), 1);
+  assert.equal(detailCalls.get('fail-1'), 2);
+  assert.equal(detailCalls.get('priv-1'), 2);
+  assert.equal(detailCalls.get('nostore-1'), 2);
+});
+
+test('detail cache evicts least-recently-used entries past max size', async () => {
+  clearSearchDetailCache();
+  const detailCalls = new Map();
+  const ids = Array.from({ length: 500 }, (_, i) => `lru-${i}`);
+  let currentIds = ids;
+  await withMockFetch(async (url) => {
+    const href = String(url);
+    if (href.includes('/api/search?')) {
+      return Response.json({ updates: currentIds.map((id) => ({ id })) });
+    }
+    const id = href.split('/').pop();
+    detailCalls.set(id, (detailCalls.get(id) ?? 0) + 1);
+    return Response.json({ id, createdAt: '2026-11-06T09:30:07.143Z' });
+  }, async () => {
+    // Fill 500 entries (lru-0 oldest .. lru-499 newest) across batches of 20.
+    for (let i = 0; i < ids.length; i += 20) {
+      currentIds = ids.slice(i, i + 20);
+      await fetchSearchFeed(`?q=fill-${i}`);
+    }
+    // Touch lru-0 so lru-1 becomes the least recently used entry.
+    currentIds = ['lru-0'];
+    await fetchSearchFeed('?q=touch-0');
+    // Insert lru-500, which should evict lru-1.
+    currentIds = ['lru-500'];
+    await fetchSearchFeed('?q=insert-500');
+    // Query lru-0 (should hit cache) and lru-1 (should refetch).
+    currentIds = ['lru-0', 'lru-1'];
+    await fetchSearchFeed('?q=check-lru');
+  });
+  assert.equal(detailCalls.get('lru-0'), 1);
+  assert.equal(detailCalls.get('lru-1'), 2);
+  assert.equal(detailCalls.get('lru-500'), 1);
+  clearSearchDetailCache();
+});
+
+test('earlier caller abort does not cancel a coalesced detail request for a newer caller', async () => {
+  clearSearchDetailCache();
+  const originalTimeout = AbortSignal.timeout;
+  let timeoutCall = 0;
+  let detailCalls = 0;
+  let wasAborted = false;
+  AbortSignal.timeout = (ms) => {
+    if (ms === 4_000) {
+      timeoutCall += 1;
+      // First search gets a short 30ms detail deadline; second search gets the normal timeout.
+      if (timeoutCall === 1) return originalTimeout.call(AbortSignal, 30);
+    }
+    return originalTimeout.call(AbortSignal, ms);
+  };
+  try {
+    await withMockFetch(async (url, init) => {
+      const href = String(url);
+      if (href.includes('/api/search?')) {
+        return Response.json({ updates: [{ id: 'slow-shared' }] });
+      }
+      detailCalls += 1;
+      await new Promise((resolve, reject) => {
+        const onAbort = () => {
+          wasAborted = true;
+          clearTimeout(timer);
+          reject(init.signal.reason ?? new Error('aborted'));
+        };
+        const timer = setTimeout(() => {
+          init.signal?.removeEventListener('abort', onAbort);
+          resolve();
+        }, 90);
+        init.signal?.addEventListener('abort', onAbort, { once: true });
+      });
+      return Response.json({ id: 'slow-shared', createdAt: '2026-11-06T09:30:07.143Z' });
+    }, async () => {
+      const firstPromise = fetchSearchFeed('?q=slow-1');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      const secondPromise = fetchSearchFeed('?q=slow-2');
+      const [first, second] = await Promise.all([firstPromise, secondPromise]);
+      assert.equal(first.noStore, true);
+      assert.equal(JSON.parse(first.body).updates[0].createdAt, undefined);
+      assert.equal(second.noStore, false);
+      assert.equal(JSON.parse(second.body).updates[0].createdAt, '2026-11-06T09:30:07.143Z');
+    });
+  } finally {
+    AbortSignal.timeout = originalTimeout;
+    clearSearchDetailCache();
+  }
+  assert.equal(detailCalls, 1);
+  assert.equal(wasAborted, false);
 });
