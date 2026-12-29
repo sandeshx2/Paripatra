@@ -45,7 +45,7 @@ function official(link, base) {
 export async function request(url, delay = pause) {
   for (let hop = 0; hop <= 3; hop++) {
     for (let attempt = 0; attempt < 2; attempt++) {
-      await delay(350);
+      if (hop > 0 || attempt > 0) await delay(350);
       let response;
       try {
         response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(20000) });
@@ -136,19 +136,29 @@ export async function collect(source, old, readPage = page) {
   if (source === 'nrb') {
     const $ = await readPage(macro);
     const years = $('.arrowed-list a[href*="fy="]').toArray().slice(0, 2);
+    const monthlyUrls = [];
     for (const year of years)
       await attempt(async () => {
         const annual = await readPage(official($(year).attr('href'), macro));
         const links = annual('.card-bt-body a[href*="subcategory="]').toArray();
         if (!links.length) throw Error('Missing NRB monthly listings');
         for (const link of links)
-          await attempt(async () => {
-            const url = official(annual(link).attr('href'), macro);
-            const items = parseBankPage(await readPage(url), url, warn);
-            if (!items.length) throw Error('No NRB PDFs on ' + url);
-            for (const item of items) add(item);
+          await attempt(() => {
+            monthlyUrls.push(official(annual(link).attr('href'), macro));
           });
       });
+    let next = 0;
+    const worker = async () => {
+      while (next < monthlyUrls.length) {
+        const url = monthlyUrls[next++];
+        await attempt(async () => {
+          const items = parseBankPage(await readPage(url), url, warn);
+          if (!items.length) throw Error('No NRB PDFs on ' + url);
+          for (const item of items) add(item);
+        });
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(3, monthlyUrls.length) }, worker));
   } else {
     const origin = origins[source];
     const path = source === 'mof' ? '/category/economic-survey/' : '/category/publication/';
