@@ -7,6 +7,7 @@ import { createServer } from 'vite';
 
 let server;
 let StoryAccordion;
+let FeedSelect;
 
 test.before(async () => {
   server = await createServer({
@@ -14,8 +15,12 @@ test.before(async () => {
     appType: 'custom',
     optimizeDeps: { noDiscovery: true },
   });
-  const mod = await server.ssrLoadModule('/src/components/StoryAccordion.tsx');
-  StoryAccordion = mod.StoryAccordion;
+  const [storyMod, selectMod] = await Promise.all([
+    server.ssrLoadModule('/src/components/StoryAccordion.tsx'),
+    server.ssrLoadModule('/src/components/FeedSelect.tsx'),
+  ]);
+  StoryAccordion = storyMod.StoryAccordion;
+  FeedSelect = selectMod.FeedSelect;
 });
 
 test.after(async () => {
@@ -123,4 +128,47 @@ test('notices offer an in-site action for each PDF and retain the source link', 
   assert.match(html, /1 official attachment available at the source/);
   assert.match(html, /Read original source/);
   assert.doesNotMatch(html, /<dialog/);
+});
+
+test('FeedSelect stays backward compatible with optional intent callbacks', () => {
+  const options = [['all', 'All'], ['tender', 'Tenders']];
+  const baseHtml = renderToStaticMarkup(React.createElement(FeedSelect, {
+    id: 'topic',
+    options,
+    value: 'all',
+    onChange: () => {},
+  }));
+  const intentHtml = renderToStaticMarkup(React.createElement(FeedSelect, {
+    id: 'topic',
+    options,
+    value: 'all',
+    onChange: () => {},
+    onOptionHover: () => {},
+    onOpen: () => {},
+  }));
+
+  assert.equal(intentHtml, baseHtml);
+  assert.match(baseHtml, /role="combobox"/);
+  assert.match(baseHtml, /aria-expanded="false"/);
+  assert.match(baseHtml, />All</);
+});
+
+test('News uses intent-based topic prefetch instead of a blind mount timer', async () => {
+  const [mainSource, selectSource] = await Promise.all([
+    readFile(new URL('../src/main.tsx', import.meta.url), 'utf8'),
+    readFile(new URL('../src/components/FeedSelect.tsx', import.meta.url), 'utf8'),
+  ]);
+
+  assert.doesNotMatch(mainSource, /prefetchTimer/);
+  assert.match(mainSource, /const prefetchTopic = useCallback\(/);
+  assert.match(mainSource, /document\.hidden \|\| connection\?\.saveData/);
+  assert.match(mainSource, /sliceKeys\(topic === 'ipo' \? 'ipo' : activeSort, topic\)/);
+  assert.match(mainSource, /onPointerEnter=\{\(\) => onPrefetchTopic\?\.\(tabKey\)\}/);
+  assert.match(mainSource, /onFocus=\{\(\) => onPrefetchTopic\?\.\(tabKey\)\}/);
+  assert.match(mainSource, /onOptionHover=\{onPrefetchTopic\}/);
+  assert.match(mainSource, /onOpen=\{onPrefetchTopic &&/);
+  assert.match(selectSource, /onOptionHover\?: \(value: T\) => void/);
+  assert.match(selectSource, /onOpen\?: \(\) => void/);
+  assert.match(selectSource, /onPointerEnter=\{\(\) => onOptionHover\?\.\(key\)\}/);
+  assert.match(selectSource, /onPointerMove=/);
 });

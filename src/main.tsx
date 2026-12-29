@@ -297,9 +297,10 @@ function useSlidingPill<T extends string>(activeKey: T) {
 interface TopicFilterBarProps {
   activeTopic: TopicFilter;
   onSelectTopic: (topic: TopicFilter) => void;
+  onPrefetchTopic?: (topic: TopicFilter) => void;
 }
 
-function TopicFilterBar({ activeTopic, onSelectTopic }: TopicFilterBarProps) {
+function TopicFilterBar({ activeTopic, onSelectTopic, onPrefetchTopic }: TopicFilterBarProps) {
   const { listRef, setButtonRef, pill } = useSlidingPill<TopicFilter>(activeTopic);
 
   return (
@@ -310,6 +311,10 @@ function TopicFilterBar({ activeTopic, onSelectTopic }: TopicFilterBarProps) {
         options={TOPIC_FILTERS}
         value={activeTopic}
         onChange={onSelectTopic}
+        onOptionHover={onPrefetchTopic}
+        onOpen={onPrefetchTopic && (() => {
+          for (const [key] of TOPIC_FILTERS) onPrefetchTopic(key);
+        })}
       />
       <div
         ref={listRef}
@@ -356,6 +361,8 @@ function TopicFilterBar({ activeTopic, onSelectTopic }: TopicFilterBarProps) {
               aria-controls="headlines"
               tabIndex={selected ? 0 : -1}
               className={`topic-filter-btn${selected ? ' is-active' : ''}`}
+              onPointerEnter={() => onPrefetchTopic?.(tabKey)}
+              onFocus={() => onPrefetchTopic?.(tabKey)}
               onClick={() => onSelectTopic(tabKey)}
             >
               {tabLabel}
@@ -640,11 +647,23 @@ function App() {
     setSwitchDirection(0);
   }, [activeSection]);
 
+  const prefetchTopic = useCallback(
+    (topic: TopicFilter) => {
+      const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+      if (!mountedRef.current || document.hidden || connection?.saveData) return;
+      for (const key of sliceKeys(topic === 'ipo' ? 'ipo' : activeSort, topic)) {
+        if (!slicesRef.current[key].attempted) {
+          void ensureSlice(key, { quiet: true });
+        }
+      }
+    },
+    [activeSort, ensureSlice],
+  );
+
   // Load news on section entry. Filter changes are handled by navigateView.
   useEffect(() => {
     if (activeSection !== 'news') return;
     let cancelled = false;
-    let prefetchTimer: number | null = null;
 
     const bootstrap = async () => {
       const feed = activeFeed;
@@ -672,24 +691,12 @@ function App() {
           if (mountedRef.current) setSwitchPhase('idle');
         }, ENTER_DURATION_MS);
       }
-
-      prefetchTimer = window.setTimeout(() => {
-        const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-        if (cancelled || !mountedRef.current || document.hidden || connection?.saveData) return;
-        const targets: SliceKey[] = ['gov', 'ipo', 'tender', 'loksewa'];
-        for (const key of targets) {
-          if (!slicesRef.current[key].attempted) {
-            void ensureSlice(key, { quiet: true });
-          }
-        }
-      }, 350);
     };
 
     void bootstrap();
 
     return () => {
       cancelled = true;
-      if (prefetchTimer !== null) window.clearTimeout(prefetchTimer);
     };
     // Capture the selected feed only when entering News.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1205,7 +1212,11 @@ function App() {
                     )}
                   </label>
                   <div className="feed-controls">
-                    <TopicFilterBar activeTopic={activeTopic} onSelectTopic={handleTopicChange} />
+                    <TopicFilterBar
+                      activeTopic={activeTopic}
+                      onSelectTopic={handleTopicChange}
+                      onPrefetchTopic={prefetchTopic}
+                    />
                     {TOPIC_META[activeTopic].sortable && (
                       <div className="feed-sort">
                         <label id="sort-label" htmlFor="sort">
