@@ -20,8 +20,6 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
@@ -43,7 +41,11 @@ jobs:
           git commit -m "Refresh official report directory"
           if ! git push origin HEAD:main; then
             # A deployment may have landed during collection. Never force push.
-            git fetch --no-tags origin main
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              git fetch --no-tags --unshallow origin main
+            else
+              git fetch --no-tags origin main
+            fi
             git rebase FETCH_HEAD
             node --test tests/reports.test.mjs
             git push origin HEAD:main
