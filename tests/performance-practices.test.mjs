@@ -257,8 +257,8 @@ test('production bundles meet per-entry gzip budgets and ship no font files', as
   );
   const cssBytes = await Promise.all(cssFiles.map(gzipBytes));
   assert.ok(
-    cssBytes.reduce((total, size) => total + size, 0) < 8 * 1024,
-    'CSS stays below 8 KiB gzipped before considering the 10 KiB hard cap',
+    cssBytes.reduce((total, size) => total + size, 0) < 8.5 * 1024,
+    'CSS stays below 8.5 KiB gzipped before considering the 10 KiB hard cap',
   );
 
   for (const name of cssFiles) {

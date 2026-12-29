@@ -1,9 +1,9 @@
 import {
   BS_MAX_MONTH,
   BS_MIN_MONTH,
-  fetchCalendarJson,
   isValidAdDateString,
   isValidBsDateString,
+  loadCalendarPackage,
   type CalendarDate,
   type NepaliMonthCalendar,
 } from './nepali-calendar';
@@ -39,9 +39,16 @@ export async function convertCalendarDate(
     }
   }
 
-  return fetchCalendarJson<CalendarDate>(`/v1/conversions?${source}=${date}`, (data) => {
-    const result = data as Partial<CalendarDate> | null;
-    return isValidBsDateString(result?.bs) && isValidAdDateString(result?.ad) &&
-      result[source] === date;
-  });
+  const { ApiError, convertAd, convertBs } = await loadCalendarPackage();
+  const [year, monthNumber, day] = date.split('-').map(Number);
+  try {
+    return source === 'bs'
+      ? convertBs(year!, monthNumber!, day!)
+      : convertAd(year!, monthNumber!, day!);
+  } catch (cause) {
+    if (cause instanceof ApiError) {
+      throw new RangeError(cause.message);
+    }
+    throw cause;
+  }
 }

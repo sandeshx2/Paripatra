@@ -28,6 +28,7 @@ const PRECACHE_URLS = [
   APP_SHELL_URL,
   OFFLINE_URL,
   '/faq.html',
+  '/tools.html',
   '/manifest.webmanifest',
   '/favicon.svg',
   '/icon.svg',
@@ -50,11 +51,24 @@ self.addEventListener('install', (event) => {
   })());
 });
 
+// An open News tab can request its first lazy Reports chunk after an update.
+// Check newest first, skipping empty caches left by failed installations.
+async function previousBuild(names, path) {
+  for (const name of names.slice().reverse()) {
+    if (name === STATIC_CACHE || !name.startsWith(`${CACHE_VERSION}-static-`)) continue;
+    const cached = await match(name, path);
+    if (cached) return { name, cached };
+  }
+}
+
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const cacheNames = await caches.keys();
+    // The shell and its modules were installed atomically with addAll.
+    const previous = await previousBuild(cacheNames, APP_SHELL_URL);
     await Promise.all(cacheNames
-      .filter((name) => /^paripatra-v\d+-/.test(name) && name !== STATIC_CACHE && name !== API_CACHE)
+      .filter((name) => /^paripatra-v\d+-/.test(name) &&
+        name !== STATIC_CACHE && name !== previous?.name && name !== API_CACHE)
       .map((name) => caches.delete(name)));
     if (self.registration.navigationPreload) {
       try {
@@ -151,7 +165,8 @@ async function navigationResponse(event, pathname) {
   } catch {
     // Fall through to the installed shell when offline.
   }
-  const shell = pathname === '/faq' || pathname === '/faq.html' ? '/faq.html' : APP_SHELL_URL;
+  const page = pathname.match(/^\/(faq|tools)(?:\.html|\/)?$/);
+  const shell = page ? `/${page[1]}.html` : APP_SHELL_URL;
   const cached = await match(STATIC_CACHE, shell);
   if (cached && !cached.redirected) return cached;
   return response || (await match(STATIC_CACHE, OFFLINE_URL)) ||
@@ -185,5 +200,12 @@ self.addEventListener('fetch', (event) => {
     // Match the same URL-only request used during install. A module's Origin
     // header can differ from the install fetch on hosts serving Vary: Origin.
     event.respondWith(match(STATIC_CACHE, url.pathname).then((cached) => cached || fetch(request)));
+  } else if (!url.search && /^\/assets\/[^/]+-[\w-]+\.(js|css)$/.test(url.pathname)) {
+    // Match only the exact hashed asset. Never mix modules from different
+    // builds or fall back to old HTML, data or unversioned files.
+    event.respondWith((async () => {
+      const previous = await previousBuild(await caches.keys().catch(() => []), url.pathname);
+      return previous?.cached || fetch(request);
+    })());
   }
 });

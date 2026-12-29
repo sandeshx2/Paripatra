@@ -108,9 +108,9 @@ export const SEO_PAGES = [
     path: '/faq',
     priority: '0.7',
     changefreq: 'monthly',
-    title: 'Paripatra FAQ | Finding and reading notices',
+    title: 'Paripatra FAQ | Notices, reports and the Nepali calendar',
     description:
-      'Find older notices on Paripatra, check deadlines at the source, open PDF attachments, read notices in English and install the app.',
+      'Learn how to search notices, open PDFs, check report sources, convert Nepali dates and use Paripatra offline.',
     keywords:
       'Paripatra FAQ, Nepal government notices FAQ, Loksewa Aayog notices, sarkari jagir, e-GP tenders Nepal, NEPSE IPO news, MeroShare IPO, SEBON approvals, नेपाली सरकारी सूचना प्रश्नोत्तर',
   },

@@ -16,19 +16,21 @@ import {
   describeSelectedDay,
   describeSelectedDayParts,
   fetchNepaliMonth,
-  fetchNepaliToday,
   formatAdDate,
   formatAdMonthRange,
+  formatTithi,
+  formatTithiNe,
   googleSearchForHoliday,
   holidayNames,
   isNavigableBsMonth,
+  loadCalendarToday,
   shiftBsMonth,
   toNepaliDigits,
   type BsMonth,
   type CalendarDate,
   type NepaliCalendarCell,
   type NepaliMonthCalendar,
-  type NepaliToday,
+  type CalendarToday,
 } from '../nepali-calendar';
 
 const CalendarTools = lazy(() => import('./CalendarTools'));
@@ -45,8 +47,8 @@ const WEEKDAY_HEADERS = [
 
 /**
  * "Today in Nepal" bar in the top bar, expanding into the BS month
- * calendar (src/nepali-calendar.ts, backed by the owner's Nepali Calendar
- * API). Collapsed it answers "what day is it in Nepal today" at a glance —
+ * calendar (src/nepali-calendar.ts, backed by the nepali-calendar-api
+ * package). Collapsed it answers "what day is it in Nepal today" at a glance —
  * weekday + BS date, Nepali date, and the AD equivalent — without opening
  * anything; expanded it shows the month grid with Saturdays and holidays
  * marked and a detail line for the selected day. All fetching is
@@ -86,7 +88,7 @@ function NepaliCalendarInner({ standalone }: { standalone: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const open = standalone || expanded;
   const MonthHeading = standalone ? 'h1' : 'h2';
-  const [today, setToday] = useState<NepaliToday | null>(null);
+  const [today, setToday] = useState<CalendarToday | null>(null);
   const [todayState, setTodayState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [view, setView] = useState<BsMonth | null>(null);
   const [months, setMonths] = useState<Readonly<Record<string, NepaliMonthCalendar>>>({});
@@ -103,11 +105,23 @@ function NepaliCalendarInner({ standalone }: { standalone: boolean }) {
   );
   const monthsRef = useRef<Readonly<Record<string, NepaliMonthCalendar>>>({});
   const inFlightMonthsRef = useRef<Set<string>>(new Set());
-  const todayRef = useRef<NepaliToday | null>(null);
+  const todayRef = useRef<CalendarToday | null>(null);
+  const calendarRef = useRef<HTMLElement>(null);
   const barRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const dayRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const pendingSelectionRef = useRef<PendingSelection | null>(null);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const dismissOutside = (event: MouseEvent) => {
+      if (event.target instanceof Node && !calendarRef.current?.contains(event.target)) {
+        setExpanded(false);
+      }
+    };
+    document.addEventListener('click', dismissOutside, true);
+    return () => document.removeEventListener('click', dismissOutside, true);
+  }, [expanded]);
 
   const loadMonth = useCallback(async (target: BsMonth) => {
     const key = bsMonthKey(target);
@@ -133,20 +147,21 @@ function NepaliCalendarInner({ standalone }: { standalone: boolean }) {
   const loadToday = useCallback(async (background = false) => {
     if (!background || !todayRef.current) setTodayState('loading');
     try {
-      const result = await fetchNepaliToday();
+      const result = await loadCalendarToday();
       // Seed the selection only on the first successful load: a background
       // refresh must not resurrect a selection the user has moved away from.
-      const isFirstLoad = todayRef.current === null;
+      const previous = todayRef.current;
       todayRef.current = result;
       setToday(result);
       setTodayState('ready');
+      if (standalone) void loadMonth(result.bsDate);
       setView((current) => current ?? { year: result.bsDate.year, month: result.bsDate.month });
-      if (isFirstLoad) setSelectedDate((current) => current ?? result);
+      if (!previous) setSelectedDate((current) => current ?? result);
     } catch {
       // A failed background refresh keeps the last known Nepal date.
       if (!todayRef.current) setTodayState('error');
     }
-  }, []);
+  }, [loadMonth, standalone]);
 
   useEffect(() => {
     void loadToday();
@@ -158,8 +173,13 @@ function NepaliCalendarInner({ standalone }: { standalone: boolean }) {
     const onVisible = () => {
       if (document.visibilityState === 'visible') void loadToday(true);
     };
+    const onOnline = () => void loadToday(true);
     document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', onOnline);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', onOnline);
+    };
   }, [loadToday]);
 
   useEffect(() => {
@@ -371,13 +391,7 @@ function NepaliCalendarInner({ standalone }: { standalone: boolean }) {
     }
   };
 
-  const barTitle =
-    todayState === 'loading'
-      ? 'Loading Nepal date…'
-      : todayState === 'error'
-        ? 'Nepali calendar unavailable'
-        : `${today!.weekdayEn} · ${today!.formattedEn}`;
-  const barSub = todayState === 'error' ? 'Check your connection, then retry.' : null;
+  const waitingForDate = todayState === 'loading' && !today;
   const isSwitchingMonth = viewMonthStatus === 'loading' && Boolean(displayCalendar);
   const adStart = displayedCells[0]?.ad ?? displayCalendar?.startsAd;
   const adEnd = displayedCells[displayedCells.length - 1]?.ad ?? displayCalendar?.endsAd;
@@ -391,6 +405,7 @@ function NepaliCalendarInner({ standalone }: { standalone: boolean }) {
 
   return (
     <section
+      ref={calendarRef}
       className="nepali-calendar"
       aria-label="Nepali calendar"
       onKeyDown={(event) => {
@@ -407,27 +422,32 @@ function NepaliCalendarInner({ standalone }: { standalone: boolean }) {
             ref={barRef}
             type="button"
             className="nepali-calendar-bar"
+            aria-label={waitingForDate ? 'Loading Nepal date…' : undefined}
             aria-expanded={open}
             aria-controls={open ? 'nepali-calendar-panel' : undefined}
+            onPointerEnter={() => { if (today) void loadMonth(today.bsDate); }}
+            onFocus={() => { if (today) void loadMonth(today.bsDate); }}
             onClick={handleToggleBar}
           >
             <span className="nepali-cal-bar-icon" aria-hidden="true">
-              {todayState === 'loading' ? (
-                <LoaderCircle className="ui-icon spin" aria-hidden="true" />
-              ) : (
-                <CalendarRange className="ui-icon" aria-hidden="true" />
-              )}
+              <CalendarRange className="ui-icon" />
             </span>
             <span className="nepali-cal-bar-texts" lang="en">
-              {todayState === 'ready' && today ? (
+              {waitingForDate ? (
+                <span
+                  aria-hidden="true"
+                  className="skeleton-line"
+                  style={{ width: '7.5em', maxWidth: '100%', animation: 'fadeIn 200ms ease-out 250ms backwards' }}
+                />
+              ) : todayState === 'error' ? (
+                <>
+                  <span className="nepali-cal-bar-title">Nepali calendar unavailable</span>
+                  <span className="nepali-cal-bar-sub">Check your connection, then retry.</span>
+                </>
+              ) : today && (
                 <span className="nepali-cal-bar-title">
                   {today.weekdayEn} · {today.bsDate.day} {today.bsDate.monthEn}
                 </span>
-              ) : (
-                <>
-                  <span className="nepali-cal-bar-title">{barTitle}</span>
-                  {barSub && <span className="nepali-cal-bar-sub">{barSub}</span>}
-                </>
               )}
             </span>
             <ChevronDown className="ui-icon nepali-cal-bar-chevron" aria-hidden="true" />
@@ -584,6 +604,7 @@ function NepaliCalendarInner({ standalone }: { standalone: boolean }) {
                           todayAd={today?.ad}
                           isToday={today?.bs === cell.bs}
                           isSelected={selectedBs === cell.bs}
+                          showTithi={standalone}
                           tabIndex={cell.bs === rovingBs ? 0 : -1}
                           buttonRef={(element) => {
                             if (element) dayRefs.current.set(cell.bs, element);
@@ -648,6 +669,17 @@ function NepaliCalendarInner({ standalone }: { standalone: boolean }) {
                     </>
                   )}
                 </span>
+                {selectedCell?.tithi && (
+                  <span
+                    className={`nepali-cal-detail-line${
+                      selectedCell.tithi.nameEn === 'Ausi' ? ' nepali-cal-detail-ausi' : ''
+                    }`}
+                  >
+                    {formatTithi(selectedCell.tithi)}
+                    <span aria-hidden="true">{' · '}</span>
+                    <span lang="ne">{formatTithiNe(selectedCell.tithi)}</span>
+                  </span>
+                )}
               </>
             )}
           </p>
@@ -702,6 +734,7 @@ function NepaliCalendarDay({
   todayAd,
   isToday,
   isSelected,
+  showTithi,
   tabIndex,
   buttonRef,
   onSelect,
@@ -710,12 +743,14 @@ function NepaliCalendarDay({
   todayAd?: string;
   isToday: boolean;
   isSelected: boolean;
+  showTithi: boolean;
   tabIndex: number;
   buttonRef: (element: HTMLButtonElement | null) => void;
   onSelect: (cell: NepaliCalendarCell) => void;
 }) {
   const ariaLabel = `${describeSelectedDay(cell, todayAd)}${isSelected ? ', selected' : ''}`;
   const adDay = Number(cell.ad.slice(8, 10));
+  const isAusi = cell.tithi?.nameEn === 'Ausi';
   return (
     <td>
       <button
@@ -726,7 +761,7 @@ function NepaliCalendarDay({
         tabIndex={tabIndex}
         className={`nepali-cal-day${cell.isSaturday ? ' is-saturday' : ''}${
           cell.holidays?.length ? ' has-holiday' : ''
-        }${isToday ? ' is-today' : ''}${isSelected ? ' is-selected' : ''}`}
+        }${isAusi ? ' is-ausi' : ''}${isToday ? ' is-today' : ''}${isSelected ? ' is-selected' : ''}`}
         aria-label={ariaLabel}
         aria-current={isToday ? 'date' : undefined}
         onClick={() => onSelect(cell)}
@@ -736,7 +771,14 @@ function NepaliCalendarDay({
           <span className="nepali-cal-day-dot" aria-hidden="true" />
         ) : cell.isSaturday ? (
           <span className="nepali-cal-day-bar" aria-hidden="true" />
+        ) : isAusi ? (
+          <span className="nepali-cal-day-dot is-ausi" aria-hidden="true" />
         ) : null}
+        {showTithi && cell.tithi && (
+          <span className="nepali-cal-day-tithi" lang="ne" aria-hidden="true">
+            {cell.tithi.nameNe}
+          </span>
+        )}
         <span className="nepali-cal-day-ad" aria-hidden="true">{adDay}</span>
       </button>
     </td>

@@ -2,7 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [{ "source": "/", "destination": "/news", "permanent": false }],
   "rewrites": [
+    { "source": "/tools", "destination": "/tools.html" },
+    { "source": "/tools/", "destination": "/tools.html" },
     { "source": "/faq", "destination": "/faq.html" },
+    { "source": "/faq/", "destination": "/faq.html" },
     { "source": "/calendar", "destination": "/calendar.html" },
     { "source": "/calendar/", "destination": "/calendar.html" },
     { "source": "/calander", "destination": "/calendar.html" },

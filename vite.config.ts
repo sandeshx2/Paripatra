@@ -1,5 +1,5 @@
 import { defineConfig, loadEnv } from 'vite';
-import type { Plugin } from 'vite';
+import type { Connect, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -189,7 +189,7 @@ function pwaServiceWorker(): Plugin {
           .sort()
           .map((fileName) => `/${fileName}`);
         const revision = createHash('sha256').update(template).update(JSON.stringify(buildAssets));
-        for (const name of ['index.html', 'faq.html']) {
+        for (const name of ['index.html', 'faq.html', 'tools.html']) {
           const page = bundle[name];
           if (page?.type === 'asset') revision.update(page.source);
         }
@@ -219,8 +219,10 @@ function pwaServiceWorker(): Plugin {
  * (/faq -> /faq.html), so crawlers and visitors see one canonical URL.
  */
 function faqCleanRoute(): Plugin {
-  const isFaqRequest = (url: string | undefined) =>
-    new URL(url || '/', 'http://localhost').pathname === '/faq';
+  const isFaqRequest = (url: string | undefined) => {
+    const pathname = new URL(url || '/', 'http://localhost').pathname;
+    return pathname === '/faq' || pathname === '/faq/';
+  };
   return {
     name: 'faq-clean-route',
     configureServer(server) {
@@ -280,8 +282,43 @@ function governmentUpdatesProxy(): Plugin {
   };
 }
 
+// Match Vercel's static 404 page before Vite falls back to the news shell.
+function createMissingPage(pagePath: URL, cache: boolean): Connect.NextHandleFunction {
+  let cachedPage: Buffer | undefined;
+  return (request, response, next) => {
+    if (request.method !== 'GET' && request.method !== 'HEAD') return next();
+    const url = new URL(request.url || '/', 'http://localhost');
+    const path = url.pathname;
+    if (path === '/tools' || path === '/tools/') {
+      url.pathname = '/tools.html';
+      request.url = url.pathname + url.search;
+      return next();
+    }
+    if (!request.headers.accept?.includes('text/html') ||
+        /^\/(?:news|calendar|calander|reports|faq)?\/?$/.test(path) ||
+        /^\/(?:api|src|assets|@vite)\//.test(path) ||
+        /^\/(?:index|faq|tools|calendar|reports|ipo|loksewa|tender|feed-frame|offline|404)\.html$/.test(path) ||
+        /\.[a-z0-9]+$/i.test(path) && !path.endsWith('.html')) return next();
+    const body = cache ? (cachedPage ??= readFileSync(pagePath)) : readFileSync(pagePath);
+    response.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+    response.end(request.method === 'HEAD' ? undefined : body);
+  };
+}
+
+function notFoundPage(): Plugin {
+  return {
+    name: 'not-found-page',
+    configureServer(server) {
+      server.middlewares.use(createMissingPage(new URL('./public/404.html', import.meta.url), false));
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(createMissingPage(new URL('./dist/404.html', import.meta.url), true));
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), publicationFiles(), seoDiscoveryFiles(), pwaServiceWorker(), faqCleanRoute(), governmentUpdatesProxy()],
+  plugins: [react(), publicationFiles(), seoDiscoveryFiles(), pwaServiceWorker(), faqCleanRoute(), notFoundPage(), governmentUpdatesProxy()],
   server: { proxy: { '/api/price-watcher': 'http://127.0.0.1:4179' } },
   build: {
     minify: 'terser',
@@ -290,6 +327,7 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         feedFrame: fileURLToPath(new URL('./feed-frame.html', import.meta.url)),
+        tools: fileURLToPath(new URL('./tools.html', import.meta.url)),
         faq: fileURLToPath(new URL('./faq.html', import.meta.url)),
       },
     },

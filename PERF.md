@@ -163,6 +163,38 @@ The new Reports and chart chunks account for 2,518 B and 7,165 B respectively. T
 
 The browser and in-memory publication caches each use a five-minute window. A mounted view keeps its current rows until the reader leaves it. The worker keeps the last public snapshots for offline use and limits fallback on server errors to one day. Report documents bypass worker storage. To reproduce the offline check, visit `/reports`, let the worker activate, stop the preview server, clear the HTTP cache while retaining Cache Storage, and reload. The directory response should have `X-Paripatra-Snapshot: 1`.
 
+## Local calendar package, static pages, and 404 image · 2026-12-29
+
+Measured on Linux x64, Node 26.15.1, with `vite build` and `collectAssetMetrics()` (`gzipSync`). Switching the calendar from the remote API (`calender.sandeshx2.com`, previously ~64 ms `/v1/today` and ~70 ms month grid) to the bundled `nepali-calendar-api` package adds one dynamic chunk (`package-*.js`, 64,359 B raw / 11,416 B gzip), precached by the service worker for offline use.
+
+| Metric | Saved baseline (`48589d1`) | Working tree before fixes | After fixes |
+| --- | ---: | ---: | ---: |
+| Production JavaScript (all, gzip) | 106,474 B | 117,890 B | 117,949 B |
+| Production JavaScript (main entry, gzip) | 91,294 B | 91,286 B | 91,343 B |
+| Production JavaScript (feed frame, gzip) | 2,002 B | 2,002 B | 2,002 B |
+| Production CSS (all, gzip) | 8,144 B | 8,292 B | 8,292 B |
+| `public/404-himalaya.webp` | — | 143,228 B (1920×600 RGBA) | 56,182 B (1280×400 RGBA) |
+
+`main-*.js` grew +57 B gzip from the correctness fixes (`meta[name="theme-color"]` sync on manual toggle, `/reports/` trailing-slash recovery, and pointer/focus month warming). Total CSS stayed flat at 8,292 B gzip (0 B change from the 36px `Tools` tap target).
+
+Cold subprocess benchmark (7 fresh Node 26.15.1 processes per case, median):
+
+| Path | Import | Work | Total |
+| --- | ---: | ---: | ---: |
+| `todayInNepal()` + eager `monthCalendar()` (before) | 4.107 ms | 6.863 ms | 11.031 ms |
+| `todayInNepal()` only on closed News bar (after) | 4.767 ms | 0.367 ms | 5.114 ms |
+
+Warm repeated `monthCalendar()` calls measured 0.0189 ms median (0.1373 ms p95, n=100).
+
+| Idea | Baseline → Result | Verdict | Why |
+| --- | --- | --- | --- |
+| Resize/re-encode `404-himalaya.webp` to 1280×400 clean-alpha WebP q82 | 143,228 → 56,182 B (−60.8%) | kept | Container max width is 38rem (608px; 1,216px at 2× DPR). Clearing hidden RGB=9 under `alpha=0` raised PSNR from 40.24 dB to 40.71 dB. |
+| Re-encode `404-himalaya.webp` lossless at 1280×400 / 1920×600 | 143,228 → 162,590 / 341,434 B | reverted | Larger than the source file. |
+| Defer `loadMonth()` on closed News calendar bar to `onPointerEnter`/`onFocus`/open | 6.863 → 0.367 ms cold work (11.031 → 5.114 ms total) | kept | Avoids holiday-table parsing and two extra React state updates on News mount; still warms before click. Dropped redundant `online` recompute on static local data. |
+| Split `tithi-data.js` out of `nepali-calendar-api` | Not applied | deferred | `nepali-calendar-api` is an external release tarball; `todayInNepal()` returns `tithi` unconditionally. Needs upstream package change to separate tithi data. |
+
+`PERF-SCORES.md` (gitignored) was rebaselined to accept the intentional offline calendar chunk (+11.4 KiB gzip, inside the 120 KiB total JS cap) and calendar tithi/Ausi/view-transition CSS (+148 B gzip, inside the 8.5 KiB CSS cap).
+
 ## Reproduce
 
 ```sh

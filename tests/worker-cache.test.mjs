@@ -7,9 +7,8 @@ const source = await readFile(new URL('../dist/sw.js', import.meta.url), 'utf8')
 const origin = 'https://paripatra.test';
 const key = request => new URL(request.url ?? request, origin).href;
 
-function worker() {
+function worker(stores = new Map()) {
   const handlers = {};
-  const stores = new Map();
   const caches = {
     async keys() { return [...stores.keys()]; },
     async delete(name) { return stores.delete(name); },
@@ -78,9 +77,43 @@ test('worker installs a versioned shell without accumulating URLs or deleting un
   assert.equal(shell.size, size);
   env.fetch = offline;
   assert.equal(await (await get('/?sort=latest', { mode: 'navigate' })).text(), '/news');
-  assert.equal(await (await get('/faq', { mode: 'navigate' })).text(), '/faq.html');
+  for (const path of ['/faq', '/faq/', '/faq.html']) {
+    assert.equal(await (await get(path, { mode: 'navigate' })).text(), '/faq.html');
+  }
+  for (const path of ['/tools', '/tools/', '/tools.html']) {
+    assert.equal(await (await get(path, { mode: 'navigate' })).text(), '/tools.html');
+  }
   assert.equal(await get('/api/pdf?file=big'), undefined);
   assert.equal(await get('/unrelated'), undefined);
+});
+
+test('open apps can load the previous Reports chunk after an update, even after worker restart', async () => {
+  const { dispatch, env, stores } = worker();
+  const oldName = 'paripatra-v5-static-0000000000000001';
+  const previousName = 'paripatra-v5-static-0000000000000002';
+  const chunk = '/assets/ReportsSection-previous.js';
+  const oldest = await env.caches.open(oldName);
+  await oldest.put('/news', new Response('oldest HTML'));
+  const previous = await env.caches.open(previousName);
+  await previous.put(chunk, new Response('previous reports'));
+  await previous.put('/news', new Response('old HTML'));
+  await previous.put('/data/reports.json', new Response('old data'));
+  await env.caches.open('paripatra-v5-static-incomplete');
+  await dispatch('install');
+  await dispatch('activate');
+  assert.ok(!stores.has(oldName));
+  assert.ok(!stores.has('paripatra-v5-static-incomplete'));
+  assert.ok(stores.has(previousName));
+
+  // Restart with only Cache Storage persisted.
+  const restarted = worker(stores);
+  const { get } = restarted;
+  assert.equal(await (await get(chunk)).text(), 'previous reports');
+  assert.equal(await (await get('/news', { mode: 'navigate' })).text(), '/news');
+  await assert.rejects(get('/data/reports.json'), /offline/);
+  assert.equal(await get(chunk + '?preview'), undefined);
+  restarted.env.fetch = () => new Response('network');
+  assert.equal(await (await get('/assets/ReportsSection-unknown.js')).text(), 'network');
 });
 
 test('worker serves recent headlines on 5xx, respects explicit errors and ignores non-cacheable responses', async () => {

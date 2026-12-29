@@ -1,15 +1,21 @@
-import { withFeedRequestTimeout } from './feed-request';
-
-// Client for the Nepali Calendar API (https://github.com/sandeshx2/nepali-calendar-api):
+// Adapter over the local nepali-calendar-api package (v1.0.0):
 // BS <-> AD conversion, BS month calendars with holidays, and today in
-// Asia/Kathmandu. The custom domain fronts the same Cloudflare Worker as
-// the workers.dev URL and is served over both IPv4 and IPv6; the API sends
-// `access-control-allow-origin: *`, so the browser calls it directly (the
-// service worker ignores cross-origin requests). Calendar responses are
-// immutable for a day and /v1/today for a minute on the API side, so the
-// browser HTTP cache does most of the repeat-fetch work.
-export const NEPALI_CALENDAR_API_BASE = 'https://calender.sandeshx2.com';
-export const NEPALI_CALENDAR_TIMEOUT_MS = 8_000;
+// Asia/Kathmandu. Loaded dynamically so the main bundle stays within its
+// gzip budget; Vite emits a content-hashed chunk precached by the service
+// worker for instant offline calendar lookups with no external API calls.
+type NepaliCalendarPackage = typeof import('nepali-calendar-api');
+
+let calendarPackagePromise: Promise<NepaliCalendarPackage> | null = null;
+
+export function loadCalendarPackage(): Promise<NepaliCalendarPackage> {
+  if (!calendarPackagePromise) {
+    calendarPackagePromise = import('nepali-calendar-api').catch((error) => {
+      calendarPackagePromise = null;
+      throw error;
+    });
+  }
+  return calendarPackagePromise;
+}
 
 export const BS_MONTHS_EN = [
   'Baishakh', 'Jestha', 'Ashadh', 'Shrawan', 'Bhadra', 'Ashwin',
@@ -67,8 +73,17 @@ export interface CalendarDate {
   ad: string;
 }
 
+export interface NepaliTithi {
+  number: number; // 1-15
+  nameEn: string;
+  nameNe: string;
+  pakshaEn: string;
+  pakshaNe: string;
+}
+
 export interface NepaliToday extends CalendarDate {
   bsDate: { year: number; month: number; day: number; monthEn: string; monthNe: string };
+  tithi?: NepaliTithi;
   weekday: number; // 0 = Sunday
   weekdayEn: string;
   weekdayNe: string;
@@ -84,6 +99,7 @@ export interface NepaliCalendarCell extends CalendarDate {
   day: number;
   isSaturday: boolean;
   holidays?: string[];
+  tithi?: NepaliTithi;
 }
 
 export interface NepaliMonthCalendar {
@@ -240,13 +256,24 @@ export function describeSelectedDayParts(
   };
 }
 
+export function formatTithi(tithi: NepaliTithi): string {
+  if (tithi.nameEn === 'Purnima' || tithi.nameEn === 'Ausi') return tithi.nameEn;
+  return `${tithi.pakshaEn} ${tithi.nameEn}`;
+}
+
+export function formatTithiNe(tithi: NepaliTithi): string {
+  if (tithi.nameEn === 'Purnima' || tithi.nameEn === 'Ausi') return tithi.nameNe;
+  return `${tithi.pakshaNe} ${tithi.nameNe}`;
+}
+
 export function describeSelectedDay(
-  cell: Pick<NepaliCalendarCell, 'bs' | 'ad' | 'holidays' | 'isSaturday'>,
+  cell: Pick<NepaliCalendarCell, 'bs' | 'ad' | 'holidays' | 'isSaturday' | 'tithi'>,
   todayAd?: string,
 ): string {
   const parts = describeSelectedDayParts(cell, todayAd);
+  const tithiText = cell.tithi ? ` · ${formatTithi(cell.tithi)}` : '';
   const relativeText = parts.relative ? ` | ${parts.relative}` : '';
-  return `${parts.main} · ${parts.dayType}${relativeText}`;
+  return `${parts.main} · ${parts.dayType}${tithiText}${relativeText}`;
 }
 
 export function holidayNames(
@@ -269,94 +296,25 @@ export function dayTypeLabel(
   return cell.isSaturday ? 'Saturday holiday' : 'Working day';
 }
 
-export async function fetchCalendarJson<T>(path: string, isValid: (data: unknown) => boolean): Promise<T> {
-  return withFeedRequestTimeout(async (signal) => {
-    const response = await fetch(`${NEPALI_CALENDAR_API_BASE}${path}`, {
-      signal,
-      headers: { Accept: 'application/json' },
-    });
-    if (response.status === 400) throw new RangeError('This date does not exist in the selected calendar.');
-    if (!response.ok) {
-      throw new Error(`Nepali calendar API responded ${response.status} for ${path}`);
+export type CalendarToday = Pick<NepaliToday, 'ad' | 'bs' | 'bsDate' | 'weekdayEn'>;
+
+export async function fetchNepaliToday(): Promise<NepaliToday> {
+  const { todayInNepal } = await loadCalendarPackage();
+  return todayInNepal();
+}
+
+export function loadCalendarToday(): Promise<CalendarToday> {
+  return fetchNepaliToday();
+}
+
+export async function fetchNepaliMonth(year: number, month: number): Promise<NepaliMonthCalendar> {
+  const { ApiError, monthCalendar } = await loadCalendarPackage();
+  try {
+    return monthCalendar(year, month);
+  } catch (cause) {
+    if (cause instanceof ApiError) {
+      throw new RangeError(cause.message);
     }
-    const data: unknown = await response.json();
-    if (!isValid(data)) {
-      throw new Error(`Unexpected Nepali calendar API response for ${path}`);
-    }
-    return data as T;
-  }, NEPALI_CALENDAR_TIMEOUT_MS);
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isValidCalendarCell(value: unknown, year: number, month: number): boolean {
-  if (value === null) return true;
-  if (!isRecord(value)) return false;
-  const bsDay = typeof value.bs === 'string' ? Number(value.bs.split('-')[2]) : Number.NaN;
-  return (
-    Number.isInteger(value.day) &&
-    (value.day as number) >= 1 &&
-    (value.day as number) <= 32 &&
-    isValidBsDateString(value.bs) &&
-    (value.bs as string).startsWith(`${year}-${String(month).padStart(2, '0')}-`) &&
-    bsDay === value.day &&
-    isValidAdDateString(value.ad) &&
-    typeof value.isSaturday === 'boolean' &&
-    (value.holidays === undefined ||
-      (Array.isArray(value.holidays) &&
-        value.holidays.every((holiday) => typeof holiday === 'string')))
-  );
-}
-
-export function fetchNepaliToday(): Promise<NepaliToday> {
-  return fetchCalendarJson<NepaliToday>('/v1/today', (data) => {
-    if (!isRecord(data)) return false;
-    const candidate = data as Partial<NepaliToday>;
-    const bsDate = candidate.bsDate;
-    return (
-      isValidBsDateString(candidate.bs) &&
-      candidate.bs ===
-        `${bsDate?.year}-${String(bsDate?.month).padStart(2, '0')}-${String(bsDate?.day).padStart(2, '0')}` &&
-      isValidAdDateString(candidate.ad) &&
-      typeof candidate.weekdayEn === 'string' &&
-      typeof candidate.weekdayNe === 'string' &&
-      typeof candidate.formattedEn === 'string' &&
-      typeof candidate.formattedNe === 'string' &&
-      typeof candidate.isSaturday === 'boolean' &&
-      isRecord(bsDate) &&
-      Number.isInteger(bsDate.year) &&
-      Number.isInteger(bsDate.month) &&
-      (bsDate.month as number) >= 1 &&
-      (bsDate.month as number) <= 12 &&
-      Number.isInteger(bsDate.day) &&
-      (bsDate.day as number) >= 1 &&
-      (bsDate.day as number) <= 32 &&
-      typeof bsDate.monthEn === 'string' &&
-      typeof bsDate.monthNe === 'string'
-    );
-  });
-}
-
-export function fetchNepaliMonth(year: number, month: number): Promise<NepaliMonthCalendar> {
-  return fetchCalendarJson<NepaliMonthCalendar>(`/v1/calendars/${year}/${month}`, (data) => {
-    if (!isRecord(data)) return false;
-    const candidate = data as Partial<NepaliMonthCalendar>;
-    return (
-      candidate.bsYear === year &&
-      candidate.bsMonth === month &&
-      typeof candidate.monthEn === 'string' &&
-      typeof candidate.monthNe === 'string' &&
-      typeof candidate.isProvisional === 'boolean' &&
-      Array.isArray(candidate.weeks) &&
-      candidate.weeks.length > 0 &&
-      candidate.weeks.every(
-        (week) =>
-          Array.isArray(week) &&
-          week.length === 7 &&
-          week.every((cell) => isValidCalendarCell(cell, year, month)),
-      )
-    );
-  });
+    throw cause;
+  }
 }

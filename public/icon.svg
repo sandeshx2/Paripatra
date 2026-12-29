@@ -14,7 +14,7 @@
       stroke-miterlimit: 10;
     }
   </style>
-  <g transform="translate(5 5) scale(0.9)">
+  <g transform="translate(14 14) scale(0.72)">
     <path class="mark" d="M28 18H69L83 41 69 64H46L34 85" />
     <path class="mark" d="M21 31H62L68 41 62 51H38L19 84" />
   </g>

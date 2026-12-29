@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#F7F9FB" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)" />
-    <title>Paripatra FAQ | Finding and reading notices</title>
+    <title>Paripatra FAQ | Notices, reports and the Nepali calendar</title>
     <meta
       name="description"
-      content="Find older notices on Paripatra, check deadlines at the source, open PDF attachments, read notices in English and install the app."
+      content="Learn how to search notices, open PDFs, check report sources, convert Nepali dates and use Paripatra offline."
     />
     <meta name="author" content="Paripatra" />
     <meta
@@ -22,10 +22,10 @@
     <meta property="og:site_name" content="Paripatra" />
     <meta property="og:locale" content="ne_NP" />
     <meta property="og:locale:alternate" content="en_US" />
-    <meta property="og:title" content="Paripatra FAQ | Finding and reading notices" />
+    <meta property="og:title" content="Paripatra FAQ | Notices, reports and the Nepali calendar" />
     <meta
       property="og:description"
-      content="Find older notices on Paripatra, check deadlines at the source, open PDF attachments, read notices in English and install the app."
+      content="Learn how to search notices, open PDFs, check report sources, convert Nepali dates and use Paripatra offline."
     />
     <meta property="og:url" content="%SITE_URL%/faq" />
     <meta property="og:image" content="%SITE_URL%/og-image.png" />
@@ -39,10 +39,10 @@
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Paripatra FAQ | Finding and reading notices" />
+    <meta name="twitter:title" content="Paripatra FAQ | Notices, reports and the Nepali calendar" />
     <meta
       name="twitter:description"
-      content="Find older notices on Paripatra, check deadlines at the source, open PDF attachments, read notices in English and install the app."
+      content="Learn how to search notices, open PDFs, check report sources, convert Nepali dates and use Paripatra offline."
     />
     <meta name="twitter:image" content="%SITE_URL%/og-image.png" />
     <meta
@@ -84,7 +84,15 @@
             "name": "Why can’t I find an older notice?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Search covers the notices you’ve loaded for the selected topic. Clear your search, choose Load more headlines at the bottom of the feed, then search again."
+              "text": "In All, Government and Tenders, search checks official notices beyond the headlines on screen. In Loksewa and IPO, it only checks items you’ve loaded. Clear your search, choose Load more headlines at the bottom of the feed, then search again."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How are trending headlines ranked?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Trending puts the most liked notices first. If two notices have the same number of likes, the newer one comes first. Choose Newest first to sort by publication date instead."
             }
           },
           {
@@ -92,7 +100,7 @@
             "name": "Where can I read the full notice?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Open a headline and choose Read original source to check deadlines and requirements. If you see View PDF, you can read the attachment here. Use Open original PDF if the preview fails."
+              "text": "Open a headline and choose Read original source to check deadlines and requirements. If you see View PDF, you can read the attachment here. If the preview fails, choose Open original PDF or the download button."
             }
           },
           {
@@ -105,10 +113,34 @@
           },
           {
             "@type": "Question",
+            "name": "Where can I find reports and check statistics?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Open Reports and search by title, publisher or year. For charts and figures, choose Statistics. The numbered PDF link below each entry opens the source report at the relevant page."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I convert a Nepali date or check holidays?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Open the Nepali calendar. In Date converter, choose BS → AD or AD → BS, enter the date and select Convert. To check holidays, select a month and look for its holiday list."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "How do I install Paripatra?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Open the news feed and choose Install app if you see it. On an iPhone or iPad, open the feed in Safari, tap Share and choose Add to Home Screen."
+              "text": "Open the news feed and choose Install app if you see it. On an iPhone or iPad, open the feed in Safari, tap Share and choose Add to Home Screen, then tap Add."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What can I read offline?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "After your first visit, the Nepali calendar, holidays and BS/AD converter work offline. Your browser can also save recent headlines, the report directory and statistics. You need a connection for new notices, original sources and PDF attachments."
             }
           }
         ]
@@ -116,7 +148,17 @@
     </script>
 
     <style>
+      @media (forced-colors: none) {
+        :root { --scroll-thumb: light-dark(#898d94, #77777c); }
+        @supports not selector(::-webkit-scrollbar) {
+          * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 8px; }
+        ::-webkit-scrollbar-thumb:hover { background: light-dark(#60646b, #a3a3a8); }
+      }
       :root {
+        color-scheme: light;
         --primary: #7B001F;
         --surface: #F7F9FB;
         --on-surface: #191C1E;
@@ -231,8 +273,19 @@
         <section class="faq-item">
           <h2>Why can’t I find an older notice?</h2>
           <p>
-            Search covers the notices you’ve loaded for the selected topic. Clear your search,
-            choose <strong>Load more headlines</strong> at the bottom of the feed, then search again.
+            In <strong>All</strong>, <strong>Government</strong> and <strong>Tenders</strong>, search
+            checks official notices beyond the headlines on screen. In <strong>Loksewa</strong>
+            and <strong>IPO</strong>, it only checks items you’ve loaded. Clear your search, choose
+            <strong>Load more headlines</strong> at the bottom of the feed, then search again.
+          </p>
+        </section>
+
+        <section class="faq-item">
+          <h2>How are trending headlines ranked?</h2>
+          <p>
+            <strong>Trending</strong> puts the most liked notices first. If two notices have the
+            same number of likes, the newer one comes first. Choose
+            <a href="/news?sort=latest">Newest first</a> to sort by publication date instead.
           </p>
         </section>
 
@@ -241,7 +294,7 @@
           <p>
             Open a headline and choose <strong>Read original source</strong> to check deadlines and
             requirements. If you see <strong>View PDF</strong>, you can read the attachment here.
-            Use <strong>Open original PDF</strong> if the preview fails.
+            If the preview fails, choose <strong>Open original PDF</strong> or the download button.
           </p>
         </section>
 
@@ -254,11 +307,39 @@
         </section>
 
         <section class="faq-item">
+          <h2>Where can I find reports and check statistics?</h2>
+          <p>
+            Open <a href="/reports">Reports</a> and search by title, publisher or year.
+            For charts and figures, choose <strong>Statistics</strong>. The numbered PDF link
+            below each entry opens the source report at the relevant page.
+          </p>
+        </section>
+
+        <section class="faq-item">
+          <h2>How do I convert a Nepali date or check holidays?</h2>
+          <p>
+            Open the <a href="/calendar">Nepali calendar</a>. In <strong>Date converter</strong>,
+            choose <strong>BS → AD</strong> or <strong>AD → BS</strong>, enter the date and select
+            <strong>Convert</strong>. To check holidays, select a month and look for its holiday list.
+          </p>
+        </section>
+
+        <section class="faq-item">
           <h2>How do I install Paripatra?</h2>
           <p>
             Open the <a href="/news">news feed</a> and choose <strong>Install app</strong> if you see it.
             On an iPhone or iPad, open the feed in Safari, tap <strong>Share</strong> and choose
-            <strong>Add to Home Screen</strong>.
+            <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.
+          </p>
+        </section>
+
+        <section class="faq-item">
+          <h2>What can I read offline?</h2>
+          <p>
+            After your first visit, the Nepali calendar, holidays and BS/AD converter work
+            offline. Your browser can also save recent
+            headlines, the report directory and statistics. You need a connection for new notices,
+            original sources and PDF attachments.
           </p>
         </section>
       </main>

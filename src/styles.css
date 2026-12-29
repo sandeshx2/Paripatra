@@ -2,6 +2,7 @@
   --primary: #7B001F;
   --rc-up: #00695c;
   --cal-holiday: #C81E1E;
+  --cal-ausi: #1D4ED8;
   --on-primary: #FFFFFF;
   --secondary-container: #DCE1FF;
   --on-secondary-container: #1D3989;
@@ -55,6 +56,7 @@ html[data-theme='dark'] {
   --rc-up: #63ddc1;
   --brand-mark: #FFF;
   --cal-holiday: #FF5252;
+  --cal-ausi: #60A5FA;
   --on-primary: #680019;
   --secondary-container: #264191;
   --on-secondary-container: #DCE1FF;
@@ -129,8 +131,8 @@ button {
   cursor: pointer;
 }
 
-/* Disclosure controls including dialogs use the arrow. Options and direct actions keep the hand. */
-button:is([aria-haspopup], [aria-expanded], [role='combobox']),
+/* Disclosure controls and dropdown options use the arrow. */
+button:is([aria-haspopup], [aria-expanded], [role='combobox'], [role='option']),
 summary {
   cursor: default;
 }
@@ -370,6 +372,11 @@ a.story-action-link:hover {
   max-width: 100%;
 }
 
+.topbar-utilities > .story-action-link {
+  min-height: 36px;
+  padding: 0 8px;
+}
+
 /* Floating panels */
 .feed-options,
 .nepali-calendar-panel {
@@ -434,7 +441,7 @@ a.story-action-link:hover {
 }
 
 .install-app-btn .ui-icon {
-  font-size: 16px;
+  font-size: 14px;
 }
 
 .install-ios-backdrop {
@@ -808,6 +815,7 @@ a.story-action-link:hover {
 
 .nepali-cal-bar-title {
   overflow: hidden;
+  animation: panelIn var(--ease-enter) both;
   font-size: 13px;
   line-height: 17px;
   font-weight: 500;
@@ -847,6 +855,7 @@ a.story-action-link:hover {
 .nepali-calendar-panel {
   width: min(340px, calc(100vw - 40px));
   padding: 12px;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 12%), 0 16px 40px rgb(0 0 0 / 24%);
 }
 
 html:has(.calendar-page) {
@@ -927,12 +936,12 @@ html:has(.calendar-page) {
 }
 
 .calendar-page .nepali-cal-day {
-  height: clamp(46px, 11vw, 56px);
+  height: clamp(52px, 13vw, 64px);
   font-size: 16px;
 }
 
 .calendar-page .nepali-cal-grid-wrap {
-  min-height: calc(38px + 6 * clamp(46px, 11vw, 56px));
+  min-height: calc(38px + 6 * clamp(52px, 13vw, 64px));
 }
 
 .calendar-page .nepali-cal-day-ad {
@@ -948,7 +957,7 @@ html:has(.calendar-page) {
 }
 
 .calendar-page .nepali-cal-detail {
-  min-height: calc(2lh + var(--gutter-sm) + 1px);
+  min-height: calc(3lh + var(--gutter-sm) + 1px);
 }
 
 .nepali-calendar-panel::after {
@@ -1202,17 +1211,29 @@ html:has(.calendar-page) {
     color var(--ease-state);
 }
 
-.nepali-cal-day-ad {
-  position: absolute;
-  top: 2px;
-  right: 3px;
+.nepali-cal-day-ad,
+.nepali-cal-day-tithi {
   font-size: 9px;
   line-height: 10px;
   font-weight: 400;
   color: var(--on-surface-variant);
 }
 
-.nepali-cal-day.is-today .nepali-cal-day-ad {
+.nepali-cal-day-ad {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+}
+
+.nepali-cal-day-tithi {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nepali-cal-day.is-today .nepali-cal-day-ad,
+.nepali-cal-day.is-today .nepali-cal-day-tithi {
   color: currentColor;
   opacity: 0.82;
 }
@@ -1226,11 +1247,25 @@ html:has(.calendar-page) {
   color: var(--cal-holiday);
 }
 
+.nepali-cal-day.is-ausi:not(.is-saturday, .has-holiday, .is-today),
+.nepali-cal-day.is-ausi:not(.is-today) .nepali-cal-day-tithi,
+.nepali-cal-detail-ausi {
+  color: var(--cal-ausi);
+}
+
+.nepali-cal-day.is-today .nepali-cal-day-dot.is-ausi {
+  background-color: currentColor;
+}
+
 .nepali-cal-day-dot {
   width: 3px;
   height: 3px;
   border-radius: var(--radius-full);
   background-color: currentColor;
+}
+
+.nepali-cal-day-dot.is-ausi {
+  background-color: var(--cal-ausi);
 }
 
 /* Non-colour cue for Saturdays (weekly holiday) when no named holiday
@@ -1270,9 +1305,13 @@ html:has(.calendar-page) {
   text-wrap: balance;
 }
 
+.nepali-cal-detail-holiday,
+.nepali-cal-detail-ausi {
+  font-weight: 600;
+}
+
 .nepali-cal-detail-holiday {
   color: var(--cal-holiday);
-  font-weight: 600;
 }
 
 .nepali-cal-detail-line {
@@ -1927,7 +1966,7 @@ button.story-action-link:hover {
   align-items: center;
   gap: var(--gutter-sm);
   border: 1px solid color-mix(in srgb, var(--on-surface) 14%, transparent);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-default);
   background-color: var(--action-bg);
   font-size: 14px;
   transition: background-color var(--ease-state), color var(--ease-state), transform var(--ease-state);
@@ -2074,6 +2113,11 @@ button.story-action-link:hover {
     opacity: 1;
     transform: translate3d(0, 0, 0);
   }
+}
+
+/* Let the page crossfade handle the palette change without separate hover fades. */
+:root:active-view-transition * {
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

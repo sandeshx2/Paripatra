@@ -35,6 +35,8 @@ Paripatra is installable like a native app — no app store needed:
 
 The installed app opens full-screen (standalone), gets home-screen/dock shortcuts for Top, IPO, Loksewa and Tenders, and keeps working offline: the app shell and last-seen headlines are cached by the service worker (`sw.template.js`, emitted as `/sw.js` at build time), with `public/offline.html` as the fallback page. Live feeds are network-first, so news still refreshes every few minutes when online.
 
+The Nepali calendar uses the bundled `nepali-calendar-api` package locally instead of calling an external API, so date conversion, month grids and holidays work instantaneously and offline once the app loads.
+
 ## Deploy
 
 Deploys to Vercel via GitHub Actions on push to `main`; set `VITE_SITE_URL` only for a custom domain (see `.env.example`).

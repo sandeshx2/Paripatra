@@ -7,6 +7,7 @@ import React, {
   useState,
 } from 'react';
 import { buildNewsUrl, parseRoute } from './routes';
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import {
   ArrowUp,
@@ -125,7 +126,23 @@ const TOPIC_META: Record<
   },
 };
 
-const ReportsSection = React.lazy(() => import('./components/ReportsSection'));
+const initialRoute = parseRoute(window.location);
+const ReportsSection = React.lazy(() =>
+  import('./components/ReportsSection').catch(() => {
+    // A long-lived installation can outlast the cached builds. Only reload
+    // on a tab switch, never on direct entry or after leaving Reports.
+    if (initialRoute.section !== 'reports' && /^\/reports\/?$/.test(location.pathname) && navigator.onLine) {
+      location.reload();
+    }
+    return {
+      default: () => (
+        <p role="alert">
+          Reports couldn’t load. <a className="story-action-link" href="/reports">Reload reports</a>
+        </p>
+      ),
+    };
+  }),
+);
 
 const SECTIONS: ReadonlyArray<readonly [AppSection, string]> = [
   ['news', 'News'],
@@ -351,7 +368,6 @@ function TopicFilterBar({ activeTopic, onSelectTopic }: TopicFilterBarProps) {
 }
 
 function App() {
-  const initialRoute = useMemo(() => parseRoute(window.location), []);
   const [activeSection, setActiveSection] = useState<AppSection>(initialRoute.section);
   // IPO has a dedicated feed URL. Keep the selected sort when switching back.
   const [activeSort, setActiveSort] = useState<FeedSort>(
@@ -409,16 +425,30 @@ function App() {
     }
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.classList.toggle('dark', theme === 'dark');
     document.documentElement.style.colorScheme = theme;
+    const color = theme === 'dark' ? '#131313' : '#F7F9FB';
+    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      meta.content = color;
+    }
     try {
       localStorage.setItem('nepal-updates-theme', theme);
     } catch {
       // Theme remains active for the current session.
     }
   }, [theme]);
+
+  function toggleTheme() {
+    const toggle = () => setTheme(current => current === 'dark' ? 'light' : 'dark');
+    if (prefersReducedMotion() || !document.startViewTransition) {
+      toggle();
+      return;
+    }
+    // Commit the palette and icon together before the browser captures the new view.
+    document.startViewTransition(() => flushSync(toggle));
+  }
 
   useEffect(() => {
     const updateScrollTop = () => setShowScrollTop(window.scrollY > 360);
@@ -1103,6 +1133,7 @@ function App() {
             </nav>
 
             <div className="topbar-utilities">
+              <a className="story-action-link" href="/tools">Tools</a>
               <InstallApp />
               <NepaliCalendar />
               <button
@@ -1110,7 +1141,7 @@ function App() {
                 className="icon-circle-btn"
                 aria-label={theme === 'dark' ? 'Toggle light reader mode' : 'Toggle dark reader mode'}
                 title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                onClick={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
+                onClick={toggleTheme}
               >
                 {theme === 'dark' ? (
                   <Sun className="ui-icon" aria-hidden="true" />

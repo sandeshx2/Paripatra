@@ -53,13 +53,16 @@ test('faq.html is a crawlable FAQ page at the clean /faq route', async () => {
   assert.match(faq, /href="\/news\?feed=ipo"/, 'links the IPO feed');
   assert.match(faq, /href="\/news\?department=Tender"/, 'links the tenders view');
 
+  assert.match(faq, /href="\/reports"/, 'links the report directory');
+  assert.match(faq, /href="\/calendar"/, 'links the Nepali calendar');
+
   // Keep search results in sync with the questions and answers readers see.
   const ldJson = faq.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(ldJson, 'FAQPage JSON-LD present');
   const schema = JSON.parse(ldJson[1]);
   assert.equal(schema['@type'], 'FAQPage');
   const sections = [...faq.matchAll(/<section class="faq-item">\s*<h2>([^<]+)<\/h2>\s*<p>([\s\S]+?)<\/p>/g)];
-  assert.equal(sections.length, 5);
+  assert.equal(sections.length, 9);
   assert.equal(schema.mainEntity.length, sections.length);
   for (const [index, question] of schema.mainEntity.entries()) {
     const [, heading, answer] = sections[index];
@@ -71,6 +74,8 @@ test('faq.html is a crawlable FAQ page at the clean /faq route', async () => {
   // Clean-route wiring: Vercel rewrite + Vite dev/preview input entry.
   const vercel = JSON.parse(await read('vercel.json'));
   assert.ok(vercel.rewrites.some(rule => rule.source === '/faq' && rule.destination === '/faq.html'));
+  assert.ok(vercel.rewrites.some(rule => rule.source === '/faq/' && rule.destination === '/faq.html'));
+  assert.match(faq, /color-scheme:\s*light;/, 'explicit light color-scheme for light-dark() scrollbars');
   const viteConfig = await read('vite.config.ts');
   assert.match(viteConfig, /faqCleanRoute/, 'dev/preview serve /faq locally');
   assert.match(viteConfig, /\.\/faq\.html/, 'faq.html is a Vite build entry');
@@ -293,10 +298,19 @@ test('feed rewrites serve matching HTML before JavaScript runs', async () => {
 
 test('calendar aliases and trailing slashes resolve to the same built page', async () => {
   const { rewrites } = JSON.parse(await read('vercel.json'));
-  for (const path of ['/calendar', '/calander', '/reports']) {
+  for (const path of ['/calendar', '/calander', '/reports', '/tools', '/faq']) {
     for (const suffix of ['', '/']) {
       const route = rewrites.find(rule => rule.source === path + suffix);
-      assert.equal(route?.destination, path === '/reports' ? '/reports.html' : '/calendar.html');
+      const expected = path === '/reports' ? '/reports.html' : path === '/tools' ? '/tools.html' : path === '/faq' ? '/faq.html' : '/calendar.html';
+      assert.equal(route?.destination, expected);
     }
   }
+  const tools = await read('tools.html');
+  assert.match(tools, /theme === 'dark' \|\| theme === 'light'/, 'tools.html ignores invalid stored theme values');
+  assert.match(tools, /aria-controls/, 'tools.html unit pickers reference their listbox');
+  assert.match(tools, /event\.key === 'Escape' && !list\.hidden/, 'tools.html ignores Escape when closed');
+  const notFound = await read('public/404.html');
+  assert.match(notFound, /src="\/404-himalaya\.webp" width="1280" height="400"/, '404 image dimensions match optimized asset');
+  const main = await read('src/main.tsx');
+  assert.match(main, /\/\^\\\/reports\\\/\?\$\/\.test\(location\.pathname\)/, 'Reports stale-chunk recovery handles trailing slash');
 });

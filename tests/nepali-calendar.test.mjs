@@ -186,119 +186,53 @@ test('calendar navigation stays within the same bounds for buttons, keys and con
   assert.equal(api.isNavigableBsMonth({ year: 2082, month: 12 }, provisionalToday), false);
 });
 
-test('API client hits /v1/today and /v1/calendars and rejects HTTP failures', async () => {
-  const originalFetch = globalThis.fetch;
-  const calls = [];
-  try {
-    globalThis.fetch = async (url) => {
-      calls.push(String(url));
-      if (String(url).endsWith('/v1/today')) {
-        return {
-          ok: true,
-          json: async () => ({
-            bs: '2083-08-27',
-            bsDate: { year: 2083, month: 8, day: 27, monthEn: 'Mangsir', monthNe: 'मङ्सिर' },
-            ad: '2026-12-13',
-            weekdayEn: 'Sunday',
-            weekdayNe: 'आइतबार',
-            formattedEn: '27 Mangsir 2083',
-            formattedNe: '२७ मङ्सिर २०८३',
-            isSaturday: false,
-          }),
-        };
-      }
-      return {
-        ok: true,
-        json: async () => ({
-          bsYear: 2083,
-          bsMonth: 8,
-          monthEn: 'Mangsir',
-          monthNe: 'मङ्सिर',
-          isProvisional: false,
-          weeks: [
-            [
-              null,
-              null,
-              { day: 1, bs: '2083-08-01', ad: '2026-11-17', isSaturday: false },
-              { day: 2, bs: '2083-08-02', ad: '2026-11-18', isSaturday: false },
-              { day: 3, bs: '2083-08-03', ad: '2026-11-19', isSaturday: false },
-              { day: 4, bs: '2083-08-04', ad: '2026-11-20', isSaturday: false },
-              { day: 5, bs: '2083-08-05', ad: '2026-11-21', isSaturday: true },
-            ],
-          ],
-        }),
-      };
-    };
+test('calendar package provides today and month grids without network requests', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => {
+    throw new Error('Unexpected network request');
+  });
 
-    const today = await api.fetchNepaliToday();
-    assert.equal(today.bs, '2083-08-27');
+  const today = await api.loadCalendarToday();
+  assert.equal(api.isValidBsDateString(today.bs), true);
+  assert.equal(api.isValidAdDateString(today.ad), true);
+  assert.equal(today.bsDate.year, Number(today.bs.slice(0, 4)));
+  assert.equal(today.bsDate.month, Number(today.bs.slice(5, 7)));
+  assert.equal(today.bsDate.day, Number(today.bs.slice(8, 10)));
+  assert.equal(typeof today.weekdayEn, 'string');
 
-    const month = await api.fetchNepaliMonth(2083, 8);
-    assert.equal(month.bsYear, 2083);
+  const mangsir = await api.fetchNepaliMonth(2083, 8);
+  assert.equal(mangsir.bsYear, 2083);
+  assert.equal(mangsir.bsMonth, 8);
+  assert.equal(mangsir.monthEn, 'Mangsir');
+  assert.equal(mangsir.isProvisional, false);
+  assert.ok(mangsir.weeks.every((week) => week.length === 7));
 
-    assert.deepEqual(calls, [
-      `${api.NEPALI_CALENDAR_API_BASE}/v1/today`,
-      `${api.NEPALI_CALENDAR_API_BASE}/v1/calendars/2083/8`,
-    ]);
+  const ashwin = await api.fetchNepaliMonth(2083, 6);
+  assert.equal(ashwin.bsMonth, 6);
+  assert.equal(ashwin.monthEn, 'Ashwin');
+  assert.equal(ashwin.daysInMonth, 31);
+  const lastDay = ashwin.weeks.flat().find((cell) => cell?.day === 31);
+  assert.equal(lastDay?.bs, '2083-06-31');
+  assert.ok(lastDay?.tithi?.nameEn);
+  assert.ok(lastDay?.tithi?.nameNe);
 
-    // A BS month containing day 31 in a Gregorian-short month validates.
-    globalThis.fetch = async () => ({
-      ok: true,
-      json: async () => ({
-        bsYear: 2083,
-        bsMonth: 6,
-        monthEn: 'Ashwin',
-        monthNe: 'असोज',
-        isProvisional: false,
-        weeks: [
-          [
-            null,
-            null,
-            null,
-            null,
-            { day: 1, bs: '2083-06-01', ad: '2026-09-17', isSaturday: false },
-            { day: 2, bs: '2083-06-02', ad: '2026-09-18', isSaturday: false },
-            { day: 3, bs: '2083-06-03', ad: '2026-09-19', isSaturday: true, holidays: ['Constitution Day'] },
-          ],
-          [
-            { day: 31, bs: '2083-06-31', ad: '2026-10-17', isSaturday: true, holidays: ['Phulpati'] },
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-          ],
-        ],
-      }),
-    });
-    const ashwin = await api.fetchNepaliMonth(2083, 6);
-    assert.equal(ashwin.bsMonth, 6);
+  // Lunar day (tithi) formatting omits redundant paksha for Purnima/Ausi.
+  const purnima = { number: 15, nameEn: 'Purnima', nameNe: 'पूर्णिमा', pakshaEn: 'Shukla', pakshaNe: 'शुक्ल' };
+  const ausi = { number: 15, nameEn: 'Ausi', nameNe: 'औँसी', pakshaEn: 'Krishna', pakshaNe: 'कृष्ण' };
+  const panchami = { number: 5, nameEn: 'Panchami', nameNe: 'पञ्चमी', pakshaEn: 'Krishna', pakshaNe: 'कृष्ण' };
+  assert.equal(api.formatTithi(purnima), 'Purnima');
+  assert.equal(api.formatTithiNe(purnima), 'पूर्णिमा');
+  assert.equal(api.formatTithi(ausi), 'Ausi');
+  assert.equal(api.formatTithiNe(ausi), 'औँसी');
+  assert.equal(api.formatTithi(panchami), 'Krishna Panchami');
+  assert.equal(api.formatTithiNe(panchami), 'कृष्ण पञ्चमी');
+  assert.match(
+    api.describeSelectedDay({ bs: '2083-09-14', ad: '2026-12-29', isSaturday: false, tithi: panchami }),
+    /Working day · Krishna Panchami$/,
+  );
 
-    globalThis.fetch = async () => ({ ok: false, status: 500, json: async () => ({}) });
-    await assert.rejects(api.fetchNepaliToday(), /responded 500/);
-    await assert.rejects(api.fetchNepaliMonth(2083, 8), /responded 500/);
-
-    // Malformed payloads are rejected as fetch failures (retryable UI),
-    // never rendered: missing today fields, bad cell dates, short weeks.
-    globalThis.fetch = async (url) => ({
-      ok: true,
-      json: async () =>
-        String(url).endsWith('/v1/today')
-          ? { bs: '2083-08-27', ad: '2026-12-13' }
-          : {
-              bsYear: 2083,
-              bsMonth: 8,
-              monthEn: 'Mangsir',
-              monthNe: 'मङ्सिर',
-              weeks: [[{ day: 1, bs: '2083-08-01', ad: 'garbage', isSaturday: false }]],
-            },
-    });
-    await assert.rejects(api.fetchNepaliToday(), /Unexpected/);
-    await assert.rejects(api.fetchNepaliMonth(2083, 8), /Unexpected/);
-  } finally {
-    globalThis.fetch = originalFetch;
-  }
+  await assert.rejects(api.fetchNepaliMonth(2083, 13), RangeError);
+  await assert.rejects(api.fetchNepaliMonth(1969, 1), RangeError);
+  assert.equal(fetch.mock.callCount(), 0);
 });
 
 test('converter accepts Nepali digits and converts in both directions, including leap and 32-day dates', async (t) => {
@@ -310,36 +244,32 @@ test('converter accepts Nepali digits and converts in both directions, including
   ];
   assert.equal(conversion.dateFromFields('२०८३', '3', '३२'), '2083-03-32');
   assert.equal(conversion.dateFromFields('2025', '4', '1'), '2025-04-01');
-  const fetch = t.mock.method(globalThis, 'fetch', async (url) => {
-    const query = new URL(url).searchParams;
-    return Response.json(dates.find((pair) => pair.bs === query.get('bs') || pair.ad === query.get('ad')));
+  const fetch = t.mock.method(globalThis, 'fetch', async () => {
+    throw new Error('Unexpected network request');
   });
   for (const pair of dates) {
     for (const source of ['bs', 'ad']) {
-      assert.deepEqual(await conversion.convertCalendarDate(source, pair[source]), pair);
-      assert.equal(fetch.mock.calls.at(-1).arguments[0],
-        `${api.NEPALI_CALENDAR_API_BASE}/v1/conversions?${source}=${pair[source]}`);
+      const converted = await conversion.convertCalendarDate(source, pair[source]);
+      assert.equal(converted.bs, pair.bs);
+      assert.equal(converted.ad, pair.ad);
     }
   }
+  assert.equal(fetch.mock.callCount(), 0);
 });
 
-test('converter rejects invalid dates, mismatched responses and service failures', async (t) => {
-  const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 400 }));
+test('converter rejects invalid and out-of-range dates with RangeError', async (t) => {
+  const fetch = t.mock.method(globalThis, 'fetch', async () => {
+    throw new Error('Unexpected network request');
+  });
   for (const date of ['2023-02-29', '1913-04-12', '2034-04-14']) {
     await assert.rejects(conversion.convertCalendarDate('ad', date), RangeError);
   }
   for (const date of ['1969-12-30', '2083-12-33', '2091-01-01']) {
     await assert.rejects(conversion.convertCalendarDate('bs', date), RangeError);
   }
-  assert.equal(fetch.mock.callCount(), 0);
   await assert.rejects(conversion.convertCalendarDate('bs', '2083-09-32'), RangeError);
-  assert.equal(fetch.mock.callCount(), 1, 'the API checks actual BS month lengths');
-  fetch.mock.mockImplementation(async () => Response.json({ bs: '2082-01-01', ad: '2025-04-14' }));
-  await assert.rejects(conversion.convertCalendarDate('ad', '2025-04-15'), /Unexpected/);
-  fetch.mock.mockImplementation(async () => Response.json({ bs: '2082-01-01', ad: '2025-02-29' }));
-  await assert.rejects(conversion.convertCalendarDate('bs', '2082-01-01'), /Unexpected/);
-  fetch.mock.mockImplementation(async () => new Response(null, { status: 503 }));
-  await assert.rejects(conversion.convertCalendarDate('bs', '2082-01-01'), /503/);
+  await assert.rejects(conversion.convertCalendarDate('bs', '2083-09-31'), /30 days/);
+  assert.equal(fetch.mock.callCount(), 0);
 });
 
 test('converter uses the open calendar for known dates and exact BS month lengths', async (t) => {
@@ -487,5 +417,5 @@ test('NepaliCalendar renders the collapsed today bar (loading) and is wired into
   );
 
   const index = await read('index.html');
-  assert.match(index, /rel="preconnect" href="https:\/\/calender\.sandeshx2\.com"/);
+  assert.doesNotMatch(index, /rel="preconnect" href="https:\/\/calender\.sandeshx2\.com"/);
 });
