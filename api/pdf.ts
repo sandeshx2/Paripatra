@@ -14,6 +14,35 @@ const reportUrls = new Map([...nrb, ...mof, ...nso]
   .filter(r => isReportFile(r.source, r.fileUrl))
   .map(r => [r.id, r.fileUrl]));
 
+const nrbRedirectTtlMs = 3_600_000;
+const maxNrbRedirects = 64;
+const nrbRedirects = new Map<string, { targetUrl: string; expiresAt: number }>();
+
+function getCachedNrbRedirect(url: string): string | undefined {
+  const entry = nrbRedirects.get(url);
+  if (!entry) return undefined;
+  if (entry.expiresAt <= Date.now()) {
+    nrbRedirects.delete(url);
+    return undefined;
+  }
+  nrbRedirects.delete(url);
+  nrbRedirects.set(url, entry);
+  return entry.targetUrl;
+}
+
+function setCachedNrbRedirect(url: string, targetUrl: string) {
+  const now = Date.now();
+  for (const [key, entry] of nrbRedirects) {
+    if (entry.expiresAt <= now) nrbRedirects.delete(key);
+  }
+  nrbRedirects.delete(url);
+  if (nrbRedirects.size >= maxNrbRedirects) {
+    const oldest = nrbRedirects.keys().next().value;
+    if (oldest !== undefined) nrbRedirects.delete(oldest);
+  }
+  nrbRedirects.set(url, { targetUrl, expiresAt: now + nrbRedirectTtlMs });
+}
+
 async function fetchDocument(url: string, signal: AbortSignal) {
   const { origin } = new URL(url);
   if (origin !== bank) {
@@ -26,6 +55,20 @@ async function fetchDocument(url: string, signal: AbortSignal) {
     }
   }
 
+  // Reuse a verified PDF destination when warm; evict and re-resolve once if stale.
+  const cached = getCachedNrbRedirect(url);
+  if (cached) {
+    try {
+      const cachedResult = await fetch(cached, { redirect: 'error', signal });
+      if (cachedResult.status === 200) return cachedResult;
+      await cachedResult.body?.cancel();
+      nrbRedirects.delete(url);
+    } catch (error) {
+      if (signal.aborted) throw error;
+      nrbRedirects.delete(url);
+    }
+  }
+
   // NRB attachment pages redirect once to the bank's own PDF archive.
   const result = await fetch(url, { redirect: 'manual', signal });
   const location = result.headers.get('location');
@@ -35,7 +78,9 @@ async function fetchDocument(url: string, signal: AbortSignal) {
   if (!isReportFile('nrb', target.href) || !target.pathname.toLowerCase().endsWith('.pdf')) {
     throw Error('Unexpected attachment destination');
   }
-  return fetch(target.href, { redirect: 'error', signal });
+  const pdfResult = await fetch(target.href, { redirect: 'error', signal });
+  if (pdfResult.status === 200) setCachedNrbRedirect(url, target.href);
+  return pdfResult;
 }
 
 const maxBytes = 32 * 1024 * 1024;
