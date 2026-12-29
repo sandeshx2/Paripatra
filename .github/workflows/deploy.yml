@@ -58,9 +58,11 @@ jobs:
 
     steps:
       - name: Checkout repository
+        if: env.HAS_VERCEL_TOKEN == 'true'
         uses: actions/checkout@v4
 
       - name: Setup Node.js 26
+        if: env.HAS_VERCEL_TOKEN == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '26'
