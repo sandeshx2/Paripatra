@@ -402,3 +402,81 @@ test('NRB warm redirect cache retains target on conditional 304 and skips /red/'
     { url: pdfUrl, redirect: 'error', headers: undefined },
   ]);
 });
+
+test('NRB cold conditional 304 caches redirect target while unrequested cold 304 does not', async t => {
+  const { default: [, , , bank] } = await import('../data/reports/nrb.json', { with: { type: 'json' } });
+  const request = globalThis.fetch;
+  const server = createServer(pdf).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => server.close());
+  const read = headers => request(
+    `http://127.0.0.1:${server.address().port}/api/pdf?inline&file=${encodeURIComponent(bank.id)}`,
+    headers ? { headers } : undefined,
+  );
+  const etag = '"nrb-cold-304-v1"';
+  const lastModified = 'Wed, 02 Dec 2026 00:00:00 GMT';
+  const pdfUrl = 'https://www.nrb.org.np/contents/uploads/cold-conditional-304-v1.pdf';
+  const calls = [];
+  let mode = '304';
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push({ url, redirect: options.redirect, headers: options.headers });
+    if (url === bank.fileUrl) {
+      assert.equal(options.redirect, 'manual');
+      assert.equal(options.headers, undefined, 'never send conditional headers to /red/');
+      return new Response(null, { status: 302, headers: { location: '/contents/uploads/cold-conditional-304-v1.pdf' } });
+    }
+    assert.equal(options.redirect, 'error');
+    assert.equal(url, pdfUrl);
+    if (mode === '304') {
+      return new Response(null, {
+        status: 304,
+        headers: { 'Cache-Control': 'max-age=300', ETag: etag, 'Last-Modified': lastModified },
+      });
+    }
+    return new Response('%PDF-1.7 nrb-cold-304', {
+      headers: { ETag: etag, 'Last-Modified': lastModified },
+    });
+  });
+
+  // Unrequested cold 304 (hasConditional === false) returns 502 and does NOT cache the redirect target.
+  const unrequested = await read();
+  assert.equal(unrequested.status, 502);
+  assert.deepEqual(calls, [
+    { url: bank.fileUrl, redirect: 'manual', headers: undefined },
+    { url: pdfUrl, redirect: 'error', headers: undefined },
+  ]);
+
+  // Cold conditional 304 still resolves /red/ without conditional headers (proving nothing was cached above), returns 304, and caches the redirect target.
+  calls.length = 0;
+  const cold = await read({ 'If-None-Match': etag });
+  assert.equal(cold.status, 304);
+  assert.equal(cold.headers.get('cache-control'), 'private, max-age=300, must-revalidate');
+  assert.equal(cold.headers.get('etag'), etag);
+  assert.equal(cold.headers.get('last-modified'), lastModified);
+  assert.equal(cold.headers.get('content-type'), null);
+  assert.equal(cold.headers.get('content-disposition'), null);
+  assert.equal((await cold.arrayBuffer()).byteLength, 0);
+  assert.deepEqual(calls, [
+    { url: bank.fileUrl, redirect: 'manual', headers: undefined },
+    { url: pdfUrl, redirect: 'error', headers: { 'If-None-Match': etag } },
+  ]);
+
+  // Immediately following conditional reopen hits the cached PDF URL directly (0 requests to /red/).
+  calls.length = 0;
+  const warm304 = await read({ 'If-None-Match': etag });
+  assert.equal(warm304.status, 304);
+  assert.equal((await warm304.arrayBuffer()).byteLength, 0);
+  assert.deepEqual(calls, [
+    { url: pdfUrl, redirect: 'error', headers: { 'If-None-Match': etag } },
+  ]);
+
+  // Following warm 200 reopen also hits the cached PDF URL directly (0 requests to /red/).
+  calls.length = 0;
+  mode = '200';
+  const warm200 = await read();
+  assert.equal(warm200.status, 200);
+  assert.equal(await warm200.text(), '%PDF-1.7 nrb-cold-304');
+  assert.deepEqual(calls, [
+    { url: pdfUrl, redirect: 'error', headers: undefined },
+  ]);
+});

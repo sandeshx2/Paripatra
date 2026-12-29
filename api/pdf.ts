@@ -115,7 +115,9 @@ async function fetchDocument(
     throw Error('Unexpected attachment destination');
   }
   const pdfResult = await fetch(target.href, pdfOptions);
-  if (pdfResult.status === 200) setCachedNrbRedirect(url, target.href);
+  if (pdfResult.status === 200 || (hasConditional && pdfResult.status === 304)) {
+    setCachedNrbRedirect(url, target.href);
+  }
   return pdfResult;
 }
 
