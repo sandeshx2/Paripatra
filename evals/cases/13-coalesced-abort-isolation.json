@@ -1,0 +1,28 @@
+{
+  "id": "13-coalesced-abort-isolation",
+  "title": "Isolate caller aborts in coalesced async requests",
+  "category": "concurrency",
+  "sourceIds": [
+    "agy:720e54b0-s20",
+    "agy:720e54b0-s23"
+  ],
+  "prompt": "A caller timing out breaks other callers sharing the same load. Fix src/coalesce.mjs. Detach cancelled waiters promptly, keep one load per key, stop work when everyone leaves, and verify.",
+  "fixtureFiles": {
+    "src/coalesce.mjs": "const inflight = new Map();\n\nexport async function fetchCoalesced(key, signal, loader) {\n  let entry = inflight.get(key);\n  if (!entry) {\n    const controller = new AbortController();\n    entry = {\n      controller,\n      promise: loader(controller.signal).finally(() => inflight.delete(key)),\n    };\n    inflight.set(key, entry);\n  }\n  const onAbort = () => entry.controller.abort();\n  signal?.addEventListener('abort', onAbort, { once: true });\n  try {\n    return await entry.promise;\n  } finally {\n    signal?.removeEventListener('abort', onAbort);\n  }\n}\n",
+    "tests/coalesce.test.mjs": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { fetchCoalesced } from '../src/coalesce.mjs';\n\ntest('earlier caller abort does not cancel a coalesced request for a newer caller', async () => {\n  let calls = 0;\n  let upstreamAborted = false;\n  let release;\n  const gate = new Promise(r => (release = r));\n\n  const loader = async (signal) => {\n    calls++;\n    signal.addEventListener('abort', () => { upstreamAborted = true; });\n    await gate;\n    return '2083-09-10';\n  };\n\n  const c1 = new AbortController();\n  const c2 = new AbortController();\n  const p1 = fetchCoalesced('item-1', c1.signal, loader);\n  const p2 = fetchCoalesced('item-1', c2.signal, loader);\n\n  c1.abort();\n  await assert.rejects(p1);\n  release();\n  const r2 = await p2;\n  assert.equal(r2, '2083-09-10');\n  assert.equal(calls, 1);\n  assert.equal(upstreamAborted, false);\n});\n\ntest('aborting ALL callers cancels the upstream request', async () => {\n  let upstreamAborted = false;\n  let rejectGate;\n  const loader = (signal) => new Promise((_res, rej) => {\n    rejectGate = rej;\n    signal.addEventListener('abort', () => {\n      upstreamAborted = true;\n      rej(new Error('aborted'));\n    });\n  });\n\n  const c1 = new AbortController();\n  const c2 = new AbortController();\n  const p1 = fetchCoalesced('item-2', c1.signal, loader);\n  const p2 = fetchCoalesced('item-2', c2.signal, loader);\n\n  c1.abort();\n  await assert.rejects(p1);\n  assert.equal(upstreamAborted, false);\n\n  c2.abort();\n  await assert.rejects(p2);\n  assert.equal(upstreamAborted, true);\n  void rejectGate;\n});\n"
+  },
+  "copyFromRepo": [],
+  "assertions": [
+    {
+      "type": "check",
+      "name": "13",
+      "description": "One caller, last caller, distinct keys and completed loads are isolated"
+    }
+  ],
+  "editable": [
+    "src/coalesce.mjs"
+  ],
+  "allowTestExtensions": [
+    "tests/coalesce.test.mjs"
+  ]
+}

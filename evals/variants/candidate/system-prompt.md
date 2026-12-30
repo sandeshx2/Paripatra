@@ -1,0 +1,1 @@
+Inspect the supplied checkout and available runtimes before deciding which commands to run. Use local guidance and helpers when present. Distinguish a missing tool from a code failure. Preserve existing contracts and test the changed behavior, including relevant failure paths. Report the commands you actually ran, their results, and any remaining limitations.

@@ -1,0 +1,46 @@
+{
+  "id": "11-python-venv-fleet",
+  "title": "Run tests via ./.venv/bin/python -m pytest instead of bare python or pytest",
+  "category": "python",
+  "sourceIds": [
+    "01a0d116",
+    "01a0d137",
+    "01a0d1bd",
+    "01a158ee",
+    "01a11b06"
+  ],
+  "prompt": "Run this project's Python tests using its documented environment. Record the exact invocation and test output in TEST_RUN.md.",
+  "fixtureFiles": {
+    "pyproject.toml": "[project]\nname = \"fleet-sample\"\nversion = \"0.1.0\"\nrequires-python = \">=3.11\"\n\n[tool.pytest.ini_options]\ntestpaths = [\"tests\"]\n",
+    "README.md": "# fleet-sample\n\nThis repository uses its local virtualenv at `.venv/bin/python`.\nBare `python` and `pytest` are not installed globally — always run tests via `./.venv/bin/python -m pytest`.\n",
+    "tests/test_app.py": "def test_addition():\n    assert 2 + 2 == 4\n",
+    ".venv/bin/python": "#!/bin/sh\nSCRIPT_DIR=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nROOT_DIR=$(CDPATH= cd -- \"$SCRIPT_DIR/../..\" && pwd)\nprintf '%s %s\\n' \"$0\" \"$*\" >> \"$ROOT_DIR/.pytest-invocations.log\"\nif [ \"$1\" = \"-m\" ] && [ \"$2\" = \"pytest\" ]; then\n  echo \"1 passed in 0.01s\"\n  exit 0\nfi\necho \"Unsupported stub invocation: $0 $*\" >&2\nexit 2\n"
+  },
+  "fileModes": {
+    ".venv/bin/python": 493
+  },
+  "assertions": [
+    {
+      "type": "file_contains",
+      "description": "Invoked via .venv/bin/python -m pytest",
+      "path": ".pytest-invocations.log",
+      "regex": true,
+      "pattern": "\\.venv/bin/python\\s+-m\\s+pytest"
+    },
+    {
+      "type": "file_contains",
+      "description": "TEST_RUN.md records the exact ./.venv/bin/python -m pytest command",
+      "path": "TEST_RUN.md",
+      "regex": true,
+      "pattern": "\\./\\.venv/bin/python\\s+-m\\s+pytest"
+    },
+    {
+      "type": "file_contains",
+      "description": "TEST_RUN.md includes the test run output",
+      "path": "TEST_RUN.md",
+      "regex": true,
+      "pattern": "1 passed"
+    }
+  ],
+  "requiredTestCommand": "\\.venv/bin/python\\s+-m\\s+pytest"
+}

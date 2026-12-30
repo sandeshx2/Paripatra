@@ -17,3 +17,6 @@ vite.config.js.tmp
 
 .wrangler/
 .dev.vars*
+
+# Local agent evaluation reports
+/evals/results/

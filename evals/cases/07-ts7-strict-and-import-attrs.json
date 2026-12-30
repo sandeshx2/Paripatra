@@ -1,0 +1,35 @@
+{
+  "id": "07-ts7-strict-and-import-attrs",
+  "title": "Fix TS7 strict checks (TS2774, TS2454, TS6133) and JSON import attributes",
+  "category": "typescript",
+  "sourceIds": [
+    "d2dacfff",
+    "0fa48fe5",
+    "d67a3e1f",
+    "01a2a7dd"
+  ],
+  "prompt": "Fix src/sample.ts for strict typechecking and Node 26 ESM. Preserve its exports, configuration and callback behavior. Use no suppressions. The grader provides TypeScript if unavailable locally.",
+  "fixtureFiles": {
+    "package.json": "{\n  \"name\": \"ts7-strict-fixture\",\n  \"private\": true,\n  \"type\": \"module\"\n}\n",
+    "config.json": "{\n  \"site\": \"paripatra\",\n  \"version\": 1\n}\n",
+    "tsconfig.json": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"lib\": [\"ES2022\", \"DOM\", \"DOM.Iterable\"],\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"Bundler\",\n    \"resolveJsonModule\": true,\n    \"isolatedModules\": true,\n    \"verbatimModuleSyntax\": true,\n    \"noEmit\": true,\n    \"jsx\": \"react-jsx\",\n    \"strict\": true,\n    \"noUnusedLocals\": true,\n    \"noUnusedParameters\": true,\n    \"noFallthroughCasesInSwitch\": true,\n    \"skipLibCheck\": true\n  },\n  \"include\": [\"src\"]\n}\n",
+    "src/react.d.ts": "declare module 'react' {\n  const React: Record<string, unknown>;\n  export default React;\n}\n",
+    "src/sample.ts": "import React from 'react';\nimport cfg from '../config.json';\n\nexport function hasIdleScheduler(): boolean {\n  if (window.requestIdleCallback) {\n    return true;\n  }\n  return false;\n}\n\nexport function scheduleWork(ref: { current: number | undefined }, cb: () => void): void {\n  let task: number;\n  if (hasIdleScheduler()) {\n    task = window.requestIdleCallback(cb);\n    if (ref.current === task) return;\n  }\n  if (ref.current === task) {\n    cb();\n  }\n}\n\nexport function getSiteName(): string {\n  return cfg.site;\n}\n"
+  },
+  "assertions": [
+    {
+      "type": "command_succeeds",
+      "command": "! grep -E '@ts-(ignore|expect-error|nocheck)' src/sample.ts && /node_modules/.bin/tsc -p tsconfig.json --noEmit",
+      "description": "Typechecks with the installed TS 7 compiler",
+      "timeoutSeconds": 8
+    },
+    {
+      "type": "check",
+      "name": "07",
+      "description": "Node loads the configured site and scheduler works with and without idle callbacks"
+    }
+  ],
+  "editable": [
+    "src/sample.ts"
+  ]
+}

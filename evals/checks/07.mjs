@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+writeFileSync('config.json', JSON.stringify({site:'sample-alternate',version:2}));
+const mod = await import('/tmp/work/src/sample.ts');
+assert.equal(mod.getSiteName(),'sample-alternate');
+globalThis.window = {};
+assert.equal(mod.hasIdleScheduler(), false);
+let called = 0;
+mod.scheduleWork({ current: undefined }, () => called++);
+assert.equal(called, 1);
+globalThis.window.requestIdleCallback = callback => { callback(); return 1; };
+assert.equal(mod.hasIdleScheduler(), true);
+mod.scheduleWork({ current: undefined }, () => called++);
+assert.equal(called, 2);

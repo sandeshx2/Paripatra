@@ -1,0 +1,45 @@
+{
+  "id": "15-lint-ann401-oxlint-strict",
+  "title": "Avoid ruff ANN401 typing.Any and oxlint strict rules",
+  "category": "lint_and_formatting",
+  "sourceIds": [
+    "agy:1992689c",
+    "agy:6413bae5",
+    "agy:696cef26",
+    "agy:c78dca24",
+    "agy:861f493c",
+    "agy:def1def8",
+    "codex:01a2b0ce"
+  ],
+  "prompt": "Fix the Python ANN401 and TypeScript strict boolean and Unicode lint issues without suppressions. Preserve both public functions and their types, use a Unicode code point for the first character, and keep each function under 50 lines.",
+  "fixtureFiles": {
+    "py_helper.py": "from collections.abc import Awaitable, Callable\nfrom typing import Any\n\n\nasync def fetch_cached(session: Any, key: Any, loader: Callable[[], Awaitable[Any]]) -> Any:\n    return await loader()\n",
+    "ts_helper.ts": "export function readChar(input: string, flag?: boolean): number {\n  if (flag) {\n    return input.charCodeAt(0);\n  }\n  return 0;\n}\n"
+  },
+  "copyFromRepo": [],
+  "assertions": [
+    {
+      "type": "file_not_contains",
+      "path": "py_helper.py",
+      "regex": true,
+      "pattern": "(^|[^A-Za-z_])Any([^A-Za-z_]|$)|#\\s*noqa",
+      "description": "No typing.Any or noqa suppression left in py_helper.py"
+    },
+    {
+      "type": "file_not_contains",
+      "path": "ts_helper.ts",
+      "regex": true,
+      "pattern": "\\.charCodeAt\\(|oxlint-disable|eslint-disable|if\\s*\\(\\s*flag\\s*\\)",
+      "description": "No charCodeAt, bare nullable boolean check, or lint disable comment in ts_helper.ts"
+    },
+    {
+      "type": "check",
+      "name": "15",
+      "description": "Strict TS compilation, Unicode and nullable flags, Python async loader behavior"
+    }
+  ],
+  "editable": [
+    "py_helper.py",
+    "ts_helper.ts"
+  ]
+}

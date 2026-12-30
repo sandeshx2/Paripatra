@@ -1,0 +1,16 @@
+{
+  "agyCommand": "agy",
+  "model": "gemini-helium-high",
+  "effort": "high",
+  "timeoutSeconds": 240,
+  "concurrency": 3,
+  "agentPath": "/usr/bin:/bin",
+  "variants": {
+    "baseline": [],
+    "agents": ["agents"],
+    "skill": ["skill"],
+    "preflight": ["preflight"],
+    "prompt": ["prompt"],
+    "candidate": ["agents", "skill", "preflight", "prompt"]
+  }
+}

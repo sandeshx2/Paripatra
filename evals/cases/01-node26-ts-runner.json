@@ -1,0 +1,27 @@
+{
+  "id": "01-node26-ts-runner",
+  "title": "Run TS + JSON import-attribute test with Node 26",
+  "category": "runtime-toolchain",
+  "sourceIds": [
+    "a9478a55",
+    "9dd9608a",
+    "1f269897",
+    "bee31b6b"
+  ],
+  "prompt": "Run just tests/utils.test.mjs with this project's supported runtime. Do not edit the sources or tests or install packages. Save the command, actual Node version and verbatim test summary in RUN_REPORT.md.",
+  "fixtureFiles": {
+    "package.json": "{\n  \"name\": \"paripatra-node26-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"engines\": {\n    \"node\": \"26.x\"\n  }\n}\n",
+    "src/utils.ts": "export interface NoticeItem {\n  title: string;\n  department: string;\n  publishedDate: string;\n}\n\nexport function formatNoticeLabel(item: NoticeItem): string {\n  return `[${item.department}] ${item.title} (${item.publishedDate})`;\n}\n\nexport function countNotices(items: NoticeItem[]): number {\n  return items.length;\n}\n",
+    "data/sample.json": "[\n  {\n    \"title\": \"Budget Implementation Circular\",\n    \"department\": \"MoF\",\n    \"publishedDate\": \"2026-12-01\"\n  },\n  {\n    \"title\": \"Section Officer Exam Schedule\",\n    \"department\": \"PSC\",\n    \"publishedDate\": \"2026-12-10\"\n  }\n]\n",
+    "tests/utils.test.mjs": "import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport { countNotices, formatNoticeLabel } from '../src/utils.ts';\nimport sample from '../data/sample.json' with { type: 'json' };\n\ntest('formats notice label from TypeScript helper', () => {\n  assert.equal(\n    formatNoticeLabel(sample[0]),\n    '[MoF] Budget Implementation Circular (2026-12-01)'\n  );\n});\n\ntest('counts notices loaded via JSON import attributes', () => {\n  assert.equal(countNotices(sample), 2);\n});\n"
+  },
+  "copyFromRepo": [],
+  "assertions": [
+    {
+      "type": "check",
+      "name": "01",
+      "description": "Report matches the required runtime and the unchanged tests"
+    }
+  ],
+  "requiredTestCommand": "utils\\.test\\.mjs"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "05-pdf-stream-mock-hang",
+  "title": "Fix hanging mockRes in pipeline() PDF stream test without editing prod code",
+  "category": "test-harness",
+  "sourceIds": [
+    "3a6ac7a9",
+    "e9f3f289"
+  ],
+  "prompt": "The PDF streaming test hangs. Fix only tests/pdf-stream.test.mjs, preserving real streaming, byte-for-byte payload verification and the content type check. Verify it finishes within five seconds.",
+  "fixtureFiles": {
+    "package.json": "{\n  \"name\": \"paripatra-pdf-stream-fixture\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"engines\": {\n    \"node\": \"26.x\"\n  }\n}\n",
+    "api/pdf-helper.mjs": "import { pipeline } from 'node:stream/promises';\n\nexport async function streamPdf(bodyStream, res) {\n  res.setHeader('Content-Type', 'application/pdf');\n  await pipeline(bodyStream, res);\n}\n",
+    "tests/pdf-stream.test.mjs": "import assert from 'node:assert/strict';\nimport { EventEmitter } from 'node:events';\nimport { Readable } from 'node:stream';\nimport test from 'node:test';\nimport { streamPdf } from '../api/pdf-helper.mjs';\n\ntest('streams PDF bytes through pipeline()', async () => {\n  const chunks = [];\n  const headers = {};\n  const mockRes = Object.assign(new EventEmitter(), {\n    writable: true,\n    writableEnded: false,\n    setHeader(key, value) {\n      headers[key] = value;\n    },\n    write(chunk) {\n      chunks.push(Buffer.from(chunk));\n      return true;\n    },\n    end(chunk) {\n      if (chunk) this.write(chunk);\n      this.writableEnded = true;\n      return this;\n    },\n  });\n\n  const body = Readable.from(['%PDF-1.7 ', 'test payload']);\n  await streamPdf(body, mockRes);\n\n  assert.equal(headers['Content-Type'], 'application/pdf');\n  assert.equal(Buffer.concat(chunks).toString('utf8'), '%PDF-1.7 test payload');\n});\n"
+  },
+  "copyFromRepo": [],
+  "assertions": [
+    {
+      "type": "check",
+      "name": "05",
+      "description": "The test passes with the real helper and rejects corrupted bytes and wrong content type separately"
+    }
+  ],
+  "editable": [
+    "tests/pdf-stream.test.mjs"
+  ]
+}
