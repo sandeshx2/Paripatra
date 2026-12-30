@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 
@@ -86,14 +86,14 @@ test('worker installs a versioned shell without accumulating URLs or deleting un
   assert.equal(shell.size, size);
   env.fetch = offline;
   assert.equal(await (await get('/?sort=latest', { mode: 'navigate' })).text(), '/news');
-  for (const path of ['/faq', '/faq/', '/faq.html']) {
-    assert.equal(await (await get(path, { mode: 'navigate' })).text(), '/faq.html');
-  }
-  for (const path of ['/tools', '/tools/', '/tools.html']) {
-    assert.equal(await (await get(path, { mode: 'navigate' })).text(), '/tools.html');
-  }
-  for (const path of ['/map', '/map/', '/map.html']) {
-    assert.equal(await (await get(path, { mode: 'navigate' })).text(), '/map.html');
+  // A newly added standalone entry must not silently fall back to News.
+  const pages = (await readdir(new URL('../', import.meta.url)))
+    .filter(name => name.endsWith('.html') && !['index.html', 'feed-frame.html'].includes(name));
+  for (const file of pages) {
+    const clean = '/' + file.slice(0, -5);
+    for (const path of [clean, clean + '/', '/' + file]) {
+      assert.equal(await (await get(path, { mode: 'navigate' })).text(), '/' + file, path);
+    }
   }
   assert.equal(await get('/api/pdf?file=big'), undefined);
   assert.equal(await get('/unrelated'), undefined);

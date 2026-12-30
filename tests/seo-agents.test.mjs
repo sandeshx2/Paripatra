@@ -299,3 +299,50 @@ test('calendar aliases and trailing slashes resolve to the same built page', asy
   const main = await read('src/main.tsx');
   assert.match(main, /\/\^\\\/reports\\\/\?\$\/\.test\(location\.pathname\)/, 'Reports stale-chunk recovery handles trailing slash');
 });
+
+test('standalone entries resolve in development, preview and production', async () => {
+  const { readdir } = await import('node:fs/promises');
+  const { loadConfigFromFile } = await import('vite');
+  const { config } = await loadConfigFromFile({ command: 'serve', mode: 'development' });
+  const inputs = Object.values(config.build.rollupOptions.input);
+  const { rewrites } = JSON.parse(await read('server/routes.json'));
+  const { assets } = JSON.parse(await read('wrangler.jsonc'));
+  const files = (await readdir(new URL('../', import.meta.url)))
+    .filter(file => file.endsWith('.html') && !['index.html', 'feed-frame.html'].includes(file));
+
+  // Exercise the local clean-route handlers without binding server ports.
+  for (const hook of ['configureServer', 'configurePreviewServer']) {
+    const handlers = [];
+    for (const plugin of config.plugins.flat()) {
+      if (!['faq-clean-route', 'not-found-page'].includes(plugin.name)) continue;
+      plugin[hook]({
+        middlewares: { use(handler) { handlers.push(handler); } },
+        transformIndexHtml: async (_path, html) => html,
+      });
+    }
+    for (const file of files) {
+      const clean = '/' + file.slice(0, -5);
+      assert.ok(inputs.some(name => name.endsWith('/' + file)), file + ' missing from Rollup');
+      const built = await read('dist/' + file);
+      for (const url of [clean, clean + '/', '/' + file]) {
+        if (url !== '/' + file) {
+          assert.ok(assets.run_worker_first.includes(url), url);
+          assert.equal(rewrites.find(rule => rule.source === url)?.destination, '/' + file, url);
+        }
+        const req = { url, method: 'GET', headers: { accept: 'text/html' } };
+        const res = { setHeader() {}, writeHead(code) { this.statusCode = code; }, end(body) { this.body = body; } };
+        for (const handler of handlers) {
+          let forwarded = false;
+          await handler(req, res, () => { forwarded = true; });
+          if (!forwarded) break;
+        }
+        if (res.statusCode != null) {
+          assert.equal(res.statusCode, 200, hook + ' ' + url);
+          assert.ok(res.body.includes(built.match(/<title>.*?<\/title>/)[0]));
+        } else {
+          assert.equal(req.url, '/' + file, hook + ' ' + url);
+        }
+      }
+    }
+  }
+});

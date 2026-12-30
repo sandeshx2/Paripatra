@@ -46,7 +46,8 @@ test('edge feeds isolate query variants, refresh near expiry and retire private 
   t.after(() => { if (original) globalThis.caches = original; else delete globalThis.caches; });
   let calls = 0;
   let policy = 'public';
-  t.mock.method(globalThis, 'fetch', async () => Response.json({ items: [++calls] },
+  t.mock.method(globalThis, 'fetch', async url => Response.json(
+    String(url).includes('/api/search?') ? { updates: [] } : { items: [++calls] },
     { headers: { 'Cache-Control': policy } }));
   async function get(path, headers) {
     const request = new Request('https://example.org/api/' + path, { headers });
@@ -68,8 +69,14 @@ test('edge feeds isolate query variants, refresh near expiry and retire private 
   await get('updates?limit=2', { 'Cache-Control': 'no-cache' });
   assert.ok(!entries.has(key));
   await get('updates?limit=4', { Authorization: 'Bearer test' });
+  policy = 'public';
   const search = await get('search?q=water');
+  assert.equal(search.status, 200);
   assert.equal(search.headers.get('Cloudflare-CDN-Cache-Control'), 'no-store');
+  assert.equal(search.headers.get('CDN-Cache-Control'), 'no-store');
+  assert.match(search.headers.get('Cache-Control') ?? '', /^public,/);
+  policy = 'private';
+  assert.equal((await get('search?q=private')).headers.get('Cache-Control'), 'no-store');
   assert.equal(search.headers.has('X-Feed-Cache'), false);
   await get('pdf?file=unknown');
   assert.equal(entries.size, 1);
