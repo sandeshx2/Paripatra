@@ -1,3 +1,4 @@
+import { renderMap } from './server/map-page';
 import { workerAssets } from './server/worker-assets';
 import { defineConfig, loadEnv } from 'vite';
 import type { Connect, Plugin } from 'vite';
@@ -135,7 +136,8 @@ function seoDiscoveryFiles(): Plugin {
         response.end(file.source);
       });
     },
-    transformIndexHtml(html) {
+    transformIndexHtml(html, context) {
+      if (context.path === '/map.html') html = renderMap(html);
       return html.replaceAll('%SITE_URL%', siteUrl);
     },
     generateBundle: {
@@ -209,7 +211,7 @@ function pwaServiceWorker(): Plugin {
           .sort()
           .map((fileName) => `/${fileName}`);
         const revision = createHash('sha256').update(template).update(JSON.stringify(buildAssets));
-        for (const name of ['index.html', 'faq.html', 'tools.html']) {
+        for (const name of ['index.html', 'faq.html', 'tools.html', 'map.html']) {
           const page = bundle[name];
           if (page?.type === 'asset') revision.update(page.source);
         }
@@ -310,15 +312,15 @@ function createMissingPage(pagePath: URL, cache: boolean): Connect.NextHandleFun
     if (request.method !== 'GET' && request.method !== 'HEAD') return next();
     const url = new URL(request.url || '/', 'http://localhost');
     const path = url.pathname;
-    if (path === '/tools' || path === '/tools/') {
-      url.pathname = '/tools.html';
+    if (/^\/(tools|map)\/?$/.test(path)) {
+      url.pathname = path.replace(/\/$/, '') + '.html';
       request.url = url.pathname + url.search;
       return next();
     }
     if (!request.headers.accept?.includes('text/html') ||
         /^\/(?:news|calendar|calander|reports|faq)?\/?$/.test(path) ||
         /^\/(?:api|src|assets|@vite)\//.test(path) ||
-        /^\/(?:index|faq|tools|calendar|reports|ipo|loksewa|tender|feed-frame|offline|404)\.html$/.test(path) ||
+        /^\/(?:index|faq|tools|map|calendar|reports|ipo|loksewa|tender|feed-frame|offline|404)\.html$/.test(path) ||
         /\.[a-z0-9]+$/i.test(path) && !path.endsWith('.html')) return next();
     const body = cache ? (cachedPage ??= readFileSync(pagePath)) : readFileSync(pagePath);
     response.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -338,16 +340,29 @@ function notFoundPage(): Plugin {
   };
 }
 
+// Share dropdown defaults across React and standalone pages without an extra request.
+function sharedScrollbars(): Plugin {
+  return {
+    name: 'shared-scrollbars',
+    transformIndexHtml(_html, context) {
+      if (context.path === '/feed-frame.html') return;
+      const css = readFileSync(new URL('./src/scrollbars.css', import.meta.url), 'utf8');
+      return [{ tag: 'style', children: css, injectTo: 'head-prepend' }];
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), workerAssets(), publicationFiles(), seoDiscoveryFiles(), pwaServiceWorker(), faqCleanRoute(), notFoundPage(), governmentUpdatesProxy()],
+  plugins: [react(), sharedScrollbars(), workerAssets(), publicationFiles(), seoDiscoveryFiles(), pwaServiceWorker(), faqCleanRoute(), notFoundPage(), governmentUpdatesProxy()],
   server: { proxy: { '/api/price-watcher': 'http://127.0.0.1:4179' } },
   build: {
     minify: 'terser',
-    terserOptions: { compress: { passes: 2 } },
+    terserOptions: { compress: { passes: 3 } },
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         feedFrame: fileURLToPath(new URL('./feed-frame.html', import.meta.url)),
+        map: fileURLToPath(new URL('./map.html', import.meta.url)),
         tools: fileURLToPath(new URL('./tools.html', import.meta.url)),
         faq: fileURLToPath(new URL('./faq.html', import.meta.url)),
       },

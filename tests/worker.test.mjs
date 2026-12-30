@@ -15,6 +15,7 @@ test('The Worker serves clean routes, feed metadata and direct offline shell res
   for (const [url, asset] of Object.entries({
     '/news': '/index.html', '/news/?feed=ipo': '/ipo.html', '/news?feed=loksewa': '/loksewa.html',
     '/news?department=Tender': '/tender.html', '/reports/': '/reports.html', '/calander': '/calendar.html',
+    '/map': '/map.html', '/map/': '/map.html', '/map.html': '/map.html',
     '/faq.html': '/faq.html', '/tools.html': '/tools.html', '/offline.html': '/offline.html',
   })) {
     const response = await read(url);

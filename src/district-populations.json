@@ -1,0 +1,464 @@
+[
+  {
+    "name": "Bhojpur",
+    "province": "Koshi",
+    "region": "Pahad",
+    "population": 157923
+  },
+  {
+    "name": "Dhankuta",
+    "province": "Koshi",
+    "region": "Pahad",
+    "population": 150599
+  },
+  {
+    "name": "Ilam",
+    "province": "Koshi",
+    "region": "Pahad",
+    "population": 279534
+  },
+  {
+    "name": "Jhapa",
+    "province": "Koshi",
+    "region": "Tarai",
+    "population": 998054
+  },
+  {
+    "name": "Khotang",
+    "province": "Koshi",
+    "region": "Pahad",
+    "population": 175298
+  },
+  {
+    "name": "Morang",
+    "province": "Koshi",
+    "region": "Tarai",
+    "population": 1148156
+  },
+  {
+    "name": "Okhaldhunga",
+    "province": "Koshi",
+    "region": "Pahad",
+    "population": 139552
+  },
+  {
+    "name": "Panchthar",
+    "province": "Koshi",
+    "region": "Pahad",
+    "population": 172400
+  },
+  {
+    "name": "Sankhuwasabha",
+    "province": "Koshi",
+    "region": "Himal",
+    "population": 158041
+  },
+  {
+    "name": "Solukhumbu",
+    "province": "Koshi",
+    "region": "Himal",
+    "population": 104851
+  },
+  {
+    "name": "Sunsari",
+    "province": "Koshi",
+    "region": "Tarai",
+    "population": 926962
+  },
+  {
+    "name": "Taplejung",
+    "province": "Koshi",
+    "region": "Himal",
+    "population": 120590
+  },
+  {
+    "name": "Terhathum",
+    "province": "Koshi",
+    "region": "Pahad",
+    "population": 88731
+  },
+  {
+    "name": "Udayapur",
+    "province": "Koshi",
+    "region": "Pahad",
+    "population": 340721
+  },
+  {
+    "name": "Bara",
+    "province": "Madhesh",
+    "region": "Tarai",
+    "population": 763137
+  },
+  {
+    "name": "Dhanusha",
+    "province": "Madhesh",
+    "region": "Tarai",
+    "population": 867747
+  },
+  {
+    "name": "Mahottari",
+    "province": "Madhesh",
+    "region": "Tarai",
+    "population": 706994
+  },
+  {
+    "name": "Parsa",
+    "province": "Madhesh",
+    "region": "Tarai",
+    "population": 654471
+  },
+  {
+    "name": "Rautahat",
+    "province": "Madhesh",
+    "region": "Tarai",
+    "population": 813573
+  },
+  {
+    "name": "Saptari",
+    "province": "Madhesh",
+    "region": "Tarai",
+    "population": 706255
+  },
+  {
+    "name": "Sarlahi",
+    "province": "Madhesh",
+    "region": "Tarai",
+    "population": 862470
+  },
+  {
+    "name": "Siraha",
+    "province": "Madhesh",
+    "region": "Tarai",
+    "population": 739953
+  },
+  {
+    "name": "Bhaktapur",
+    "province": "Bagmati",
+    "region": "Pahad",
+    "population": 432132
+  },
+  {
+    "name": "Chitwan",
+    "province": "Bagmati",
+    "region": "Tarai",
+    "population": 719859
+  },
+  {
+    "name": "Dhading",
+    "province": "Bagmati",
+    "region": "Pahad",
+    "population": 325710
+  },
+  {
+    "name": "Dolakha",
+    "province": "Bagmati",
+    "region": "Himal",
+    "population": 172767
+  },
+  {
+    "name": "Kathmandu",
+    "province": "Bagmati",
+    "region": "Pahad",
+    "population": 2041587
+  },
+  {
+    "name": "Kavrepalanchok",
+    "province": "Bagmati",
+    "region": "Pahad",
+    "population": 364039
+  },
+  {
+    "name": "Lalitpur",
+    "province": "Bagmati",
+    "region": "Pahad",
+    "population": 551667
+  },
+  {
+    "name": "Makwanpur",
+    "province": "Bagmati",
+    "region": "Pahad",
+    "population": 466073
+  },
+  {
+    "name": "Nuwakot",
+    "province": "Bagmati",
+    "region": "Pahad",
+    "population": 263391
+  },
+  {
+    "name": "Ramechhap",
+    "province": "Bagmati",
+    "region": "Pahad",
+    "population": 170302
+  },
+  {
+    "name": "Rasuwa",
+    "province": "Bagmati",
+    "region": "Himal",
+    "population": 46689
+  },
+  {
+    "name": "Sindhuli",
+    "province": "Bagmati",
+    "region": "Pahad",
+    "population": 300026
+  },
+  {
+    "name": "Sindhupalchok",
+    "province": "Bagmati",
+    "region": "Himal",
+    "population": 262624
+  },
+  {
+    "name": "Baglung",
+    "province": "Gandaki",
+    "region": "Pahad",
+    "population": 249211
+  },
+  {
+    "name": "Gorkha",
+    "province": "Gandaki",
+    "region": "Pahad",
+    "population": 251027
+  },
+  {
+    "name": "Kaski",
+    "province": "Gandaki",
+    "region": "Pahad",
+    "population": 600051
+  },
+  {
+    "name": "Lamjung",
+    "province": "Gandaki",
+    "region": "Pahad",
+    "population": 155852
+  },
+  {
+    "name": "Manang",
+    "province": "Gandaki",
+    "region": "Himal",
+    "population": 5658
+  },
+  {
+    "name": "Mustang",
+    "province": "Gandaki",
+    "region": "Himal",
+    "population": 14452
+  },
+  {
+    "name": "Myagdi",
+    "province": "Gandaki",
+    "region": "Pahad",
+    "population": 107033
+  },
+  {
+    "name": "Nawalparasi East",
+    "province": "Gandaki",
+    "region": "Tarai",
+    "population": 378079
+  },
+  {
+    "name": "Parbat",
+    "province": "Gandaki",
+    "region": "Pahad",
+    "population": 130887
+  },
+  {
+    "name": "Syangja",
+    "province": "Gandaki",
+    "region": "Pahad",
+    "population": 253024
+  },
+  {
+    "name": "Tanahun",
+    "province": "Gandaki",
+    "region": "Pahad",
+    "population": 321153
+  },
+  {
+    "name": "Arghakhanchi",
+    "province": "Lumbini",
+    "region": "Pahad",
+    "population": 177086
+  },
+  {
+    "name": "Banke",
+    "province": "Lumbini",
+    "region": "Tarai",
+    "population": 603194
+  },
+  {
+    "name": "Bardiya",
+    "province": "Lumbini",
+    "region": "Tarai",
+    "population": 459900
+  },
+  {
+    "name": "Dang",
+    "province": "Lumbini",
+    "region": "Tarai",
+    "population": 674993
+  },
+  {
+    "name": "Gulmi",
+    "province": "Lumbini",
+    "region": "Pahad",
+    "population": 246494
+  },
+  {
+    "name": "Kapilvastu",
+    "province": "Lumbini",
+    "region": "Tarai",
+    "population": 682961
+  },
+  {
+    "name": "Nawalparasi West",
+    "province": "Lumbini",
+    "region": "Tarai",
+    "population": 386868
+  },
+  {
+    "name": "Palpa",
+    "province": "Lumbini",
+    "region": "Pahad",
+    "population": 245027
+  },
+  {
+    "name": "Pyuthan",
+    "province": "Lumbini",
+    "region": "Pahad",
+    "population": 232019
+  },
+  {
+    "name": "Rolpa",
+    "province": "Lumbini",
+    "region": "Pahad",
+    "population": 234793
+  },
+  {
+    "name": "Rukum East",
+    "province": "Lumbini",
+    "region": "Pahad",
+    "population": 56786
+  },
+  {
+    "name": "Rupandehi",
+    "province": "Lumbini",
+    "region": "Tarai",
+    "population": 1121957
+  },
+  {
+    "name": "Dailekh",
+    "province": "Karnali",
+    "region": "Pahad",
+    "population": 252313
+  },
+  {
+    "name": "Dolpa",
+    "province": "Karnali",
+    "region": "Himal",
+    "population": 42774
+  },
+  {
+    "name": "Humla",
+    "province": "Karnali",
+    "region": "Himal",
+    "population": 55394
+  },
+  {
+    "name": "Jajarkot",
+    "province": "Karnali",
+    "region": "Pahad",
+    "population": 189360
+  },
+  {
+    "name": "Jumla",
+    "province": "Karnali",
+    "region": "Himal",
+    "population": 118349
+  },
+  {
+    "name": "Kalikot",
+    "province": "Karnali",
+    "region": "Himal",
+    "population": 145292
+  },
+  {
+    "name": "Mugu",
+    "province": "Karnali",
+    "region": "Himal",
+    "population": 64549
+  },
+  {
+    "name": "Rukum West",
+    "province": "Karnali",
+    "region": "Pahad",
+    "population": 166740
+  },
+  {
+    "name": "Salyan",
+    "province": "Karnali",
+    "region": "Pahad",
+    "population": 238515
+  },
+  {
+    "name": "Surkhet",
+    "province": "Karnali",
+    "region": "Pahad",
+    "population": 415126
+  },
+  {
+    "name": "Achham",
+    "province": "Sudurpashchim",
+    "region": "Pahad",
+    "population": 228852
+  },
+  {
+    "name": "Baitadi",
+    "province": "Sudurpashchim",
+    "region": "Pahad",
+    "population": 242157
+  },
+  {
+    "name": "Bajhang",
+    "province": "Sudurpashchim",
+    "region": "Himal",
+    "population": 189085
+  },
+  {
+    "name": "Bajura",
+    "province": "Sudurpashchim",
+    "region": "Himal",
+    "population": 138523
+  },
+  {
+    "name": "Dadeldhura",
+    "province": "Sudurpashchim",
+    "region": "Pahad",
+    "population": 139602
+  },
+  {
+    "name": "Darchula",
+    "province": "Sudurpashchim",
+    "region": "Himal",
+    "population": 133310
+  },
+  {
+    "name": "Doti",
+    "province": "Sudurpashchim",
+    "region": "Pahad",
+    "population": 204831
+  },
+  {
+    "name": "Kailali",
+    "province": "Sudurpashchim",
+    "region": "Tarai",
+    "population": 904666
+  },
+  {
+    "name": "Kanchanpur",
+    "province": "Sudurpashchim",
+    "region": "Tarai",
+    "population": 513757
+  }
+]

@@ -1,0 +1,412 @@
+{
+  "Bhojpur": {
+    "Nepali Congress": 3,
+    "CPN (UML)": 3,
+    "CPN (Maoist Centre)": 2,
+    "Independent": 1
+  },
+  "Dhankuta": {
+    "Nepali Congress": 4,
+    "CPN (UML)": 3
+  },
+  "Ilam": {
+    "CPN (UML)": 5,
+    "Nepali Congress": 4,
+    "CPN (Unified Socialist)": 1
+  },
+  "Jhapa": {
+    "CPN (UML)": 7,
+    "Nepali Congress": 6,
+    "RPP": 2
+  },
+  "Khotang": {
+    "Nepali Congress": 6,
+    "CPN (UML)": 2,
+    "CPN (Maoist Centre)": 2
+  },
+  "Morang": {
+    "CPN (UML)": 9,
+    "Nepali Congress": 8
+  },
+  "Okhaldhunga": {
+    "Nepali Congress": 4,
+    "CPN (Maoist Centre)": 1,
+    "Janata Samajwadi Party, Nepal": 1,
+    "Independent": 1,
+    "CPN (UML)": 1
+  },
+  "Panchthar": {
+    "Nepali Congress": 6,
+    "CPN (Maoist Centre)": 1,
+    "CPN (UML)": 1
+  },
+  "Sankhuwasabha": {
+    "Nepali Congress": 6,
+    "CPN (UML)": 4
+  },
+  "Solukhumbu": {
+    "Nepali Congress": 5,
+    "CPN (UML)": 2,
+    "CPN (Maoist Centre)": 1
+  },
+  "Sunsari": {
+    "Nepali Congress": 7,
+    "CPN (UML)": 3,
+    "Janata Samajwadi Party, Nepal": 1,
+    "Independent": 1
+  },
+  "Taplejung": {
+    "Nepali Congress": 4,
+    "CPN (UML)": 3,
+    "CPN (Maoist Centre)": 2
+  },
+  "Terhathum": {
+    "Nepali Congress": 3,
+    "CPN (UML)": 3
+  },
+  "Udayapur": {
+    "Nepali Congress": 3,
+    "CPN (Maoist Centre)": 3,
+    "CPN (UML)": 1,
+    "CPN (Unified Socialist)": 1
+  },
+  "Bara": {
+    "CPN (UML)": 5,
+    "Nepali Congress": 4,
+    "Janata Samajwadi Party, Nepal": 3,
+    "Loktantrik Samajwadi Party, Nepal": 2,
+    "CPN (Maoist Centre)": 1,
+    "Bibekshil Sajha Party": 1
+  },
+  "Dhanusha": {
+    "Nepali Congress": 10,
+    "CPN (UML)": 3,
+    "Janata Samajwadi Party, Nepal": 3,
+    "Independent": 1,
+    "CPN (Maoist Centre)": 1
+  },
+  "Mahottari": {
+    "Loktantrik Samajwadi Party, Nepal": 5,
+    "Janata Samajwadi Party, Nepal": 5,
+    "Nepali Congress": 2,
+    "Independent": 1,
+    "Tarai-Madhesh Loktantrik Parti": 1,
+    "CPN (UML)": 1
+  },
+  "Parsa": {
+    "CPN (UML)": 5,
+    "Janata Samajwadi Party, Nepal": 4,
+    "Nepali Congress": 4,
+    "Loktantrik Samajwadi Party, Nepal": 1
+  },
+  "Rautahat": {
+    "Nepali Congress": 7,
+    "CPN (Unified Socialist)": 4,
+    "CPN (UML)": 3,
+    "Loktantrik Samajwadi Party, Nepal": 2,
+    "CPN (Maoist Centre)": 1,
+    "Janata Samajwadi Party, Nepal": 1
+  },
+  "Saptari": {
+    "Nepali Congress": 5,
+    "CPN (UML)": 3,
+    "Janata Samajwadi Party, Nepal": 3,
+    "Loktantrik Samajwadi Party, Nepal": 3,
+    "Janamat Party": 2,
+    "CPN (Maoist Centre)": 1,
+    "CPN (Unified Socialist)": 1
+  },
+  "Sarlahi": {
+    "Nepali Congress": 12,
+    "CPN (Maoist Centre)": 4,
+    "Janata Samajwadi Party, Nepal": 2,
+    "CPN (UML)": 1,
+    "Loktantrik Samajwadi Party, Nepal": 1
+  },
+  "Siraha": {
+    "CPN (UML)": 9,
+    "Janata Samajwadi Party, Nepal": 4,
+    "Nepali Congress": 2,
+    "CPN (Maoist Centre)": 1,
+    "CPN (Unified Socialist)": 1
+  },
+  "Bhaktapur": {
+    "Nepali Congress": 2,
+    "Nepal Majdoor Kisan Party": 1,
+    "CPN (UML)": 1
+  },
+  "Chitwan": {
+    "CPN (UML)": 3,
+    "Nepali Congress": 2,
+    "CPN (Maoist Centre)": 1,
+    "CPN (Unified Socialist)": 1
+  },
+  "Dhading": {
+    "Nepali Congress": 7,
+    "CPN (Maoist Centre)": 3,
+    "CPN (UML)": 2,
+    "CPN (Unified Socialist)": 1
+  },
+  "Dolakha": {
+    "Nepali Congress": 3,
+    "CPN (Maoist Centre)": 3,
+    "CPN (UML)": 2,
+    "CPN (Unified Socialist)": 1
+  },
+  "Kathmandu": {
+    "Nepali Congress": 7,
+    "CPN (UML)": 2,
+    "Independent": 1,
+    "RPP": 1
+  },
+  "Kavrepalanchok": {
+    "Nepali Congress": 7,
+    "CPN (Maoist Centre)": 4,
+    "CPN (UML)": 1,
+    "CPN (Unified Socialist)": 1
+  },
+  "Lalitpur": {
+    "Nepali Congress": 4,
+    "CPN (UML)": 2
+  },
+  "Makwanpur": {
+    "Nepali Congress": 5,
+    "CPN (Maoist Centre)": 2,
+    "CPN (UML)": 2,
+    "CPN (Unified Socialist)": 1
+  },
+  "Nuwakot": {
+    "Nepali Congress": 7,
+    "CPN (Maoist Centre)": 4,
+    "CPN (UML)": 1
+  },
+  "Ramechhap": {
+    "Nepali Congress": 3,
+    "CPN (UML)": 3,
+    "CPN (Maoist Centre)": 2
+  },
+  "Rasuwa": {
+    "Nepali Congress": 3,
+    "CPN (UML)": 2
+  },
+  "Sindhuli": {
+    "CPN (Maoist Centre)": 4,
+    "Nepali Congress": 3,
+    "CPN (UML)": 2
+  },
+  "Sindhupalchok": {
+    "Nepali Congress": 5,
+    "CPN (Maoist Centre)": 4,
+    "CPN (UML)": 3
+  },
+  "Baglung": {
+    "Nepali Congress": 6,
+    "Rastriya Janmorcha": 2,
+    "CPN (UML)": 1,
+    "CPN (Maoist Centre)": 1
+  },
+  "Gorkha": {
+    "CPN (Maoist Centre)": 9,
+    "Nepali Congress": 2
+  },
+  "Kaski": {
+    "CPN (UML)": 2,
+    "Nepali Congress": 2,
+    "CPN (Unified Socialist)": 1
+  },
+  "Lamjung": {
+    "CPN (UML)": 4,
+    "Nepali Congress": 4
+  },
+  "Manang": {
+    "CPN (UML)": 2,
+    "Nepali Congress": 2
+  },
+  "Mustang": {
+    "CPN (UML)": 4,
+    "Nepali Congress": 1
+  },
+  "Myagdi": {
+    "CPN (UML)": 4,
+    "Nepali Congress": 2
+  },
+  "Nawalparasi East": {
+    "CPN (UML)": 6,
+    "Nepali Congress": 2
+  },
+  "Parbat": {
+    "Nepali Congress": 5,
+    "CPN (UML)": 2
+  },
+  "Syangja": {
+    "CPN (UML)": 6,
+    "Nepali Congress": 5
+  },
+  "Tanahun": {
+    "Nepali Congress": 5,
+    "CPN (UML)": 4,
+    "CPN (Maoist Centre)": 1
+  },
+  "Arghakhanchi": {
+    "CPN (UML)": 3,
+    "Nepali Congress": 2,
+    "Rastriya Janmorcha": 1
+  },
+  "Banke": {
+    "Nepali Congress": 6,
+    "CPN (Maoist Centre)": 1,
+    "Janata Samajwadi Party, Nepal": 1
+  },
+  "Bardiya": {
+    "Nepali Congress": 5,
+    "CPN (Maoist Centre)": 2,
+    "CPN (UML)": 1
+  },
+  "Dang": {
+    "Nepali Congress": 5,
+    "CPN (Maoist Centre)": 3,
+    "CPN (UML)": 2
+  },
+  "Gulmi": {
+    "Nepali Congress": 5,
+    "CPN (Maoist Centre)": 4,
+    "CPN (UML)": 3
+  },
+  "Kapilvastu": {
+    "Nepali Congress": 4,
+    "CPN (UML)": 3,
+    "Janata Samajwadi Party, Nepal": 1,
+    "RPP": 1,
+    "Loktantrik Samajwadi Party, Nepal": 1
+  },
+  "Nawalparasi West": {
+    "Nepali Congress": 3,
+    "CPN (UML)": 3,
+    "CPN (Maoist Centre)": 1
+  },
+  "Palpa": {
+    "CPN (UML)": 6,
+    "Nepali Congress": 3,
+    "CPN (Maoist Centre)": 1
+  },
+  "Pyuthan": {
+    "Nepali Congress": 3,
+    "CPN (Maoist Centre)": 3,
+    "CPN (UML)": 2,
+    "Rastriya Janmorcha": 1
+  },
+  "Rolpa": {
+    "CPN (Maoist Centre)": 7,
+    "Nepali Congress": 2,
+    "CPN (UML)": 1
+  },
+  "Rukum East": {
+    "CPN (Maoist Centre)": 3
+  },
+  "Rupandehi": {
+    "Nepali Congress": 10,
+    "CPN (UML)": 3,
+    "Loktantrik Samajwadi Party, Nepal": 1,
+    "Janta Pragatishil Parti, Nepal": 1,
+    "Janata Samajwadi Party, Nepal": 1
+  },
+  "Dailekh": {
+    "Nepali Congress": 5,
+    "CPN (UML)": 4,
+    "CPN (Maoist Centre)": 2
+  },
+  "Dolpa": {
+    "CPN (Unified Socialist)": 2,
+    "CPN (Maoist Centre)": 2,
+    "CPN (UML)": 2,
+    "Independent": 1,
+    "Nepali Congress": 1
+  },
+  "Humla": {
+    "Nepali Congress": 3,
+    "CPN (Maoist Centre)": 3,
+    "Independent": 1
+  },
+  "Jajarkot": {
+    "CPN (UML)": 3,
+    "Nepali Congress": 3,
+    "CPN (Maoist Centre)": 1
+  },
+  "Jumla": {
+    "Nepali Congress": 5,
+    "CPN (Maoist Centre)": 2,
+    "Independent": 1
+  },
+  "Kalikot": {
+    "CPN (Maoist Centre)": 5,
+    "Independent": 2,
+    "Nepali Congress": 2
+  },
+  "Mugu": {
+    "Nepali Congress": 2,
+    "CPN (Maoist Centre)": 1,
+    "CPN (Unified Socialist)": 1
+  },
+  "Rukum West": {
+    "CPN (Maoist Centre)": 4,
+    "Nepali Congress": 2
+  },
+  "Salyan": {
+    "Nepali Congress": 5,
+    "CPN (Maoist Centre)": 2,
+    "CPN (UML)": 2,
+    "CPN (Unified Socialist)": 1
+  },
+  "Surkhet": {
+    "Nepali Congress": 4,
+    "CPN (UML)": 4,
+    "CPN (Maoist Centre)": 1
+  },
+  "Achham": {
+    "Nepali Congress": 7,
+    "CPN (UML)": 2,
+    "CPN (Maoist Centre)": 1
+  },
+  "Baitadi": {
+    "CPN (UML)": 4,
+    "Nepali Congress": 4,
+    "Independent": 1,
+    "CPN (Maoist Centre)": 1
+  },
+  "Bajhang": {
+    "Nepali Congress": 6,
+    "CPN (UML)": 3,
+    "CPN (Maoist Centre)": 2,
+    "CPN (Unified Socialist)": 1
+  },
+  "Bajura": {
+    "CPN (UML)": 6,
+    "Nepali Congress": 3
+  },
+  "Dadeldhura": {
+    "Nepali Congress": 5,
+    "CPN (Maoist Centre)": 2
+  },
+  "Darchula": {
+    "CPN (UML)": 5,
+    "CPN (Maoist Centre)": 4
+  },
+  "Doti": {
+    "Nepali Congress": 7,
+    "CPN (Maoist Centre)": 1,
+    "CPN (UML)": 1
+  },
+  "Kailali": {
+    "Nagarik Unmukti Party": 4,
+    "Nepali Congress": 3,
+    "CPN (UML)": 2,
+    "CPN (Maoist Centre)": 2,
+    "Independent": 1,
+    "CPN (Unified Socialist)": 1
+  },
+  "Kanchanpur": {
+    "Nepali Congress": 5,
+    "CPN (UML)": 3,
+    "CPN (Maoist Centre)": 1
+  }
+}

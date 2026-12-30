@@ -1148,6 +1148,7 @@ function App() {
             </nav>
 
             <div className="topbar-utilities">
+              <a className="story-action-link" href="/map">Map</a>
               <a className="story-action-link" href="/tools">Tools</a>
               <InstallApp />
               <NepaliCalendar />

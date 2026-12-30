@@ -115,6 +115,7 @@ test('HTML entries use display=swap with preconnects, no CSS @import, and no rem
     'index.html': await read('index.html'),
     'faq.html': await read('faq.html'),
     'tools.html': await read('tools.html'),
+    'map.html': await read('map.html'),
     'public/404.html': await read('public/404.html'),
   };
   const googleFontUrls = new Set();
@@ -391,4 +392,12 @@ test('reports use stable, separately cacheable JSON outside the shell', async ()
   assert.match(js, /\/data\/reports\.json/);
   assert.match(js, /\/data\/statistics\.json/);
   assert.doesNotMatch(js, /(?:nrb|mof|nso)-[a-f0-9]{16}|giwmscdnone\.gov\.np/);
+});
+
+test('standalone and React pages share dropdown scrollbar defaults inline', async () => {
+  const css = await read('src/scrollbars.css');
+  for (const entry of ['index', 'calendar', 'reports', 'map', 'faq', 'tools']) {
+    const html = await read(`dist/${entry}.html`);
+    assert.ok(html.includes(css.trim()), entry);
+  }
 });

@@ -226,3 +226,36 @@ and feed brought total gzipped JavaScript from 117,949 to 121,294 bytes and
 CSS from 8,292 to 8,615 bytes. The main entry grew by 152 bytes. The local
 baseline was refreshed after checking the existing 120 KiB JavaScript and
 8.5 KiB CSS limits. The CSS budget has 89 bytes left.
+
+## District map hover
+
+Removed the 60 ms mouse entry timer. In headless Chromium at 1150 × 760,
+three runs of 20 district entries each gave median times of 68.5–69.2 ms
+before and 1.6–2.0 ms after. The p95 fell from 69.4–70.2 ms to 2.1–2.5 ms.
+Each sample dispatched a mouse pointerenter at a frame boundary, checked the
+active path each frame, verified the corresponding panel, and read the footer
+offset to include layout. The offset stayed constant. These local measurements
+exclude display paint and network time. The district map test checks that
+every entry updates the selection before the event returns.
+
+### Province and region filter review
+
+In headless Chromium at 1150 × 760, three runs over all 77 districts measured
+the synchronous mouse entry handler through the next layout read, excluding
+paint. The median ranged from 1.3–1.4 ms before review and 0.8–1.3 ms after.
+The final p95 ranges were 1.8–2.5 ms for district changes and 5.3–7.1 ms
+for filter changes across all 32 combinations. These are local measurements.
+The map and footer stayed in place across the combinations at six viewport
+widths from 320 to 1280 px.
+
+| Experiment | Result | Decision |
+| --- | --- | --- |
+| Rebuild one district panel on hover | Median rose to 2.0 ms | Reverted |
+| Hide inactive panels with display none and use a fixed height | Median rose to 2.2–2.4 ms | Reverted |
+| Write scrollTop on each filter update | 21 layouts in a burst of 20 changes, and hidden summaries retained their old position | Reverted |
+| Create a fresh scroll area only on filter changes | One layout in the same burst, and new summaries open at the heading | Kept |
+
+The map remains available offline. Its built HTML fell from 19,102 to 18,886
+bytes gzipped. With the Map link in the main navigation, two Terser passes
+produced 122,883 bytes of gzipped JavaScript against a 122,880-byte limit.
+Three passes produced 122,862 bytes with the original output language target.

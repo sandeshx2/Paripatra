@@ -1,0 +1,15 @@
+@supports (appearance: base-select) {
+  select, select::picker(select) { appearance: base-select; }
+}
+
+@media (forced-colors: none) {
+  :root { --scroll-thumb: light-dark(#898d94, #77777c); }
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+  }
+  /* Native picker popovers do not inherit the WebKit scrollbar pseudo-elements. */
+  select::picker(select) { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: light-dark(#60646b, #a3a3a8); }
+}

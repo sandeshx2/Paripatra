@@ -30,6 +30,7 @@ const PRECACHE_URLS = [
   OFFLINE_URL,
   '/faq.html',
   '/tools.html',
+  '/map.html',
   '/manifest.webmanifest',
   '/favicon.svg',
   '/icon.svg',
@@ -171,7 +172,7 @@ async function navigationResponse(event, pathname) {
   } catch {
     // Fall through to the installed shell when offline.
   }
-  const page = pathname.match(/^\/(faq|tools)(?:\.html|\/)?$/);
+  const page = pathname.match(/^\/(faq|tools|map)(?:\.html|\/)?$/);
   const shell = page ? `/${page[1]}.html` : APP_SHELL_URL;
   const cached = await match(STATIC_CACHE, shell);
   if (cached && !cached.redirected) return cached;

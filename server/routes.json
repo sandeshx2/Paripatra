@@ -1,6 +1,8 @@
 {
   "redirects": [{ "source": "/", "destination": "/news", "permanent": false }],
   "rewrites": [
+    { "source": "/map", "destination": "/map.html" },
+    { "source": "/map/", "destination": "/map.html" },
     { "source": "/tools", "destination": "/tools.html" },
     { "source": "/tools/", "destination": "/tools.html" },
     { "source": "/faq", "destination": "/faq.html" },

@@ -92,6 +92,9 @@ test('worker installs a versioned shell without accumulating URLs or deleting un
   for (const path of ['/tools', '/tools/', '/tools.html']) {
     assert.equal(await (await get(path, { mode: 'navigate' })).text(), '/tools.html');
   }
+  for (const path of ['/map', '/map/', '/map.html']) {
+    assert.equal(await (await get(path, { mode: 'navigate' })).text(), '/map.html');
+  }
   assert.equal(await get('/api/pdf?file=big'), undefined);
   assert.equal(await get('/unrelated'), undefined);
 });
