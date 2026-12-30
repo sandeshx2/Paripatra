@@ -354,7 +354,7 @@ test('static caching policy marks only content-hashed assets immutable', async (
 });
 
 test('reports use stable, separately cacheable JSON outside the shell', async () => {
-  const policy = JSON.parse(await read('server/routes.json')).headers.find(rule => rule.source === '/data/(reports|reports-index|statistics).json');
+  const policy = JSON.parse(await read('server/routes.json')).headers.find(rule => rule.source === '/data/(reports|reports-index|statistics|department-news).json');
   assert.ok(policy);
   assert.match(policy.headers[0].value, /max-age=300/);
   const files = await readdir('dist/assets');
@@ -401,4 +401,15 @@ test('standalone and React pages share dropdown scrollbar defaults inline', asyn
     const html = await read(`dist/${entry}.html`);
     assert.ok(html.includes(css.trim()), entry);
   }
+});
+
+test('department filters use a separately cached snapshot with the same tags as the API', async () => {
+  const { classifyNotice } = await import('../server/news-topics.ts');
+  const file = 'data/department-news.json';
+  const rows = JSON.parse(await read(file));
+  const built = JSON.parse(await read('dist/' + file));
+  assert.deepEqual(built, rows.map(classifyNotice));
+  assert.match(await read('dist/_headers'), /\/data\/department-news\.json\n  Cache-Control: public, max-age=300, must-revalidate/);
+  const js = await readdir('dist/assets');
+  assert.ok(!js.some(name => name.startsWith('department-news-')));
 });

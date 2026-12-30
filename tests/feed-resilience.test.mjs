@@ -183,3 +183,22 @@ test('stalled feed requests abort and reject after their timeout', async () => {
     { name: 'AbortError' },
   );
 });
+
+test('combined feed reserves at most one IPO per four unique government notices', async () => {
+  const { combinedStories } = await import('../src/feed-pages.ts');
+  const stories = (topic, offset) => Array.from({ length: 10 }, (_, i) => ({
+    topic, url: '/' + topic + i, timestamp: offset + i, likesCount: offset + i,
+  }));
+  const news = stories('government', 0);
+  const ipo = stories('ipo', 100);
+  const top = combinedStories([...news, news[0], news[1]], ipo, 'top');
+  assert.deepEqual(top.map(row => row.topic === 'ipo' ? row.url : '').filter(Boolean), ['/ipo9', '/ipo8']);
+  assert.equal(top[4], ipo[9]);
+  assert.equal(top[9], ipo[8]);
+  const latest = combinedStories(news, ipo, 'latest');
+  assert.equal(latest.length, 12);
+  assert.deepEqual(latest, latest.toSorted((a, b) => b.timestamp - a.timestamp));
+  assert.equal(combinedStories(news.slice(0, 3), ipo, 'top').length, 3);
+  assert.equal(combinedStories([], ipo, 'top').length, ipo.length);
+  assert.equal(ipo[0].url, '/ipo0', 'the IPO feed keeps its own order');
+});

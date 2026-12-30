@@ -6,7 +6,7 @@ const route = (path) => parseRoute(new URL(path, 'https://example.org'));
 
 test('news selections survive reload and history navigation', () => {
   for (const feed of ['top', 'latest']) {
-    for (const topic of ['all', 'government', 'tender', 'loksewa']) {
+    for (const topic of ['all', 'government', 'tender', 'loksewa', 'safety', 'banking', 'health', 'education', 'transport', 'energy', 'tech']) {
       assert.deepEqual(route(buildNewsUrl(feed, topic)), { section: 'news', feed, topic });
     }
   }

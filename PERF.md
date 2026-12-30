@@ -283,3 +283,29 @@ after fixes) in headless Chromium at 1150 × 760:
 | --- | --- | --- |
 | Replace `svg:has(> path.active)` dimming rule with `svg.has-active` class toggled only on empty ↔ active transitions | Tight hover p50 `0.5 → 0.1 ms` (p95 `0.6–0.8 → 0.2–0.3 ms`); isolated rAF p50 `1.7–1.9 → 1.2 ms` | Kept |
 | Precompute sorted party column lists outside `districtCsv()` | `districtCsv()` already `0.151 ms` avg for all 77 districts (only on confirm click) | Skipped (not a bottleneck) |
+
+## News filters and department PDFs
+
+Measured locally with Node 26.15.1, Vite production builds and Node gzipSync.
+The starting point was the local feature implementation before review. Initial News includes
+module preloads. The existing JavaScript and CSS limits and the machine baseline
+were unchanged.
+
+| Change kept | Total JS gzip before → after | Initial News JS gzip before → after |
+| --- | ---: | ---: |
+| Move the department snapshot out of the shell into cacheable JSON | 146,516 → 125,674 B | 95,435 → 95,238 B |
+| Classify notices during publication and in the Worker | 125,674 → 123,995 B | 95,238 → 93,568 B |
+| Keep build-only SEO fields out of the client | 123,995 → 123,349 B | 93,568 → 92,920 B |
+| Include the scoped PDF styles in the main stylesheet | 123,349 → 122,746 B | 92,920 → 92,316 B |
+| Return frequent filters with the first page and defer the directory until requested | 122,746 → 122,606 B | 92,316 → 92,178 B |
+| Share filtering and readiness logic, including the final PDF source checks | 122,606 → 122,485 B | 92,178 → 92,054 B |
+
+The directory costs 20,870 B gzipped on demand. Total CSS grew from about 8,180
+to 8,502 B after moving the viewer styles out of JS. The tests also verify the
+snapshot contents, cache headers and offline retention after cursor eviction.
+
+Replaying the 220 saved department content links with fixture HTML required
+220 detail requests per run before review. The first scan still needs 220.
+With all links already checked, the 03:17 UTC run required 29. The eight
+three-hour slots revisit all unchanged pages in a day. New and changed
+notices bypass the rotation.

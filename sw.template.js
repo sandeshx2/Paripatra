@@ -3,12 +3,12 @@
  * install alongside the active shell without replacing its HTML mid-update.
  * Bump CACHE_VERSION for changes to the feed cache format or policy.
  */
-const CACHE_VERSION = 'paripatra-v5';
+const CACHE_VERSION = 'paripatra-v6';
 const STATIC_CACHE = `${CACHE_VERSION}-static-__PWA_SHELL_REVISION__`;
 const API_CACHE = `${CACHE_VERSION}-api`;
 const MAX_EXTRA_PAGES = 24;
 const MAX_SEARCH_ENTRIES = 12;
-const PUBLICATIONS = ['/data/reports-index.json', '/data/reports.json', '/data/statistics.json'];
+const PUBLICATIONS = ['/data/department-news.json', '/data/reports-index.json', '/data/reports.json', '/data/statistics.json'];
 const WARM_PUBLICATIONS = ['/data/reports-index.json', '/data/statistics.json'];
 const FIRST_PAGES = new Set([
   ...PUBLICATIONS,

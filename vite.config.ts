@@ -1,3 +1,4 @@
+import { classifyNotice } from './server/news-topics';
 import { renderMap } from './server/map-page';
 import { workerAssets } from './server/worker-assets';
 import { reportFilters } from './src/reports';
@@ -20,7 +21,7 @@ import {
 
 // Keep mutable snapshots out of Rollup's import graph and the shell revision.
 function publicationFiles(): Plugin {
-  const files = ['reports', 'reports-index', 'statistics'];
+  const files = ['reports', 'reports-index', 'statistics', 'department-news'];
   function loadRows(name: 'reports' | 'statistics') {
     const dir = new URL(`./data/${name}/`, import.meta.url);
     const rows = readdirSync(dir).filter(file => file.endsWith('.json')).sort()
@@ -29,6 +30,10 @@ function publicationFiles(): Plugin {
     return rows.sort((a, b) => b[field].localeCompare(a[field]));
   }
   function snapshot(name: string) {
+    if (name === 'department-news') {
+      const rows = JSON.parse(readFileSync(new URL('./data/department-news.json', import.meta.url), 'utf8'));
+      return JSON.stringify(rows.map(classifyNotice));
+    }
     if (name === 'reports-index') {
       const rows = loadRows('reports');
       return JSON.stringify({

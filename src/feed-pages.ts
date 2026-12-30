@@ -1,5 +1,5 @@
 import { withFeedRequestTimeout } from './feed-request.ts';
-import type { LoksewaResponse, RawFeedItem, StoryItem } from './types';
+import type { FeedResponse, LoksewaResponse, PrimaryFeed, RawFeedItem, StoryItem } from './types';
 import { normalizeFeedItem } from './utils.ts';
 
 export type SliceKey = 'gov' | 'ipo' | 'tender' | 'loksewa';
@@ -12,10 +12,20 @@ const FEED_URLS = {
 };
 
 export interface FeedPage {
+  frequent?: FeedResponse['frequent'];
   stories: StoryItem[];
   cursor: string | null;
   paged?: boolean;
   stale?: boolean;
+}
+
+export function fetchDepartmentNews(): Promise<StoryItem[]> {
+  return withFeedRequestTimeout(async signal => {
+    const response = await fetch('/data/department-news.json', { signal });
+    if (!response.ok) throw Error('Department notices unavailable');
+    const rows: RawFeedItem[] = await response.json();
+    return rows.map((row, index) => normalizeFeedItem(row, 'government', index));
+  });
 }
 
 export function fetchPage(key: SliceKey, cursor: string | null = null, force = false): Promise<FeedPage> {
@@ -48,6 +58,7 @@ export function fetchPage(key: SliceKey, cursor: string | null = null, force = f
     return {
       stories: approved.map((item, idx) => normalizeFeedItem(item, origin, idx)),
       cursor: next,
+      frequent: Array.isArray(data) ? undefined : data.frequent,
       stale: response.headers.has('X-Paripatra-Snapshot'),
     };
   });
@@ -67,37 +78,14 @@ export async function searchOfficialUpdates(
     const data: { updates?: unknown } = await response.json();
     if (!Array.isArray(data?.updates)) throw new Error('Unexpected search response');
     const hits = data.updates.filter(
-      (
-        item,
-      ): item is {
-        id?: string;
-        title?: string;
-        description?: string;
-        url?: string;
-        author?: RawFeedItem['author'];
-        publishedDate?: string;
-        createdAt?: string;
-      } => Boolean(item) && typeof item === 'object',
+      (item): item is RawFeedItem & { description?: string } => Boolean(item) && typeof item === 'object',
     );
-    return dedupeStories(
-      hits.map((item, idx) =>
-        normalizeFeedItem(
-          {
-            id: item.id,
-            title: item.title,
-            content: item.description,
-            publishedDate: item.publishedDate,
-            createdAt: item.createdAt,
-            author: item.author,
-            url: item.id
-              ? `https://nepal.gov.np/updates/${encodeURIComponent(item.id)}`
-              : item.url,
-          },
-          'government',
-          idx,
-        ),
-      ),
-    );
+    return dedupeStories(hits.map((item, idx) => normalizeFeedItem({
+      ...item,
+      content: item.description,
+      // Portal search results link to the canonical update. Department rows retain their own URL.
+      url: item.id ? undefined : item.url,
+    }, 'government', idx)));
   }, undefined, signal);
 }
 
@@ -124,4 +112,33 @@ export function refreshPage(previous: FeedPage, fresh: FeedPage): FeedPage {
     cursor: previous.cursor,
     paged: true,
   };
+}
+
+export function sortStories(stories: StoryItem[], feed: PrimaryFeed): StoryItem[] {
+  if (feed === 'top') {
+    return [...stories].sort((a, b) => {
+      if (b.likesCount !== a.likesCount) return b.likesCount - a.likesCount;
+      return b.timestamp - a.timestamp;
+    });
+  }
+  if (feed === 'latest') {
+    return [...stories].sort((a, b) => b.timestamp - a.timestamp);
+  }
+  return stories;
+}
+
+// Rank each source separately so popular IPOs cannot crowd out official notices.
+export function combinedStories(government: StoryItem[], ipo: StoryItem[], feed: PrimaryFeed) {
+  const news = sortStories(dedupeStories(government), feed);
+  const market = sortStories(dedupeStories(ipo), feed);
+  if (!news.length) return market;
+  const selected = market.slice(0, Math.floor(news.length / 4));
+  if (feed === 'latest') return sortStories(dedupeStories([...news, ...selected]), feed);
+
+  const stories: StoryItem[] = [];
+  for (let i = 0; i < news.length; i += 4) {
+    stories.push(...news.slice(i, i + 4));
+    if (selected[i / 4]) stories.push(selected[i / 4]);
+  }
+  return dedupeStories(stories);
 }

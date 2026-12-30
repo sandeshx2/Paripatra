@@ -483,3 +483,37 @@ test('NRB cold conditional 304 caches redirect target while unrequested cold 304
     { url: pdfUrl, redirect: 'error', headers: undefined },
   ]);
 });
+
+test('department PDFs keep their source links and only published files can use the proxy', async t => {
+  const { default: notices } = await import('../data/department-news.json', { with: { type: 'json' } });
+  const { pdfResponse } = await import('../api/pdf.ts');
+  const file = notices.flatMap(row => row.documents ?? []).find(doc => doc.embedded);
+  const unlisted = 'https://giwmscdnone.gov.np/media/files/not-in-snapshot.pdf';
+  const invalid = [
+    'https://giwmscdnone.gov.np.example/media/fake.pdf',
+    'https://user@giwmscdnone.gov.np/media/fake.pdf',
+    'https://giwmscdnone.gov.np/media/../fake.pdf',
+    'https://giwmscdnone.gov.np/media/file.html?name=x.pdf',
+  ];
+  const story = normalizeFeedItem({
+    documents: [file ?? { path: unlisted, embedded: true }, ...invalid.map(path => ({ path }))],
+  }, 'government', 0);
+  assert.equal(story.pdfs.length, 1);
+  assert.equal(story.pdfs[0].embedded, true);
+  assert.equal(officialPdfUrl(story.pdfs[0]), file?.path ?? unlisted);
+  const read = path => pdfResponse({
+    method: 'GET', url: '/api/pdf?inline&file=' + encodeURIComponent(path), headers: {},
+  }, AbortSignal.timeout(2000));
+  const upstream = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, file.path);
+    assert.equal(options.redirect, 'error');
+    return new Response('%PDF-1.7 notice');
+  });
+  for (const url of [...invalid, unlisted]) assert.equal((await read(url)).status, 400);
+  assert.equal(upstream.mock.callCount(), 0);
+  if (file) {
+    const response = await read(file.path);
+    assert.equal(response.headers.get('content-type'), 'application/pdf');
+    assert.equal(await response.text(), '%PDF-1.7 notice');
+  }
+});

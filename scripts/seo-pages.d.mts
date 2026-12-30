@@ -10,6 +10,7 @@ export interface SeoPage {
   description: string;
   keywords: string;
 }
+export const SEO_VIEWS: Record<Exclude<SeoPage['key'], 'faq'>, Pick<SeoPage, 'title' | 'description' | 'path'>>;
 export const SEO_PAGES: SeoPage[];
 export function normalizeSiteUrl(value: string | undefined | null): string;
 export function absoluteUrl(siteUrl: string, path: string): string;

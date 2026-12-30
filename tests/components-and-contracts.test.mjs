@@ -148,10 +148,25 @@ test('News prefetches topics on pointer and keyboard intent', async () => {
 
   assert.match(mainSource, /document\.hidden \|\| connection\?\.saveData/);
   assert.match(mainSource, /sliceKeys\(topic === 'ipo' \? 'ipo' : activeSort, topic\)/);
-  assert.match(mainSource, /onPointerEnter=\{\(\) => onPrefetchTopic\?\.\(tabKey\)\}/);
-  assert.match(mainSource, /onFocus=\{\(\) => onPrefetchTopic\?\.\(tabKey\)\}/);
+  assert.match(mainSource, /<FeedSelect\s+id="topic"\s+options=\{options\}/);
+  assert.match(selectSource, /key === 'ArrowDown' \|\| key === 'ArrowUp'/);
+  assert.match(selectSource, /highlightOption\(open \? .*initialHighlight, true\)/);
+  assert.match(selectSource, /notifyHover .*onOptionHover\?\.\(visible\[index\]\[0\]\)/);
   assert.match(mainSource, /onOptionHover=\{onPrefetchTopic\}/);
   assert.match(mainSource, /onOpen=\{onPrefetchTopic &&/);
   assert.match(selectSource, /onPointerEnter=\{\(\) => onOptionHover\?\.\(key\)\}/);
   assert.match(selectSource, /onPointerMove=/);
+});
+
+test('collapsed cards distinguish embedded documents from linked PDFs', () => {
+  const render = pdfs => renderToStaticMarkup(React.createElement(StoryAccordion, {
+    story: makeStory({ pdfs }), isOpen: false, onToggleOpen: () => {},
+  }));
+  const file = { path: '/notice.pdf', name: 'Notice.pdf' };
+  const card = render([{ ...file, embedded: true }, { ...file, path: '/tender.pdf' }]);
+  assert.match(card.split('</summary>')[0], />Embedded PDF</);
+  assert.match(card, /View embedded PDF 1/);
+  assert.match(card, /View PDF 2/);
+  assert.match(render([file]), />PDF available</);
+  assert.doesNotMatch(render([]), /Embedded PDF|PDF available/);
 });

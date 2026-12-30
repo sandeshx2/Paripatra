@@ -8,3 +8,10 @@ export function documentUrl(file) {
   }
   return null;
 }
+
+// Require a canonical HTTPS media URL. The proxy also checks snapshot membership.
+export function isNoticeDocument(value) {
+  return typeof value === 'string' &&
+    /^https:\/\/giwmscdnone\.gov\.np\/media\/[^?#]+\.pdf(?:\?[^#]*)?$/i.test(value) &&
+    new URL(value).href === value;
+}

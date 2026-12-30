@@ -1,3 +1,4 @@
+import { isNewsSubject } from './news-topics.ts';
 import type { AppSection, PrimaryFeed, TopicFilter } from './types';
 
 interface Route {
@@ -18,10 +19,11 @@ export function parseRoute({ pathname, search }: Pick<Location, 'pathname' | 'se
   const params = new URLSearchParams(search);
   if (params.get('feed') === 'ipo') return { section: 'news', feed: 'ipo', topic: 'ipo' };
 
+  const subject = params.get('topic');
   let topic: TopicFilter = 'all';
   if (params.get('feed') === 'loksewa') topic = 'loksewa';
   else if (params.get('department') === 'Tender') topic = 'tender';
-  else if (params.get('topic') === 'government') topic = 'government';
+  else if (subject === 'government' || isNewsSubject(subject)) topic = subject;
 
   const sort = params.get('sort');
   const feed = sort === 'latest' || (sort !== 'top' && topic !== 'all') ? 'latest' : 'top';
@@ -32,7 +34,7 @@ export function buildNewsUrl(feed: PrimaryFeed, topic: TopicFilter): string {
   if (feed === 'top' && topic === 'all') return '/news';
   if (feed === 'ipo') return '/news?feed=ipo';
   const params = new URLSearchParams({ sort: feed });
-  if (topic === 'government') params.set('topic', topic);
+  if (topic === 'government' || isNewsSubject(topic)) params.set('topic', topic);
   if (topic === 'tender') params.set('department', 'Tender');
   if (topic === 'loksewa') params.set('feed', 'loksewa');
   return `/news?${params}`;

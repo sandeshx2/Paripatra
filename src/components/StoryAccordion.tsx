@@ -15,6 +15,7 @@ export const StoryAccordion = React.memo(function StoryAccordion({
   onToggleOpen,
 }: StoryAccordionProps) {
   const [pdf, setPdf] = React.useState<PdfAttachment | null>(null);
+  const hasEmbeddedPdf = story.pdfs?.some(file => file.embedded);
   const remaining = story.attachmentsCount - (story.pdfs?.filter(file => file.path.startsWith('/api/')).length || 0);
   const badgeClass =
     story.badgeVariant === 'ipo'
@@ -62,6 +63,11 @@ export const StoryAccordion = React.memo(function StoryAccordion({
             <span className="story-time" title={story.fullDate}>
               {story.timeLabel}
             </span>
+            {story.pdfs?.length ? (
+              <span className="story-badge story-badge--success">
+                {hasEmbeddedPdf ? 'Embedded PDF' : 'PDF available'}
+              </span>
+            ) : null}
           </div>
           <h2 className="story-headline">{story.title}</h2>
         </div>
@@ -82,7 +88,8 @@ export const StoryAccordion = React.memo(function StoryAccordion({
             {story.pdfs?.map((file, index, files) => (
               <button key={file.path} type="button" className="story-action-link"
                 aria-haspopup="dialog" title={file.name} onClick={() => setPdf(file)}>
-                View PDF{files.length > 1 ? ` ${index + 1}` : ''}
+                {file.embedded ? 'View embedded PDF' : 'View PDF'}
+                {files.length > 1 ? ` ${index + 1}` : ''}
               </button>
             ))}
             <a

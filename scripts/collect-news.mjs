@@ -2,6 +2,7 @@ import { load } from 'cheerio';
 import { readFile, writeFile } from 'node:fs/promises';
 import NepaliDate from 'nepali-date-converter';
 import { publishedDate } from './collect-reports.mjs';
+import { isNoticeDocument } from '../src/document-url.js';
 import offices from './news-offices.json' with { type: 'json' };
 
 const clean = text => text.replace(/\s+/g, ' ').trim();
@@ -61,7 +62,29 @@ export function notices(html, origin, department) {
   return [...found.values()].filter(r => r.title.length >= 6).sort((a,b) => b.publishedDate.localeCompare(a.publishedDate));
 }
 
-export async function collectNews(read) {
+// GIWMS notices can have both a flipbook and separate supporting documents.
+export function noticeDocuments(html, url) {
+  const $ = load(html);
+  const files = new Map();
+  function add(raw, embedded) {
+    if (!raw || !URL.canParse(raw, url)) return;
+    const file = new URL(raw, url);
+    file.hash = '';
+    if (!isNoticeDocument(file.href)) return;
+    if (embedded || !files.has(file.href)) files.set(file.href, { path: file.href, embedded });
+  }
+  for (const match of $('script').text().matchAll(/\b(?:var|let|const)\s+pdf\s*=\s*['"]([^'"]+)['"]/g)) add(match[1], true);
+  $('.details__desc a, .details__desc iframe, .details__desc embed, .details__desc object').each((_, el) => {
+    add($(el).attr('href') || $(el).attr('src') || $(el).attr('data'), !$(el).is('a'));
+  });
+  return [...files.values()];
+}
+
+// The collector runs every three hours. Check new and changed notices right
+// away, then spread unchanged detail pages across the eight runs in a day.
+// An empty documents array means a page was checked and contained no PDF.
+export async function collectNews(read, previous = new Map(), now = new Date()) {
+  const slot = Math.floor(now.getUTCHours() / 3);
   const entries = Object.entries(offices).values();
   const rows = [];
   async function worker() {
@@ -86,7 +109,20 @@ export async function collectNews(read) {
           }
         }
         if (!items.length) console.warn('No dated notices:', url);
-        rows.push(...items.slice(0, 12));
+        for (const item of items.slice(0, 12)) {
+          const content = new URL(item.url).pathname.match(/^\/content\/(\d+)\//);
+          if (content) {
+            const old = previous.get(item.url);
+            const unchanged = old?.title === item.title && old.publishedDate === item.publishedDate;
+            if (unchanged) item.documents = old.documents;
+            if (!item.documents || Number(content[1]) % 8 === slot) {
+              try {
+                item.documents = noticeDocuments(await read(item.url), item.url);
+              } catch (error) { console.warn(item.url, error.message); }
+            }
+          }
+          rows.push(item);
+        }
       } catch (error) { console.warn(url, error.message); }
     }
   }
@@ -94,11 +130,13 @@ export async function collectNews(read) {
   return rows;
 }
 
-export async function saveNews(rows) {
-  const file = 'data/department-news.json';
+const file = 'data/department-news.json';
+const savedNews = async () => new Map(JSON.parse(await readFile(file, 'utf8')).map(row => [row.url, row]));
+
+export async function saveNews(rows, previous) {
   if (!rows.length) throw Error('No updates collected');
-  const previous = JSON.parse(await readFile(file, 'utf8'));
-  const unique = new Map([...previous, ...rows].map(row => [row.url, row]));
+  const unique = previous ?? await savedNews();
+  for (const row of rows) unique.set(row.url, row);
   const counts = new Map();
   const latest = [...unique.values()].sort((a,b) =>
     b.publishedDate.localeCompare(a.publishedDate) || a.url.localeCompare(b.url)).filter(row => {
@@ -112,10 +150,11 @@ export async function saveNews(rows) {
 }
 
 if (import.meta.main) {
+  const previous = await savedNews();
   const rows = await collectNews(async url => {
     const response = await fetch(url, { signal: AbortSignal.timeout(18000) });
     if (!response.ok || host(response.url) !== host(url) || !response.url.startsWith('https:')) throw Error('Unavailable');
     return response.text();
-  });
-  await saveNews(rows);
+  }, previous);
+  await saveNews(rows, previous);
 }

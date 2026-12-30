@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Download, X } from 'lucide-react';
 import type { PdfAttachment } from '../types';
 import { officialPdfUrl } from '../utils';
-import viewerStyles from './PdfViewer.css?inline';
+import './PdfViewer.css';
 
 interface Props {
   file: PdfAttachment;
@@ -35,8 +35,6 @@ export default function PdfViewer({ file, original, page, onClose }: Props): Rea
   return createPortal(
     <dialog className="pdf-reader" ref={dialog} aria-label="PDF viewer"
       onCancel={onClose} onClick={event => { if (event.target === dialog.current) onClose(); }}>
-      {/* Scope the scroll lock and reader styles to the lifetime of this dialog. */}
-      <style>{viewerStyles}</style>
       <header>
         <strong title={file.name}>{file.name}</strong>
         {canDisplay && directLink}

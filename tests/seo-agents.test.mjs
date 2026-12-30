@@ -153,7 +153,7 @@ test('discovery headers and feed-frame indexing rules hold', async () => {
   assert.match(feedFrame, /<title>Paripatra feed frame<\/title>/);
 });
 
-test('runtime seo.ts uses shared SEO_PAGES and defaults to production URL', async () => {
+test('runtime seo.ts uses shared SEO_VIEWS and defaults to production URL', async () => {
   assert.equal(DEFAULT_SITE_URL, 'https://paripatra.sandeshx2.com');
   const seo = await read('src/seo.ts');
   assert.match(seo, /from '\.\.\/scripts\/seo-pages\.mjs'/);

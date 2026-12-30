@@ -67,7 +67,7 @@
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
     {
-      "source": "/data/(reports|reports-index|statistics).json",
+      "source": "/data/(reports|reports-index|statistics|department-news).json",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" }]
     },
     {

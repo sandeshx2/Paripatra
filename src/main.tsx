@@ -6,6 +6,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { isNewsSubject, needsFrequencyCheck } from './news-topics';
 import { buildNewsUrl, parseRoute } from './routes';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
@@ -32,8 +33,11 @@ import {
   waitForAnyFeedSuccess,
 } from './feed-readiness';
 import {
+  combinedStories,
   dedupeStories,
+  sortStories,
   fetchPage,
+  fetchDepartmentNews,
   refreshPage,
   searchOfficialUpdates,
   type FeedPage,
@@ -110,6 +114,41 @@ const TOPIC_META: Record<
     subheading: 'Policy updates, circulars and announcements from Nepal’s ministries.',
     sortable: true,
   },
+  safety: {
+    heading: 'Safety alerts',
+    subheading: 'Product recalls, road safety notices and disaster warnings.',
+    sortable: true,
+  },
+  banking: {
+    heading: 'Banking news',
+    subheading: 'Official updates on banking, payments, loans and foreign exchange.',
+    sortable: true,
+  },
+  health: {
+    heading: 'Health notices',
+    subheading: 'Public health updates, medicine recalls and vaccination notices.',
+    sortable: true,
+  },
+  education: {
+    heading: 'Education news',
+    subheading: 'School notices, scholarships and updates for students and teachers.',
+    sortable: true,
+  },
+  transport: {
+    heading: 'Transport news',
+    subheading: 'Road conditions, driving licences and public transport services.',
+    sortable: true,
+  },
+  energy: {
+    heading: 'Energy news',
+    subheading: 'Electricity supply, hydropower projects and transmission lines.',
+    sortable: true,
+  },
+  tech: {
+    heading: 'Tech news',
+    subheading: 'Cybersecurity, telecoms and digital infrastructure updates.',
+    sortable: true,
+  },
   tender: {
     heading: 'Tender notices',
     subheading: 'Public procurement notices and invitations to bid from government offices.',
@@ -160,23 +199,17 @@ const SORT_OPTIONS: ReadonlyArray<readonly [FeedSort, string]> = [
 const TOPIC_FILTERS: ReadonlyArray<readonly [TopicFilter, string]> = [
   ['all', 'All'],
   ['government', 'Government'],
+  ['safety', 'Safety'],
+  ['banking', 'Banking'],
+  ['health', 'Health'],
   ['tender', 'Tenders'],
   ['loksewa', 'Loksewa'],
   ['ipo', 'IPO'],
+  ['education', 'Education'],
+  ['transport', 'Transport'],
+  ['energy', 'Energy'],
+  ['tech', 'Tech'],
 ];
-
-function sortStories(stories: StoryItem[], feed: PrimaryFeed): StoryItem[] {
-  if (feed === 'top') {
-    return [...stories].sort((a, b) => {
-      if (b.likesCount !== a.likesCount) return b.likesCount - a.likesCount;
-      return b.timestamp - a.timestamp;
-    });
-  }
-  if (feed === 'latest') {
-    return [...stories].sort((a, b) => b.timestamp - a.timestamp);
-  }
-  return stories;
-}
 
 function prefersReducedMotion(): boolean {
   try {
@@ -189,7 +222,7 @@ function prefersReducedMotion(): boolean {
 function sliceKeys(feed: PrimaryFeed, topic: TopicFilter): SliceKey[] {
   if (feed === 'ipo') return ['ipo'];
   if (topic === 'all') return ['gov', 'ipo'];
-  return [topic === 'government' ? 'gov' : topic];
+  return [topic === 'government' || isNewsSubject(topic) ? 'gov' : topic];
 }
 
 function isViewReady(feed: PrimaryFeed, topic: TopicFilter, slices: FeedSlices): boolean {
@@ -207,13 +240,13 @@ function resolveViewState(feed: PrimaryFeed, topic: TopicFilter, slices: FeedSli
   let stories = sources[0].stories;
   // Keep fast IPO responses out of the combined feed until government news settles.
   if (sources.length > 1 && slices.gov.attempted) {
-    stories = sortStories(dedupeStories([...stories, ...sources[1].stories]), feed);
+    stories = combinedStories(stories, sources[1].stories, feed);
   } else if (topic === 'government' || topic === 'tender') {
     stories = sortStories(stories.filter(story => story.topic === topic), feed);
   }
   return {
     stories,
-    canLoadMore: sources.some(source => source.cursor),
+    canLoadMore: sources[0].stories.length ? Boolean(sources[0].cursor) : sources.some(source => source.cursor),
     hasError: sources.every(source => !source.loaded && source.error),
     stale: sources.some(source => source.stale),
   };
@@ -297,81 +330,26 @@ function useSlidingPill<T extends string>(activeKey: T) {
 }
 
 interface TopicFilterBarProps {
+  options: typeof TOPIC_FILTERS;
   activeTopic: TopicFilter;
   onSelectTopic: (topic: TopicFilter) => void;
   onPrefetchTopic?: (topic: TopicFilter) => void;
 }
 
-function TopicFilterBar({ activeTopic, onSelectTopic, onPrefetchTopic }: TopicFilterBarProps) {
-  const { listRef, setButtonRef, pill } = useSlidingPill<TopicFilter>(activeTopic);
-
+function TopicFilterBar({ options, activeTopic, onSelectTopic, onPrefetchTopic }: TopicFilterBarProps) {
   return (
     <div className="topic-filter-wrap">
       <span id="topic-label">Topic</span>
       <FeedSelect
         id="topic"
-        options={TOPIC_FILTERS}
+        options={options}
         value={activeTopic}
         onChange={onSelectTopic}
         onOptionHover={onPrefetchTopic}
         onOpen={onPrefetchTopic && (() => {
-          for (const [key] of TOPIC_FILTERS) onPrefetchTopic(key);
+          for (const [key] of options) onPrefetchTopic(key);
         })}
       />
-      <div
-        ref={listRef}
-        role="tablist"
-        aria-labelledby="topic-label"
-        className={`pill-tablist${pill.ready ? ' has-indicator' : ''}`}
-        onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
-          const idx = TOPIC_FILTERS.findIndex(([key]) => key === activeTopic);
-          let nextIdx = idx;
-          if (event.key === 'ArrowRight') nextIdx = (idx + 1) % TOPIC_FILTERS.length;
-          else if (event.key === 'ArrowLeft')
-            nextIdx = (idx - 1 + TOPIC_FILTERS.length) % TOPIC_FILTERS.length;
-          else if (event.key === 'Home') nextIdx = 0;
-          else if (event.key === 'End') nextIdx = TOPIC_FILTERS.length - 1;
-          else return;
-
-          event.preventDefault();
-          const nextTab = TOPIC_FILTERS[nextIdx][0];
-          onSelectTopic(nextTab);
-          document.getElementById(`topic-tab-${nextTab}`)?.focus();
-        }}
-      >
-        <span
-          aria-hidden="true"
-          className={`pill-indicator${pill.ready ? ' is-ready' : ''}${
-            pill.animated ? ' is-animated' : ''
-          }`}
-          style={{
-            width: `${pill.width}px`,
-            height: `${pill.height}px`,
-            transform: `translate3d(${pill.left}px, ${pill.top}px, 0)`,
-          }}
-        />
-        {TOPIC_FILTERS.map(([tabKey, tabLabel]) => {
-          const selected = activeTopic === tabKey;
-          return (
-            <button
-              key={tabKey}
-              ref={setButtonRef(tabKey)}
-              id={`topic-tab-${tabKey}`}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              aria-controls="headlines"
-              tabIndex={selected ? 0 : -1}
-              className={`topic-filter-btn${selected ? ' is-active' : ''}`}
-              onPointerEnter={() => onPrefetchTopic?.(tabKey)}
-              onFocus={() => onPrefetchTopic?.(tabKey)}
-              onClick={() => onSelectTopic(tabKey)}
-            >
-              {tabLabel}
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }
@@ -402,10 +380,41 @@ function App() {
   const [status, setStatus] = useState<FeedStatus>('loading');
   const [loadingMore, setLoadingMore] = useState(false);
   const [query, setQuery] = useState('');
+  const [department, setDepartment] = useState('');
+  const [urgentOnly, setUrgentOnly] = useState(false);
+  const [pdfOnly, setPdfOnly] = useState(false);
+  const [directory, setDirectory] = useState<StoryItem[]>();
+  const [directoryError, setDirectoryError] = useState(false);
+  const subject = isNewsSubject(displayedView.topic) ? displayedView.topic : null;
+  const frequent = slices.gov.frequent ?? [];
+  const topicOptions = TOPIC_FILTERS.filter(([key]) =>
+    !needsFrequencyCheck(key) || frequent.includes(key) || key === activeTopic);
+  const subjectStories = useMemo(() => {
+    const notices = dedupeStories([...slices.gov.stories, ...(directory ?? [])]);
+    if (subject) return notices.filter(story => story.tags?.includes(subject));
+    return displayedView.topic === 'government' ? notices.filter(story => story.topic === 'government') : notices;
+  }, [subject, slices.gov.stories, directory, displayedView.topic]);
+  const departments = useMemo(() => {
+    const hosts = new Map(subjectStories.map(item => [item.source, new URL(item.url).hostname] as const));
+    return [...hosts.keys()].sort().map(name => [name, name, name + ' ' + hosts.get(name)] as const);
+  }, [subjectStories]);
+  const needsDirectory = Boolean(subject || urgentOnly || pdfOnly);
+  const loadDirectory = useCallback(async () => {
+    if (directory) return;
+    setDirectoryError(false);
+    try {
+      setDirectory(await fetchDepartmentNews());
+    } catch {
+      setDirectoryError(true);
+    }
+  }, [directory]);
+  useEffect(() => {
+    if (activeSection === 'news' && needsDirectory) void loadDirectory();
+  }, [activeSection, needsDirectory, loadDirectory]);
   const trimmedQuery = query.trim();
   const supportsServerSearch =
     displayedView.topic !== 'ipo' && displayedView.topic !== 'loksewa';
-  const serverSearchActive = trimmedQuery.length > 0 && supportsServerSearch;
+  const serverSearchActive = !department && trimmedQuery.length > 0 && supportsServerSearch;
   const [searchState, setSearchState] = useState<SearchState>(EMPTY_SEARCH_STATE);
   const [searchAttempt, setSearchAttempt] = useState(0);
   const searchNowRef = useRef(false);
@@ -762,6 +771,11 @@ function App() {
 
       const headerChanged = nextTopic !== displayedViewRef.current.topic;
       if (nextFeed !== 'ipo') setActiveSort(nextFeed);
+      if (nextTopic !== activeTopic) {
+        setDepartment('');
+        setPdfOnly(false);
+        setUrgentOnly(false);
+      }
       setActiveTopic(nextTopic);
       activeViewKeyRef.current = `${nextFeed}:${nextTopic}`;
       syncUrlParams(nextFeed, nextTopic);
@@ -918,7 +932,10 @@ function App() {
     setLoadingMore(true);
     try {
       await Promise.all(keys.map(async (key) => {
-        const { cursor } = slicesRef.current[key];
+        const current = slicesRef.current;
+        if (key === 'ipo' && displayedView.topic === 'all' &&
+            current.gov.stories.length && current.ipo.stories.length > current.gov.stories.length / 4) return;
+        const { cursor } = current[key];
         if (!cursor) return;
         try {
           const result = await fetchPage(key, cursor);
@@ -970,10 +987,17 @@ function App() {
     serverSearchActive && searchMatches && searchState.status === 'error';
 
   const visibleStories = useMemo(() => {
+    let base = resolvedDisplayed.stories;
     if (serverSearchActive) {
-      return searchMatches && searchState.status === 'success' ? searchState.stories : [];
+      base = searchMatches && searchState.status === 'success' ? searchState.stories : [];
+      if (subject) base = sortStories(base.filter(item => item.tags?.includes(subject)), displayedView.feed);
+    } else if (department || needsDirectory) {
+      base = sortStories(subjectStories, displayedView.feed);
+      if (department) base = base.filter(item => item.source === department);
     }
-    const base = resolvedDisplayed.stories;
+    if (urgentOnly) base = base.filter(item => item.tags?.includes('urgent'));
+    if (pdfOnly) base = base.filter(story => story.pdfs?.length);
+    if (serverSearchActive) return base;
     const needle = trimmedQuery.toLocaleLowerCase();
     if (!needle) return base;
 
@@ -982,7 +1006,10 @@ function App() {
         .toLocaleLowerCase()
         .includes(needle),
     );
-  }, [serverSearchActive, searchMatches, searchState, trimmedQuery, resolvedDisplayed.stories]);
+  }, [
+    serverSearchActive, searchMatches, searchState, trimmedQuery, resolvedDisplayed.stories,
+    department, subject, subjectStories, displayedView.feed, pdfOnly, urgentOnly, needsDirectory,
+  ]);
 
   // Pre-expand the first story once per Top or IPO view (matching Folio design demo)
   useEffect(() => {
@@ -1043,22 +1070,13 @@ function App() {
     );
   }
 
-  const canLoadMore = serverSearchActive ? false : resolvedDisplayed.canLoadMore;
-  const displayedHasError = serverSearchActive ? searchFailed : resolvedDisplayed.hasError;
-
+  const canLoadMore = !department && !serverSearchActive && resolvedDisplayed.canLoadMore;
+  const displayedHasError = serverSearchActive ? searchFailed : !department && resolvedDisplayed.hasError;
   const displayedMeta = TOPIC_META[displayedView.topic];
-  const isCombinedAllView =
-    displayedView.topic === 'all' &&
-    (displayedView.feed === 'top' || displayedView.feed === 'latest');
+  const waitingForDirectory = needsDirectory && !directory && !directoryError;
   const isDisplayedReady = serverSearchActive
     ? !searchPending
-    : isCombinedAllView
-      ? isCombinedFeedReady({
-          hasStories: visibleStories.length > 0,
-          govAttempted: slices.gov.attempted,
-          ipoAttempted: slices.ipo.attempted,
-        })
-      : isViewReady(displayedView.feed, displayedView.topic, slices);
+    : !waitingForDirectory && (Boolean(department) || isViewReady(displayedView.feed, displayedView.topic, slices));
 
   const externalFeedUrl =
     displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
@@ -1231,10 +1249,39 @@ function App() {
                   </label>
                   <div className="feed-controls">
                     <TopicFilterBar
+                      options={topicOptions}
                       activeTopic={activeTopic}
                       onSelectTopic={handleTopicChange}
                       onPrefetchTopic={prefetchTopic}
                     />
+                    {(activeTopic === 'all' || activeTopic === 'government' || isNewsSubject(activeTopic)) && (
+                      <>
+                        <div className="feed-sort report-filter">
+                          <label id="department-label" htmlFor="department">Department</label>
+                          <FeedSelect<string>
+                            id="department"
+                            searchPlaceholder="Search departments…"
+                            value={department}
+                            options={[['', 'All departments'], ...departments]}
+                            onOpen={() => void loadDirectory()}
+                            onChange={setDepartment}
+                          />
+                        </div>
+                        {directoryError && (
+                          <button type="button" onClick={() => void loadDirectory()}>Retry loading departments</button>
+                        )}
+                        {(frequent.includes('urgent') || urgentOnly) && (
+                          <label className="feed-sort">
+                            <input type="checkbox" checked={urgentOnly} onChange={event => setUrgentOnly(event.target.checked)} />
+                            <span>Urgent</span>
+                          </label>
+                        )}
+                        <label className="feed-sort">
+                          <input type="checkbox" checked={pdfOnly} onChange={event => setPdfOnly(event.target.checked)} />
+                          <span>With PDF</span>
+                        </label>
+                      </>
+                    )}
                     {TOPIC_META[activeTopic].sortable && (
                       <div className="feed-sort">
                         <label id="sort-label" htmlFor="sort">
@@ -1340,7 +1387,7 @@ function App() {
                       />
                     ))}
 
-                    {visibleStories.length > 0 && canLoadMore && (
+                    {(visibleStories.length > 0 || needsDirectory) && canLoadMore && (
                       <div className="load-more-wrap">
                         <button
                           type="button"

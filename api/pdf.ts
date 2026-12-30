@@ -1,7 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { pipeline } from 'node:stream/promises';
 import { governmentCdn, isReportFile, origins } from '../server/report-sources.js';
-import { documentUrl } from '../src/document-url.js';
+import notices from '../data/department-news.json' with { type: 'json' };
+import { documentUrl, isNoticeDocument } from '../src/document-url.js';
 import cehrd from '../data/reports/cehrd.json' with { type: 'json' };
 import customs from '../data/reports/customs.json' with { type: 'json' };
 import dnpwc from '../data/reports/dnpwc.json' with { type: 'json' };
@@ -35,7 +36,9 @@ import oag from '../data/reports/oag.json' with { type: 'json' };
 
 export { documentUrl };
 
-// Only IDs from the published snapshots can select a report upstream.
+// Only published notice URLs and report IDs can select a CDN document.
+const noticeUrls = new Set((notices as { documents?: { path: string }[] }[])
+  .flatMap(row => row.documents ?? []).map(file => file.path).filter(isNoticeDocument));
 const bank = origins.nrb;
 const reportUrls = new Map([
   cehrd, customs, dnpwc, doenv, dofe, dohs, doli, dolma, dotm, dwri,
@@ -159,7 +162,7 @@ export async function pdfResponse(request: Pick<IncomingMessage, 'url' | 'method
   const params = new URL(request.url || '/', 'http://localhost').searchParams;
   const file = params.get('file') ?? '';
   const report = reportUrls.get(file);
-  const url = report ?? documentUrl(file);
+  const url = report ?? (noticeUrls.has(file) ? file : documentUrl(file));
   response.set('Cache-Control', 'no-store');
   if (request.method !== 'GET' || !url) {
     return new Response(null, { status: 400, headers: response });

@@ -1,6 +1,6 @@
 import {
   DEFAULT_SITE_URL,
-  SEO_PAGES,
+  SEO_VIEWS,
   SITE_NAME,
   normalizeSiteUrl,
 } from '../scripts/seo-pages.mjs';
@@ -26,15 +26,8 @@ type LandingKey =
   | 'calendar'
   | 'reports';
 
-const sharedViews = Object.fromEntries(
-  SEO_PAGES.map((page) => [
-    page.key,
-    { title: page.title, description: page.description, path: page.path },
-  ]),
-) as Record<'home' | 'ipo' | 'loksewa' | 'tender' | 'reports' | 'calendar', { title: string; description: string; path: string }>;
-
 const VIEW_SEO: Record<LandingKey, { title: string; description: string; path: string }> = {
-  ...sharedViews,
+  ...SEO_VIEWS,
   latest: {
     title: 'Latest Nepal Government Notices & Headlines — Paripatra',
     description:

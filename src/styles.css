@@ -316,11 +316,6 @@ summary {
   font-weight: 600;
 }
 
-.topic-filter-btn {
-  padding: 8px 12px;
-  line-height: 16px;
-}
-
 .pill-tablist button:hover:not(.is-active) {
   color: var(--on-surface);
 }
@@ -612,10 +607,6 @@ a.story-action-link:hover {
   white-space: nowrap;
 }
 
-.topic-filter-wrap .feed-select {
-  display: none;
-}
-
 .feed-select {
   position: relative;
 }
@@ -725,8 +716,6 @@ a.story-action-link:hover {
 @container (width < 600px) {
   .feed-controls { gap: 8px 10px; }
   .topic-filter-wrap, .feed-sort { gap: 6px; }
-  .topic-filter-wrap .pill-tablist { display: none; }
-  .topic-filter-wrap .feed-select { display: block; }
   .feed-select > [role='combobox'] { min-height: 38px; }
 }
 

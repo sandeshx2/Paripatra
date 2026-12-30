@@ -101,8 +101,8 @@ test('worker installs a versioned shell without accumulating URLs or deleting un
 
 test('open apps can load the previous Reports chunk after an update, even after worker restart', async () => {
   const { dispatch, env, stores } = worker();
-  const oldName = 'paripatra-v5-static-0000000000000001';
-  const previousName = 'paripatra-v5-static-0000000000000002';
+  const oldName = 'paripatra-v6-static-0000000000000001';
+  const previousName = 'paripatra-v6-static-0000000000000002';
   const chunk = '/assets/ReportsSection-previous.js';
   const oldest = await env.caches.open(oldName);
   await oldest.put('/news', new Response('oldest HTML'));
@@ -110,11 +110,11 @@ test('open apps can load the previous Reports chunk after an update, even after 
   await previous.put(chunk, new Response('previous reports'));
   await previous.put('/news', new Response('old HTML'));
   await previous.put('/data/reports.json', new Response('old data'));
-  await env.caches.open('paripatra-v5-static-incomplete');
+  await env.caches.open('paripatra-v6-static-incomplete');
   await dispatch('install');
   await dispatch('activate');
   assert.ok(!stores.has(oldName));
-  assert.ok(!stores.has('paripatra-v5-static-incomplete'));
+  assert.ok(!stores.has('paripatra-v6-static-incomplete'));
   assert.ok(stores.has(previousName));
 
   // Restart with only Cache Storage persisted.
@@ -196,7 +196,7 @@ test('offline navigation uses a direct shell and skips redirected responses', as
   assert.equal(await (await get('/reports', { mode: 'navigate' })).text(), '/offline.html');
 });
 
-test('first visit and subsequent refreshes keep report data available offline', async () => {
+test('report and department snapshots remain available offline after cursor eviction', async () => {
   const { dispatch, get, env } = worker();
   await dispatch('install');
   env.self.clients.matchAll = async () => [{ url: origin + '/reports/' }];
@@ -213,11 +213,12 @@ test('first visit and subsequent refreshes keep report data available offline', 
   env.fetch = () => Response.json([{ title: 'Updated' }], { headers: { Date: new Date().toUTCString() } });
   await get(path);
   await get('/data/statistics.json');
+  await get('/data/department-news.json');
   for (let i = 0; i < 30; i++) await get('/api/updates?cursor=' + i);
   env.fetch = () => new Response('outage', { status: 503 });
   assert.deepEqual(await (await get(path)).json(), [{ title: 'Updated' }]);
   env.fetch = offline;
-  for (const url of [path, '/data/statistics.json']) {
+  for (const url of [path, '/data/statistics.json', '/data/department-news.json']) {
     assert.deepEqual(await (await get(url)).json(), [{ title: 'Updated' }]);
   }
   assert.equal(await get('/data/other.json'), undefined);

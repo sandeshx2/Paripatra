@@ -210,6 +210,21 @@
       }
     },
     "schemas": {
+      "NewsTags": {
+        "type": "array",
+        "items": { "type": "string", "enum": ["safety", "banking", "health", "education", "transport", "energy", "tech", "urgent"] }
+      },
+      "NoticeDocuments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["path", "embedded"],
+          "properties": {
+            "path": { "type": "string", "format": "uri", "description": "Official PDF URL found on the department notice." },
+            "embedded": { "type": "boolean", "description": "True for PDFs embedded in the original notice page." }
+          }
+        }
+      },
       "FeedItem": {
         "type": "object",
         "description": "A normalized headline. Government items carry the full upstream shape; IPO items set only id/title/content/publishedDate/url/source.",
@@ -230,13 +245,16 @@
             "properties": { "department": { "type": "string" } }
           },
           "likes": { "type": "array", "items": {} },
-          "attachments": { "type": "array", "items": {} }
+          "attachments": { "type": "array", "items": {} },
+          "documents": { "$ref": "#/components/schemas/NoticeDocuments" },
+          "tags": { "$ref": "#/components/schemas/NewsTags" }
         }
       },
       "FeedPage": {
         "type": "object",
         "properties": {
           "items": { "type": "array", "items": { "$ref": "#/components/schemas/FeedItem" } },
+          "frequent": { "$ref": "#/components/schemas/NewsTags", "description": "Activity-based filters available on the first unfiltered updates page." },
           "nextCursor": { "type": ["string", "null"], "description": "Pass as ?cursor= for the next page; null when exhausted." }
         }
       },
@@ -254,6 +272,9 @@
         "properties": {
           "id": { "type": "string" },
           "title": { "type": "string" },
+          "documents": { "$ref": "#/components/schemas/NoticeDocuments" },
+          "tags": { "$ref": "#/components/schemas/NewsTags" },
+          "url": { "type": "string", "format": "uri" },
           "description": { "type": "string", "description": "Short summary snippet; empty string when unavailable." },
           "publishedDate": { "type": "string", "description": "ISO publication timestamp when available." },
           "createdAt": { "type": "string", "description": "ISO creation timestamp enriched from nepal.gov.np /api/updates/:id when available." }

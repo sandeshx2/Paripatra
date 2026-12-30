@@ -1,5 +1,5 @@
-import { documentUrl } from './document-url.js';
-import type { BadgeVariant, PdfAttachment, RawFeedItem, StoryItem, TopicFilter } from './types';
+import { documentUrl, isNoticeDocument } from './document-url.js';
+import type { BadgeVariant, PdfAttachment, RawFeedItem, StoryItem, StoryTopic } from './types';
 
 let fullDateFormatter: Intl.DateTimeFormat | undefined;
 let shortDateFormatter: Intl.DateTimeFormat | undefined;
@@ -96,12 +96,20 @@ function sanitizeExternalUrl(candidate: string | undefined, fallback: string): s
 }
 
 export function officialPdfUrl({ path }: PdfAttachment): string | undefined {
-  return documentUrl(path) ?? undefined;
+  return isNoticeDocument(path) ? path : documentUrl(path) ?? undefined;
 }
 
 function noticePdfs(raw: RawFeedItem): PdfAttachment[] | undefined {
   const id = raw.id || raw.uuid;
   const files: PdfAttachment[] = [];
+  if (Array.isArray(raw.documents)) {
+    for (const document of raw.documents) {
+      const path = document?.path;
+      if (!isNoticeDocument(path)) continue;
+      const name = new URL(path).pathname.split('/').pop() || 'Notice.pdf';
+      files.push({ path, embedded: document.embedded === true, name: name.replaceAll('%20', ' ') });
+    }
+  }
   if (id && Array.isArray(raw.attachments)) {
     for (const item of raw.attachments) {
       if (!item || typeof item !== 'object') continue;
@@ -127,14 +135,14 @@ function noticePdfs(raw: RawFeedItem): PdfAttachment[] | undefined {
 
 export function normalizeFeedItem(
   raw: RawFeedItem,
-  origin: Exclude<TopicFilter, 'all'>,
+  origin: StoryTopic,
   index: number,
 ): StoryItem {
   const title = (raw.title || raw.titleEn || 'Untitled update').trim();
   const rawContent = raw.content && raw.content.trim() !== title ? raw.content.trim() : '';
   const department = raw.author?.department?.trim();
   const isTender = origin === 'tender' || department?.toLocaleLowerCase() === 'tender';
-  const topic: Exclude<TopicFilter, 'all'> =
+  const topic: StoryTopic =
     origin === 'ipo'
       ? 'ipo'
       : origin === 'loksewa'
@@ -183,7 +191,8 @@ export function normalizeFeedItem(
     fullDate,
     timestamp,
     url,
-    pdfs: raw.attachments?.length || raw.fileUrl ? noticePdfs(raw) : undefined,
+    tags: raw.tags,
+    pdfs: raw.documents?.length || raw.attachments?.length || raw.fileUrl ? noticePdfs(raw) : undefined,
     attachmentsCount: Array.isArray(raw.attachments) ? raw.attachments.length : 0,
     likesCount: Array.isArray(raw.likes) ? raw.likes.length : 0,
   };
