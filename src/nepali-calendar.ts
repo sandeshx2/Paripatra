@@ -3,13 +3,13 @@
 // Asia/Kathmandu. Loaded dynamically so the main bundle stays within its
 // gzip budget; Vite emits a content-hashed chunk precached by the service
 // worker for instant offline calendar lookups with no external API calls.
-type NepaliCalendarPackage = typeof import('nepali-calendar-api');
+type NepaliCalendarPackage = typeof import('./calendar-api.ts');
 
 let calendarPackagePromise: Promise<NepaliCalendarPackage> | null = null;
 
 export function loadCalendarPackage(): Promise<NepaliCalendarPackage> {
   if (!calendarPackagePromise) {
-    calendarPackagePromise = import('nepali-calendar-api').catch((error) => {
+    calendarPackagePromise = import('./calendar-api.ts').catch((error) => {
       calendarPackagePromise = null;
       throw error;
     });

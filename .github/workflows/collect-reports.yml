@@ -2,7 +2,7 @@ name: Collect reports
 
 on:
   schedule:
-    - cron: '23 0,12 * * *'
+    - cron: '15 23 * * *' # 05:00 the next day in Nepal (UTC+05:45)
   workflow_dispatch:
 
 concurrency:

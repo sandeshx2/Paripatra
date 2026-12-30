@@ -2,7 +2,7 @@
 
 Run `npm run reports:collect` with Node 26 from the repository root. The collector updates only `data/reports/*.json`. The directory stores links to the publisher and its PDFs or data resources. It does not mirror documents or extract numbers.
 
-The scheduled workflow runs at 00:23 and 12:23 UTC on main. It needs permission to push snapshots to main and dispatch CI. Cloudflare Workers watches the repository for changes. No changes means no commit. If a publisher fails, the previous records remain available and the job reports a failure after publishing successful updates.
+The workflow is scheduled daily at 05:00 Nepal time (23:15 UTC the previous day) on main. It needs permission to push snapshots to main and dispatch CI. Cloudflare Workers watches the repository for changes. No changes means no commit. If a publisher fails, the previous records remain available and the job reports a failure after publishing successful updates.
 
 ## Sources
 

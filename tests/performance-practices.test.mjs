@@ -383,6 +383,7 @@ test('reports use stable, separately cacheable JSON outside the shell', async ()
       const expectedSources = Object.keys(expectedCategories).sort();
       for (const source of expectedSources) expectedCategories[source].sort();
       assert.deepEqual(index.sources, expectedSources);
+      assert.deepEqual(index.publisherNames, Object.fromEntries(expected.map(row => [row.source, row.publisher])));
       assert.deepEqual(index.categoriesBySource, expectedCategories);
     }
   }

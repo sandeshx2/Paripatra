@@ -101,13 +101,6 @@ html[data-theme='dark'] {
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-  /* Reserve the scrollbar gutter so switching to short sections (Reports)
-     never shifts the centered top bar horizontally. */
-  scrollbar-gutter: stable;
-}
-
 body {
   margin: 0;
   background-color: var(--surface);
@@ -344,7 +337,8 @@ summary {
   -webkit-tap-highlight-color: transparent;
 }
 
-:is(button, a, summary):focus-visible {
+:is(button, a, summary):focus-visible,
+.feed-select input:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--on-surface) 65%, transparent);
   outline-offset: 2px;
 }
@@ -371,7 +365,7 @@ a.story-action-link:hover {
   gap: var(--gutter-sm);
   margin-left: auto;
   min-width: 0;
-  max-width: 100%;
+  width: 100%;
 }
 
 .topbar-utilities > .story-action-link {
@@ -626,7 +620,8 @@ a.story-action-link:hover {
   position: relative;
 }
 
-.feed-select button {
+.feed-select button,
+.feed-select input {
   position: relative;
   display: flex;
   align-items: center;
@@ -641,7 +636,7 @@ a.story-action-link:hover {
   white-space: nowrap;
 }
 
-.feed-select > button {
+.feed-select > [role='combobox'] {
   justify-content: space-between;
   gap: 10px;
   min-height: 36px;
@@ -663,8 +658,8 @@ a.story-action-link:hover {
   font-weight: 600;
 }
 
-.feed-select > button:hover,
-.feed-select > button[aria-expanded='true'],
+.feed-select > [role='combobox']:hover,
+.feed-select > [aria-expanded='true'],
 .feed-options .is-highlighted {
   background: var(--surface-container-low);
 }
@@ -675,16 +670,53 @@ a.story-action-link:hover {
 }
 
 .feed-options {
+  border-color: color-mix(in srgb, var(--surface-container-high), white 18%);
   min-width: max(100%, 168px);
   width: max-content;
+  max-height: var(--available-height);
   padding: 4px;
   overflow-y: auto;
 }
 
-.report-publisher .feed-select { min-width: 96px; }
-.report-category .feed-select { min-width: 140px; }
+.report-filter {
+  flex: 1 1 260px;
+  min-width: 0;
+}
 
-.report-publisher .feed-options,
+.report-filter .feed-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.feed-select > input[role='combobox'] {
+  padding-right: 30px;
+  text-overflow: ellipsis;
+}
+
+.feed-select > input + .ui-icon {
+  top: calc(50% - .5em);
+  pointer-events: none;
+}
+
+.report-filter .feed-options {
+  width: 100%;
+  min-width: 0;
+  max-height: min(20rem, var(--available-height, 20rem));
+  overscroll-behavior: contain;
+}
+
+.report-filter .feed-options [role='option'] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 19px;
+}
+
+.feed-options [aria-disabled='true'] {
+  padding: 10px;
+  text-align: center;
+  color: var(--on-surface-variant);
+}
+
 .topic-filter-wrap .feed-options {
   left: 0;
   right: auto;
@@ -695,7 +727,7 @@ a.story-action-link:hover {
   .topic-filter-wrap, .feed-sort { gap: 6px; }
   .topic-filter-wrap .pill-tablist { display: none; }
   .topic-filter-wrap .feed-select { display: block; }
-  .feed-select > button { min-height: 38px; }
+  .feed-select > [role='combobox'] { min-height: 38px; }
 }
 
 .search-field {
@@ -762,6 +794,19 @@ a.story-action-link:hover {
 /* Nepali Calendar (see src/components/NepaliCalendar.tsx): a slim
    "today in Nepal" bar in the top bar that expands into the BS month
    grid. */
+/* Keep the date and theme button together while the local calendar loads.
+   The date skeleton, weekday and month must all use the same footprint. */
+.calendar-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--gutter-sm);
+  width: min(256px, calc(44vw + 44px), 100%);
+}
+
+.calendar-controls .nepali-calendar {
+  flex: 1;
+}
+
 .nepali-calendar {
   min-width: 0;
 }
@@ -844,6 +889,7 @@ a.story-action-link:hover {
 }
 
 .feed-select [aria-expanded='true'] .ui-icon,
+.feed-select [aria-expanded='true'] + .ui-icon,
 .nepali-calendar-bar[aria-expanded='true'] .nepali-cal-bar-chevron {
   transform: rotate(180deg);
 }
@@ -1634,12 +1680,17 @@ button.story-action-link:hover {
 }
 
 /* Reports directory and charts */
+.section-view:has(.reports-loader, .story-skeleton) {
+  min-height: 100svh;
+}
+
 .reports-loader {
   position: fixed;
   inset: 0;
   display: grid;
   place-items: center;
   pointer-events: none;
+  animation: fadeIn 150ms 180ms backwards;
 }
 
 .reports-loader svg {

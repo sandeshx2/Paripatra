@@ -231,6 +231,8 @@ test('directory search combines source, category and title and PDF citations ret
   assert.deepEqual(filterReports([report], '2025', '', 'nrb'), []);
   assert.deepEqual(filterReports([report], '', 'Statistics', ''), []);
   const html = renderToStaticMarkup(React.createElement(Directory, { reports: [report] }));
+  assert.match(html, /<input[^>]*id="publisher"[^>]*aria-autocomplete="list"/);
+  assert.match(html, /<input[^>]*id="category"[^>]*aria-autocomplete="list"/);
   assert.match(html, /Economic Survey 2025/);
   assert.match(html, /Ministry of Finance/);
   const citation = renderToStaticMarkup(React.createElement(Sources, { report, page: 14 }));

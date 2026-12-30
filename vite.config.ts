@@ -1,5 +1,6 @@
 import { renderMap } from './server/map-page';
 import { workerAssets } from './server/worker-assets';
+import { reportFilters } from './src/reports';
 import { defineConfig, loadEnv } from 'vite';
 import type { Connect, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -30,17 +31,9 @@ function publicationFiles(): Plugin {
   function snapshot(name: string) {
     if (name === 'reports-index') {
       const rows = loadRows('reports');
-      const categoriesBySource: Record<string, string[]> = {};
-      for (const row of rows) {
-        const list = (categoriesBySource[row.source] ??= []);
-        if (!list.includes(row.category)) list.push(row.category);
-      }
-      const sources = Object.keys(categoriesBySource).sort();
-      for (const source of sources) categoriesBySource[source].sort();
       return JSON.stringify({
         total: rows.length,
-        sources,
-        categoriesBySource,
+        ...reportFilters(rows),
         items: rows.slice(0, 12),
       });
     }
@@ -356,8 +349,9 @@ export default defineConfig({
   plugins: [react(), sharedScrollbars(), workerAssets(), publicationFiles(), seoDiscoveryFiles(), pwaServiceWorker(), faqCleanRoute(), notFoundPage(), governmentUpdatesProxy()],
   server: { proxy: { '/api/price-watcher': 'http://127.0.0.1:4179' } },
   build: {
+    target: 'es2020',
     minify: 'terser',
-    terserOptions: { compress: { passes: 3 } },
+    terserOptions: { ecma: 2020, compress: { passes: 3 } },
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),

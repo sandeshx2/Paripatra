@@ -48,6 +48,7 @@ import type {
 } from './types';
 import { applyViewSeo } from './seo';
 import './styles.css';
+import './components/CalendarTools.css';
 
 const OFFICIAL_PORTAL_URL = 'https://nepal.gov.np';
 const SHARESANSAR_IPO_URL = 'https://www.sharesansar.com/category/ipo-fpo-news';
@@ -1151,20 +1152,22 @@ function App() {
               <a className="story-action-link" href="/map">Map</a>
               <a className="story-action-link" href="/tools">Tools</a>
               <InstallApp />
-              <NepaliCalendar />
-              <button
-                type="button"
-                className="icon-circle-btn"
-                aria-label={theme === 'dark' ? 'Toggle light reader mode' : 'Toggle dark reader mode'}
-                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                onClick={toggleTheme}
-              >
-                {theme === 'dark' ? (
-                  <Sun className="ui-icon" aria-hidden="true" />
-                ) : (
-                  <Moon className="ui-icon" aria-hidden="true" />
-                )}
-              </button>
+              <div className="calendar-controls">
+                <NepaliCalendar />
+                <button
+                  type="button"
+                  className="icon-circle-btn"
+                  aria-label={theme === 'dark' ? 'Toggle light reader mode' : 'Toggle dark reader mode'}
+                  title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                  onClick={toggleTheme}
+                >
+                  {theme === 'dark' ? (
+                    <Sun className="ui-icon" aria-hidden="true" />
+                  ) : (
+                    <Moon className="ui-icon" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -1176,9 +1179,15 @@ function App() {
             className="section-view"
           >
             {activeSection === 'reports' ? (
-              <React.Suspense fallback={<ReportsLoader />}>
-                <ReportsSection />
-              </React.Suspense>
+              <section className="folio-canvas" style={{ width: '100%' }} aria-labelledby="reports-heading">
+                <header className="folio-header">
+                  <h1 id="reports-heading" className="folio-heading">Reports</h1>
+                  <p className="folio-subheading">Official publications from Nepal.</p>
+                </header>
+                <React.Suspense fallback={<ReportsLoader />}>
+                  <ReportsSection />
+                </React.Suspense>
+              </section>
             ) : (
               <>
                 <header className="folio-header">

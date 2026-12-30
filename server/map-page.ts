@@ -7,7 +7,7 @@ const colors: Record<string, string> = {
   Koshi: '#6fc5b0',
   Madhesh: '#f2b462',
   Bagmati: '#81adea',
-  Gandaki: '#af99e0',
+  Gandaki: '#e08bb8',
   Lumbini: '#e99185',
   Karnali: '#77c1d9',
   Sudurpashchim: '#a5c776',

@@ -25,11 +25,65 @@ export interface Statistic {
   charts?: ReportChartConfig[];
 }
 
-export interface ReportIndex {
-  total: number;
+interface ReportFilters {
   sources: string[];
+  publisherNames?: Record<string, string>;
   categoriesBySource: Record<string, string[]>;
+}
+
+export interface ReportIndex extends ReportFilters {
+  total: number;
   items: Report[];
+}
+
+// The preview and the full directory must offer the same filters.
+export function reportFilters(reports: Report[]): ReportFilters {
+  const publisherNames: Record<string, string> = {};
+  const categoriesBySource: Record<string, string[]> = {};
+  for (const { source, publisher, category } of reports) {
+    publisherNames[source] = publisher;
+    const list = (categoriesBySource[source] ??= []);
+    if (!list.includes(category)) list.push(category);
+  }
+  const sources = Object.keys(categoriesBySource).sort();
+  for (const source of sources) categoriesBySource[source].sort();
+  return { sources, publisherNames, categoriesBySource };
+}
+
+export function publisherOptions(filters: ReportFilters) {
+  return filters.sources.map((key) => {
+    // Older offline indexes only have the publisher code.
+    const name = filters.publisherNames?.[key] ?? key.toUpperCase();
+    return [key, name, `${key} ${name}`] as const;
+  }).sort(([, a], [, b]) => a.localeCompare(b));
+}
+
+// Fold spelling and plural variants found in the archives, keeping the
+// original labels on report cards and distinct subjects in separate groups.
+function categoryKey(label: string) {
+  return label.normalize('NFKC').replace(/[\u200b-\u200d\ufeff]/g, '').trim().replace(/\s+/g, ' ')
+    .toLowerCase()
+    .replace(/\b(report|publication)s$/, '$1')
+    .replace(/हर[ुू]$/, '')
+    .replace(/^स्वत\s*[:ः]\s*/, 'स्वतः ')
+    .replace(/^बार्षिक /, 'वार्षिक ')
+    .replace(/प्रगती /g, 'प्रगति ');
+}
+
+export function categoryOptions(filters: ReportFilters, publisher: string) {
+  const { categoriesBySource } = filters;
+  const labels = publisher ? categoriesBySource[publisher] ?? [] : Object.values(categoriesBySource).flat();
+  const groups = new Map<string, string[]>();
+  for (const label of new Set(labels)) {
+    const key = categoryKey(label);
+    const variants = groups.get(key);
+    if (variants) variants.push(label);
+    else groups.set(key, [label]);
+  }
+  return [...groups].map(([key, variants]) => {
+    const label = variants.find(name => name.toLowerCase() === key) ?? variants[0];
+    return [key, label, variants.join(' ')] as const;
+  }).sort(([a], [b]) => a.localeCompare(b));
 }
 
 const isReportIndex = (data: unknown): data is ReportIndex => {
@@ -67,8 +121,11 @@ export const statistics = snapshot<Statistic[]>('/data/statistics.json');
 export function filterReports(reports: Report[], query: string, category: string, publisher: string) {
   const terms = query.toLowerCase().trim().split(/\s+/);
   if (!terms[0] && !category && !publisher) return reports;
+  const selected = categoryKey(category);
   return reports.filter((r) => {
-    if ((category && category !== r.category) || (publisher && publisher !== r.source)) return false;
+    if (publisher && publisher !== r.source) return false;
+    if (selected && selected !== categoryKey(r.category)) return false;
+    if (!terms[0]) return true;
     const text = [r.title, r.source, r.publisher, r.category, r.date, fiscalMonths(r)].join(' ').toLowerCase();
     return terms.every((term) => text.includes(term));
   });

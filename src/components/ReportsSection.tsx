@@ -1,6 +1,9 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { FileText, Search } from 'lucide-react';
-import { directory, filterReports, fiscalMonths, reportIndex, statistics, type Report, type ReportIndex } from '../reports';
+import {
+  categoryOptions, directory, filterReports, fiscalMonths, publisherOptions, reportFilters, reportIndex, statistics,
+  type Report, type ReportIndex,
+} from '../reports';
 import { ReportsLoader } from './BrandMark';
 import PdfViewer from './PdfViewer';
 import { FeedSelect } from './FeedSelect';
@@ -8,7 +11,6 @@ import { FeedSelect } from './FeedSelect';
 const Visuals = lazy(() => import('./ReportChart'));
 const date = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
 const format = (iso: string) => date.format(new Date(iso));
-const uniqueSorted = (values: string[]) => [...new Set(values)].sort();
 const LOADING = <p role="status">Loading…</p>;
 
 function Coverage({ report }: { report: Report }) {
@@ -70,12 +72,9 @@ export function Directory({
   const [category, setCategory] = useState('');
   const [publisher, setPublisher] = useState('');
   const [limit, setLimit] = useState(12);
-  const sources = reports ? uniqueSorted(reports.map(r => r.source)) : index ? index.sources : [];
-  const categories = reports
-    ? uniqueSorted(reports.filter(r => !publisher || r.source === publisher).map(r => r.category))
-    : index
-      ? publisher ? index.categoriesBySource[publisher] ?? [] : uniqueSorted(Object.values(index.categoriesBySource).flat())
-      : [];
+  const filters = useMemo(() => reports ? reportFilters(reports) : index, [reports, index]);
+  const sources = useMemo(() => filters ? publisherOptions(filters) : [], [filters]);
+  const categories = useMemo(() => filters ? categoryOptions(filters, publisher) : [], [filters, publisher]);
   const filtering = query.trim() || category || publisher;
   const results = useMemo(
     () => reports ? filterReports(reports, query, category, publisher) : index ? index.items : [],
@@ -103,25 +102,27 @@ export function Directory({
           />
         </label>
         <div className="feed-controls">
-          <div className="feed-sort report-publisher">
+          <div className="feed-sort report-filter">
             <label id="publisher-label" htmlFor="publisher">
               Publisher
             </label>
             <FeedSelect
               id="publisher"
+              searchPlaceholder="Search publishers…"
               value={publisher}
-              options={[['', 'All'], ...sources.map((k) => [k, k.toUpperCase()] as const)]}
+              options={[['', 'All'], ...sources]}
               onChange={(v) => onFilter(() => { setPublisher(v); setCategory(''); }, v)}
             />
           </div>
-          <div className="feed-sort report-category">
+          <div className="feed-sort report-filter">
             <label id="category-label" htmlFor="category">
               Category
             </label>
             <FeedSelect
               id="category"
+              searchPlaceholder="Search categories…"
               value={category}
-              options={[['', 'All'], ...categories.map((k) => [k, k] as const)]}
+              options={[['', 'All'], ...categories]}
               onChange={(v) => onFilter(() => setCategory(v), v)}
             />
           </div>
@@ -224,11 +225,7 @@ export function ReportsSection() {
   if (!full.rows && !preview.rows) return (needFull ? full.retry : preview.retry) || <ReportsLoader />;
 
   return (
-    <section className="folio-canvas" style={{ width: '100%' }} aria-labelledby="reports-heading">
-      <header className="folio-header">
-        <h1 id="reports-heading" className="folio-heading">Reports</h1>
-        <p className="folio-subheading">Official publications from Nepal.</p>
-      </header>
+    <>
       <div className="pill-tablist" role="group" aria-label="Report views" style={{ alignSelf: 'start' }}>
         {['All Reports', 'Statistics'].map((label, i) => {
           const isStats = i === 1;
@@ -258,7 +255,7 @@ export function ReportsSection() {
           retry={full.retry}
         />
       )}
-    </section>
+    </>
   );
 }
 

@@ -23,7 +23,7 @@ npm run dev
 
 ## Reports
 
-Open `/reports` to search historical PDFs, spreadsheets and economic data from government ministries, departments, Nepal Rastra Bank and the Auditor General. Filter by publisher or category. The [reports guide](data/README.md) covers scheduled collection and adding verified statistics with PDF citations. After an online visit, the directory is available offline. Opening a PDF requires a connection.
+Open `/reports` to search historical PDFs, spreadsheets and economic data from government ministries, departments, Nepal Rastra Bank and the Auditor General. Type a department name or abbreviation in Publisher, or search for a category. Shared categories include reports from every matching publisher unless you select one. The [reports guide](data/README.md) covers scheduled collection and adding verified statistics with PDF citations. After an online visit, the directory is available offline. Opening a PDF requires a connection.
 
 ## Install as an app (PWA)
 

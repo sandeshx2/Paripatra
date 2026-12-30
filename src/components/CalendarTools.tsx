@@ -13,7 +13,6 @@ import {
   type CalendarDate,
   type NepaliMonthCalendar,
 } from '../nepali-calendar';
-import './CalendarTools.css';
 
 function monthOptions(names: readonly string[]) {
   return names.map((name, index) =>

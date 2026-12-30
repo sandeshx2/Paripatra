@@ -262,6 +262,45 @@ test('publication validation permits explicit gaps but rejects typos', () => {
   assert.throws(() => validateSeries([null, null]));
 });
 
+test('publisher names are displayed in full and abbreviations remain searchable', async () => {
+  const { reportFilters, publisherOptions } = await import('../src/reports.ts');
+  const filters = reportFilters(['nrb', 'mof', 'mof'].map(source => ({
+    source, publisher: publishers[source], category: 'Annual report',
+  })));
+  const options = publisherOptions(filters);
+  assert.deepEqual(options.map(([, label]) => label), ['Ministry of Finance', 'Nepal Rastra Bank']);
+  assert.match(options[1][2], /nrb/i);
+  assert.match(options[1][2], /rastra/i);
+});
+
+test('a shared category includes every spelling and still respects the publisher', async () => {
+  const { reportFilters, categoryOptions, filterReports } = await import('../src/reports.ts');
+  const rows = [
+    { source: 'oag', category: 'Annual Report' },
+    { source: 'mofa', category: 'Annual Reports' },
+    { source: 'nrb', category: 'Annual reports' },
+    { source: 'npc', category: ' ANNUAL  REPORTS ' },
+    { source: 'npc', category: 'Annual progress report' },
+  ].map(row => ({ ...row, publisher: publishers[row.source] }));
+  const filters = reportFilters(rows);
+  const options = categoryOptions(filters, '');
+  assert.equal(options.length, 2);
+  const [annual] = options.find(([, label]) => label === 'Annual Report');
+  assert.deepEqual(filterReports(rows, '', annual, ''), rows.slice(0, 4));
+  assert.deepEqual(filterReports(rows, '', annual, 'npc'), [rows[3]]);
+  assert.deepEqual(categoryOptions(filters, 'mofa').map(([key]) => key), [annual]);
+});
+
+test('Nepali category variants share a filter without swallowing more specific categories', async () => {
+  const { reportFilters, categoryOptions, filterReports } = await import('../src/reports.ts');
+  const rows = ['प्रकाशन', 'प्रकाशनहरु', 'प्रकाशनहरू', 'स्वत : प्रकाशन', 'स्वतःप्रकाशन', 'स्वत: प्रकाशन']
+    .map((category, i) => ({ category, source: i % 2 ? 'mof' : 'moics' }));
+  const options = categoryOptions(reportFilters(rows), '');
+  assert.equal(options.length, 2);
+  assert.deepEqual(filterReports(rows, '', 'प्रकाशनहरू', ''), rows.slice(0, 3));
+  assert.deepEqual(filterReports(rows, '', 'स्वतः प्रकाशन', ''), rows.slice(3));
+});
+
 test('NRB coverage follows the fiscal year and is searchable', async () => {
   const { fiscalMonths, filterReports } = await import('../src/reports.ts');
   const rows = await entries('data/reports');
