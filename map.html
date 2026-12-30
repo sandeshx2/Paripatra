@@ -183,6 +183,13 @@
       footer a:hover { color: var(--link-hover); text-decoration: underline; }
       footer p { font: inherit; margin-top: 6px; }
       footer p a { text-decoration: underline; text-underline-offset: 2px; }
+      /* Use the district outline as tap feedback. Avoid a rectangular native
+         highlight and simultaneous opacity transitions on the other 76 paths. */
+      @media (max-width: 820px), (hover: none), (pointer: coarse) {
+        svg, path[data-district] { -webkit-tap-highlight-color: transparent; }
+        path[data-district] { transition: none; }
+        path.active-outline { vector-effect: non-scaling-stroke; stroke-width: 1.5px; }
+      }
       @media (max-width: 820px) {
         .atlas { grid-template-columns: 1fr; }
         .atlas > section { padding: 16px; }

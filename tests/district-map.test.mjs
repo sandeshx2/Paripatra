@@ -305,3 +305,10 @@ test('responsive 2-column control grid avoids fixed track overflow', () => {
   const style = $('style').text();
   assert.match(style, /@media\s*\(max-width:\s*700px\)\s*\{\s*\.controls\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1\.2fr\)\s*minmax\(0,\s*1fr\)/);
 });
+
+test('touch selection uses a single stable district outline without native tap shading', () => {
+  const mobile = html.match(/@media \(max-width: 820px\), \(hover: none\), \(pointer: coarse\) \{([\s\S]*?)\n      \}/)?.[1];
+  assert.match(mobile, /-webkit-tap-highlight-color: transparent/);
+  assert.match(mobile, /path\[data-district\] \{ transition: none/);
+  assert.match(mobile, /path\.active-outline \{ vector-effect: non-scaling-stroke/);
+});

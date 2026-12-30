@@ -309,3 +309,11 @@ Replaying the 220 saved department content links with fixture HTML required
 With all links already checked, the 03:17 UTC run required 29. The eight
 three-hour slots revisit all unchanged pages in a day. New and changed
 notices bypass the rotation.
+
+## Mobile district selection
+
+At a 375 × 667 CSS viewport, a simulated Kathmandu tap triggered 76 SVG
+transitions before the mobile fix and zero afterward. The browser tap highlight
+became transparent. At 412 × 915, simulated touch selections across all 77
+districts kept a single corresponding outline. These checks used desktop
+Chromium phone viewports. Device paint and field Web Vitals remain unmeasured.
