@@ -27,9 +27,9 @@ function swatch(name: string) {
   return `<i style="--color:${colors[name]}"></i>${escapeHtml(name)}`;
 }
 
-function option(name: string, selected = false) {
+function option(name: string) {
   const label = escapeHtml(name);
-  return `<option value="${label}"${selected ? ' selected' : ''}>${label}</option>`;
+  return `<option value="${label}">${label}</option>`;
 }
 
 export function renderMap(html: string) {
@@ -51,7 +51,7 @@ export function renderMap(html: string) {
     return `<path data-district="${escapeHtml(name)}" fill="${colors[district.province]}" d="${escapeHtml(path)}"/>`;
   });
   const panels = districts.map(({ name, province, region, population, seats, local }) => `
-    <section data-name="${escapeHtml(name)}"${name === 'Kathmandu' ? '' : ' hidden'}>
+    <section data-name="${escapeHtml(name)}" hidden>
       <div class="province">${swatch(province)} · ${region}</div>
       <h2>${escapeHtml(name)}</h2>
       <p>Population · 2021 census</p>
@@ -65,9 +65,9 @@ export function renderMap(html: string) {
   return html
     .replace('<!--provinces-->', () => Object.keys(colors).map(name => option(name)).join(''))
     .replace('<!--regions-->', () => regions.map(name => option(name)).join(''))
-    .replace('<!--districts-->', () => [...byName.keys()].sort().map(name => option(name, name === 'Kathmandu')).join(''))
+    .replace('<!--districts-->', () => [...byName.keys()].sort().map(name => option(name)).join(''))
     .replace('<!--outlines-->', () => outlines.join(''))
-    .replace('<!--legend-->', () => Object.keys(colors).map(name => `<li>${swatch(name)}</li>`).join(''))
+    .replace('<!--legend-->', () => Object.keys(colors).map(name => `<li><button type="button" value="${escapeHtml(name)}" aria-pressed="false">${swatch(name)}</button></li>`).join(''))
     .replace('<!--panels-->', () => panels.join(''))
     .replace('<!--data-->', () => payload);
 }

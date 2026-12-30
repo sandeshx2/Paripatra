@@ -39,7 +39,7 @@ test('map page joins all districts to the right paths, options, panels and resul
   assert.deepEqual(data.districts, populations.map(row => ({
     ...row, seats: seats[row.name], local: local[row.name],
   })));
-  assert.deepEqual($('#district option:not([disabled])').toArray().map(o => o.attribs.value), populations.map(d => d.name).sort());
+  assert.deepEqual($('#district option:not([value=""])').toArray().map(o => o.attribs.value), populations.map(d => d.name).sort());
   assert.equal($('svg path[data-district]').length, 77);
   assert.ok($('svg path').last().hasClass('active-outline'));
   for (const row of populations) {
@@ -71,38 +71,68 @@ function mapControls(restored = {}) {
   const panels = $('aside [data-name]').toArray().map(el => ({
     dataset: { name: el.attribs['data-name'] }, hidden: 'hidden' in el.attribs,
   }));
-  const shapes = $('svg [data-district]').toArray().map(el => {
+  const classList = () => {
     const classes = new Set();
-    return Object.assign(new EventTarget(), {
-      dataset: { district: el.attribs['data-district'] },
-      getAttribute: key => el.attribs[key],
-      classList: {
-        contains: key => classes.has(key),
-        add: key => classes.add(key),
-        remove: key => classes.delete(key),
-        toggle: (key, enabled) => enabled ? classes.add(key) : classes.delete(key),
-      },
-    });
-  });
+    return {
+      contains: key => classes.has(key),
+      add: key => classes.add(key),
+      remove: key => classes.delete(key),
+      toggle: (key, enabled) => enabled ? classes.add(key) : classes.delete(key),
+    };
+  };
+  const shapes = $('svg [data-district]').toArray().map(el => Object.assign(new EventTarget(), {
+    dataset: { district: el.attribs['data-district'] },
+    getAttribute: key => el.attribs[key],
+    classList: classList(),
+  }));
   const outline = {
     setAttribute(key, value) { this[key] = value; },
     removeAttribute(key) { delete this[key]; },
   };
   const svg = Object.assign(control(), {
+    classList: classList(),
     querySelector: selector => selector === '.active-outline' ? outline : undefined,
     querySelectorAll: selector => selector === '[data-district]' ? shapes : [],
   });
   const aside = { querySelectorAll: () => panels, classList: { toggle() {} } };
+  const csvPrompt = Object.assign(control(), {
+    style: {}, offsetWidth: 266, offsetHeight: 90, scrollHeight: 88,
+    matches: selector => selector === ':popover-open' && Boolean(csvPrompt.open),
+    hidePopover() { csvPrompt.open = false; },
+  });
+  const csvDescription = { textContent: '' };
+  const confirmDownload = control();
+  const download = Object.assign(control(), {
+    getBoundingClientRect: () => ({ top: 100, bottom: 136, left: 400, right: 526 }),
+  });
   const elements = {
-    '#district': district, '#province': province, '#region': region, svg, aside,
+    '#download': download, '#csv-confirm': csvPrompt, '#csv-description': csvDescription,
+    '#confirm-download': confirmDownload, '#district': district, '#province': province, '#region': region, svg, aside,
     '#summary': summary, '.aside-back': back, '#map-data': { textContent: $('#map-data').text() },
   };
-  const document = { querySelector: selector => elements[selector] };
+  const legend = $('#legend button').toArray().map(el => Object.assign(control(), {
+    value: el.attribs.value, setAttribute(key, value) { this[key] = value; },
+  }));
+  const saved = [];
+  const createdUrls = [];
+  const document = {
+    documentElement: { clientWidth: 1150, clientHeight: 760 },
+    querySelector: selector => elements[selector],
+    querySelectorAll: () => legend,
+    createElement: () => ({ click() { saved.push({ download: this.download, href: this.href }); } }),
+  };
   const window = new EventTarget();
-  runInNewContext(script, { document, window });
+  const context = {
+    document, window, Blob, setTimeout: () => 0,
+    URL: { createObjectURL: blob => { const url = 'blob:' + createdUrls.length; createdUrls.push(blob); return url; }, revokeObjectURL() {} },
+  };
+  runInNewContext(script, context);
   for (const [key, value] of Object.entries(restored)) elements['#' + key].value = value;
   window.dispatchEvent(new Event('pageshow'));
-  return { province, region, district, panels, shapes, summary, outline, back, reset, svg };
+  return {
+    csv: context.districtCsv, download, csvPrompt, csvDescription, confirmDownload,
+    saved, createdUrls, legend, province, region, district, panels, shapes, summary, outline, back, reset, svg,
+  };
 }
 
 const enter = pointerType => Object.assign(new Event('pointerenter'), { pointerType });
@@ -123,7 +153,7 @@ test('rapid mouse entries update the district in the same event without delaying
 });
 
 test('all province and region combinations agree across map, picker and combined totals', () => {
-  const { province, region, district, shapes, summary, outline } = mapControls();
+  const { province, region, district, shapes, summary, outline, download } = mapControls();
   for (const p of ['', ...new Set(populations.map(row => row.province))]) {
     province.change(p);
     for (const r of ['', 'Tarai', 'Himal', 'Pahad']) {
@@ -132,13 +162,9 @@ test('all province and region combinations agree across map, picker and combined
       const names = rows.map(row => row.name).sort();
       const visible = shapes.filter(shape => !shape.classList.contains('dimmed'));
       assert.deepEqual(visible.map(shape => shape.dataset.district).sort(), names);
-      assert.deepEqual(district.options.map(o => o.value), p || r ? ['', ...names] : names);
+      assert.deepEqual(district.options.map(o => o.value), ['', ...names]);
       assert.equal(district.disabled, !rows.length);
-      if (!p && !r) {
-        assert.equal(district.value, 'Kathmandu');
-        assert.ok(summary.hidden);
-        continue;
-      }
+      assert.equal(download.disabled, !rows.length);
       assert.equal(outline.d, undefined);
       assert.equal(district.value, '');
       assert.ok(!summary.hidden);
@@ -178,9 +204,9 @@ test('filtered districts cannot be activated and summary and reset controls rest
   province.change('Madhesh');
   assert.ok(district.disabled);
   reset.dispatchEvent(new Event('click'));
-  assert.equal(district.value, 'Taplejung');
-  assert.equal(district.options.length, 77);
-  assert.ok(!district.disabled && province.focused && summary.hidden);
+  assert.equal(district.value, '');
+  assert.equal(district.options.length, 78);
+  assert.ok(!district.disabled && province.focused && !summary.hidden);
   assert.equal(region.value, '');
   assert.equal(province.value, '');
 });
@@ -194,4 +220,88 @@ test('history restoration synchronizes the filters, active district and combined
   const combined = mapControls({ province: 'Bagmati', region: 'Pahad', district: '' });
   assert.equal(combined.district.value, '');
   assert.ok(!combined.summary.hidden);
+});
+
+test('mouse exit restores totals, touch selection persists and legend toggles preserve region', () => {
+  const { legend, region, province, shapes, summary, district } = mapControls();
+  assert.equal(load(summary.innerHTML)('strong').text(), '29,164,578');
+  const shape = shapes.find(s => s.dataset.district === 'Taplejung');
+  shape.dispatchEvent(enter('mouse'));
+  shape.dispatchEvent(Object.assign(new Event('pointerleave'), { pointerType: 'mouse' }));
+  assert.equal(district.value, '');
+  assert.ok(!summary.hidden);
+  region.change('Himal');
+  const koshi = legend.find(button => button.value === 'Koshi');
+  koshi.dispatchEvent(new Event('click'));
+  assert.equal(province.value, 'Koshi');
+  assert.equal(koshi['aria-pressed'], 'true');
+  assert.equal(load(summary.innerHTML)('strong').text(), '383,482');
+  shape.dispatchEvent(Object.assign(new Event('click'), { pointerType: 'touch' }));
+  shape.dispatchEvent(Object.assign(new Event('pointerleave'), { pointerType: 'touch' }));
+  assert.equal(district.value, 'Taplejung');
+  koshi.dispatchEvent(new Event('click'));
+  assert.equal(province.value, '');
+  assert.equal(region.value, 'Himal');
+  assert.equal(load(summary.innerHTML)('strong').text(), '1,772,948');
+});
+
+test('CSV keeps stable party columns and quotes names with commas', () => {
+  const { csv } = mapControls();
+  const rows = JSON.parse($('#map-data').text()).districts;
+  const all = csv(rows).trimEnd().split('\r\n');
+  assert.equal(all.length, 78);
+  assert.match(all[0], /"Mayors and chairs .+ - Janata Samajwadi Party, Nepal"/);
+  const single = csv(rows.filter(row => row.name === 'Kathmandu')).trimEnd().split('\r\n');
+  assert.equal(single[0], all[0]);
+  assert.equal(single.length, 2);
+  assert.match(single[1], /^"Kathmandu","Bagmati","Pahad",2041587,10,/);
+});
+
+test('CSV confirmation refreshes on open, snapshots scope, cancels empty sets and tracks active state', async () => {
+  const {
+    csvPrompt, csvDescription, confirmDownload, saved, createdUrls,
+    province, region, district, shapes, svg,
+  } = mapControls();
+  const toggleEvent = (type, newState) => Object.assign(new Event(type, { cancelable: type === 'beforetoggle' }), { newState });
+
+  assert.ok(!svg.classList.contains('has-active'));
+  shapes[0].dispatchEvent(enter('mouse'));
+  assert.ok(svg.classList.contains('has-active'));
+  shapes[0].dispatchEvent(Object.assign(new Event('pointerleave'), {
+    pointerType: 'mouse', relatedTarget: { matches: () => true },
+  }));
+  assert.equal(district.value, shapes[0].dataset.district);
+  shapes[0].dispatchEvent(Object.assign(new Event('pointerleave'), { pointerType: 'mouse' }));
+  assert.ok(!svg.classList.contains('has-active'));
+
+  // Opening via beforetoggle/toggle reflects current filters and positions synchronously.
+  province.change('Koshi');
+  region.change('Himal');
+  csvPrompt.dispatchEvent(toggleEvent('beforetoggle', 'open'));
+  assert.equal(csvDescription.textContent, 'Download Himal region of Koshi Province (3 districts)?');
+  csvPrompt.open = true;
+  csvPrompt.dispatchEvent(toggleEvent('toggle', 'open'));
+  assert.equal(csvPrompt.style.top, '142px');
+  assert.equal(csvPrompt.style.left, '260px');
+
+  // Even if active district changes before confirm, the saved CSV matches the prompt text.
+  district.change('Taplejung');
+  confirmDownload.dispatchEvent(new Event('click'));
+  confirmDownload.dispatchEvent(new Event('click'));
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].download, 'nepal-koshi-himal.csv');
+  assert.equal((await createdUrls[0].text()).trimEnd().split('\r\n').length, 4);
+  csvPrompt.open = false;
+  csvPrompt.dispatchEvent(toggleEvent('toggle', 'closed'));
+
+  // Empty filter combinations cancel popover opening.
+  province.change('Madhesh');
+  const blocked = toggleEvent('beforetoggle', 'open');
+  csvPrompt.dispatchEvent(blocked);
+  assert.ok(blocked.defaultPrevented);
+});
+
+test('responsive 2-column control grid avoids fixed track overflow', () => {
+  const style = $('style').text();
+  assert.match(style, /@media\s*\(max-width:\s*700px\)\s*\{\s*\.controls\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1\.2fr\)\s*minmax\(0,\s*1fr\)/);
 });

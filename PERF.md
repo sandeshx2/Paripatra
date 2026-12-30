@@ -259,3 +259,27 @@ The map remains available offline. Its built HTML fell from 19,102 to 18,886
 bytes gzipped. With the Map link in the main navigation, two Terser passes
 produced 122,883 bytes of gzipped JavaScript against a 122,880-byte limit.
 Three passes produced 122,862 bytes with the original output language target.
+
+### Hover `:has()`, CSV confirmation and NSO geometry review
+
+Profiled the uncommitted `/map` page (`dist/map.html`, 1,762 DOM nodes,
+105,177 B raw / 21,779 B gzip-9 before fixes; 105,710 B raw / 21,852 B gzip-9
+after fixes) in headless Chromium at 1150 × 760:
+
+- `review-bench.mjs` (3 runs, rAF-spaced, 77 districts + 32 filter combos):
+  hover median `1.1–1.3 → 1.1–1.4 ms` (p95 `1.9–2.3 → 1.8–2.6 ms`), filters
+  median `1.4–2.1 → 2.3–3.0 ms` (p95 `2.3–3.9 → 4.0–4.9 ms`), 1 footer layout.
+- Tight-loop hover (5 runs × 385 hovers, `pointerenter` → `footer.offsetTop`):
+  `svg:has(> path.active)` median `0.5 ms` (p95 `0.6–0.8 ms`) → `svg.has-active`
+  median `0.1 ms` (p95 `0.2–0.3 ms`).
+- Isolated rAF hover (3 runs × 77 hovers, `pointerenter` → `footer.offsetTop`):
+  `svg:has(> path.active)` median `1.7–1.9 ms` (p95 `2.2–2.6 ms`) →
+  `svg.has-active` median `1.2 ms` (p95 `1.4–1.5 ms`).
+- Tight-loop filter sweep (5 runs × 160 updates): baseline `0.7 ms` median
+  (`1.3 ms` p95) → post `0.6–0.8 ms` median (`1.3–2.0 ms` p95).
+- `districtCsv()` over all 77 districts (200 iterations): `0.151 ms` average.
+
+| Experiment | Result | Decision |
+| --- | --- | --- |
+| Replace `svg:has(> path.active)` dimming rule with `svg.has-active` class toggled only on empty ↔ active transitions | Tight hover p50 `0.5 → 0.1 ms` (p95 `0.6–0.8 → 0.2–0.3 ms`); isolated rAF p50 `1.7–1.9 → 1.2 ms` | Kept |
+| Precompute sorted party column lists outside `districtCsv()` | `districtCsv()` already `0.151 ms` avg for all 77 districts (only on confirm click) | Skipped (not a bottleneck) |
