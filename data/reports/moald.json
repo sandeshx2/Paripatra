@@ -100,12 +100,42 @@
     "publisher": "Ministry of Agriculture, Forest and Environment"
   },
   {
+    "id": "moald-398b8eddd43a2edb",
+    "source": "moald",
+    "title": "VRA प्रतिवेदन २०२१: उद्योग, यातायात र भौतिक पूर्वाधार",
+    "category": "अध्ययन प्रतिवेदन",
+    "url": "https://moald.gov.np/content/795/vra-report-2021--industry--transport-and-physical/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/VRA%20Report%202021%20Industry%2C%20Transportation%20and%20Physical%20Infrastructure_x1y7zco_cczrj7i.pdf",
+    "date": "2026-08-11",
+    "publisher": "Ministry of Agriculture, Forest and Environment"
+  },
+  {
     "id": "moald-4d82eb7f48a847ea",
     "source": "moald",
     "title": "VRA प्रतिवेदन २०२१: वन, जैविक विविधता र जलाधार व्यवस्थापन",
     "category": "अध्ययन प्रतिवेदन",
     "url": "https://moald.gov.np/content/792/vra-report-2021--forests--biodiversity-and-watershed/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/VRA%20Report%202021%20Forest%2C%20Biodiversity%20and%20Watershed%20Management_ooey0bi_remi4yp.pdf",
+    "date": "2026-08-11",
+    "publisher": "Ministry of Agriculture, Forest and Environment"
+  },
+  {
+    "id": "moald-4dceabaeaa6d35d1",
+    "source": "moald",
+    "title": "नेपालको २०२० एनडीसीको लागि विद्युतीय खाना पकाउने लक्ष्यहरूको मूल्याङ्कन",
+    "category": "अध्ययन प्रतिवेदन",
+    "url": "https://moald.gov.np/content/801/evaluation-of-electric-cooking-targets-for-nepal-sd/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Assessment%20of%20electric%20cooking%20targets%202020%20NDC_td85hkg.pdf",
+    "date": "2026-08-11",
+    "publisher": "Ministry of Agriculture, Forest and Environment"
+  },
+  {
+    "id": "moald-54a6c1853c2a04af",
+    "source": "moald",
+    "title": "VRA प्रतिवेदन २०२१: पानी, सरसफाइ र स्वच्छता",
+    "category": "अध्ययन प्रतिवेदन",
+    "url": "https://moald.gov.np/content/799/vra-report-2021--water--surface-water-and/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/VRA%20Report%202021%20Water%2C%20Sanitation%20and%20Hygiene_rjsu5r0_hvt7gts.pdf",
     "date": "2026-08-11",
     "publisher": "Ministry of Agriculture, Forest and Environment"
   },
@@ -136,6 +166,16 @@
     "category": "अध्ययन प्रतिवेदन",
     "url": "https://moald.gov.np/content/803/position-paper-on-the-cop-15-meeting/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Position%20paper%20at%20the%20CoP%2015%20meeting%20of%20the%20Convention%20on%20Biological%20Diversity_r13r3cy_hv1pln5.pdf",
+    "date": "2026-08-11",
+    "publisher": "Ministry of Agriculture, Forest and Environment"
+  },
+  {
+    "id": "moald-793e9ca075179e3c",
+    "source": "moald",
+    "title": "जैविक विविधता महासन्धिप्रति नेपालको छैटौं राष्ट्रिय प्रतिवेदन",
+    "category": "अध्ययन प्रतिवेदन",
+    "url": "https://moald.gov.np/content/805/nepal-s-sixth-national-report-on-convention-on/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Sixth%20National%20Report%20toCBD_4kt3o7n.pdf",
     "date": "2026-08-11",
     "publisher": "Ministry of Agriculture, Forest and Environment"
   },
@@ -276,6 +316,16 @@
     "category": "वार्षिक बजेट, कार्यक्रम र योजनाहरू",
     "url": "https://moald.gov.np/content/712/action-plan-related-to-plastic-bag-ban-/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%AA%E0%A5%8D%E0%A4%B2%E0%A4%BE%E0%A4%B7%E0%A5%8D%E0%A4%9F%E0%A4%BF%E0%A4%95-%E0%A4%9D%E0%A5%8B%E0%A4%B2%E0%A4%BE-%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%A4%E0%A4%BF%E0%A4%AC%E0%A4%A8%E0%A5%8D%E0%A4%A7-%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%AF%E0%A4%AF%E0%A5%8B%E0%A4%9C%E0%A4%A8%E0%A4%BE-%E0%A5%A6%E0%A5%AD%E0%A5%AE_inplvgk_du7rxw5.pdf",
+    "date": "2026-08-10",
+    "publisher": "Ministry of Agriculture, Forest and Environment"
+  },
+  {
+    "id": "moald-2b0fbb5651ded3fa",
+    "source": "moald",
+    "title": "आर्थिक वर्ष २०७६/०७७ को नीति तथा कार्यक्रम र संक्षिप्त कार्यक्रम",
+    "category": "वार्षिक बजेट, कार्यक्रम र योजनाहरू",
+    "url": "https://moald.gov.np/content/678/policy-and-program-and-brief-program-for/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%86%E0%A4%B5-%E0%A5%A6%E0%A5%AD%E0%A5%AC%E0%A5%A4%E0%A5%AD%E0%A5%AD-%E0%A4%A8%E0%A5%80%E0%A4%A4%E0%A4%BF-%E0%A4%A4%E0%A4%A5%E0%A4%BE-%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%AF%E0%A4%95%E0%A5%8D%E0%A4%B0%E0%A4%AE-%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%A8%E0%A5%8D%E0%A4%B5%E0%A4%AF%E0%A4%A8-%E0%A4%AF%E0%A5%8B%E0%A4%9C%E0%A4%A8%E0%A4%BE_1bhndtb_ee7knqy.pdf",
     "date": "2026-08-10",
     "publisher": "Ministry of Agriculture, Forest and Environment"
   },
@@ -860,6 +910,16 @@
     "publisher": "Ministry of Agriculture, Forest and Environment"
   },
   {
+    "id": "moald-a13953b096209a6c",
+    "source": "moald",
+    "title": "नेपाल सरकार, मन्त्रिपरिषद्को मिति २०८२ चैत्र १३ को बैठकबाट स्वीकृत शासकीय सुधार सम्वन्धी एक सय कार्यसूचीहरु",
+    "category": "वार्षिक बजेट, कार्यक्रम र योजनाहरू",
+    "url": "https://moald.gov.np/content/442/government-of-nepal--100-agendas-related-to/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B6%E0%A4%BE%E0%A4%B8%E0%A4%95%E0%A5%80%E0%A4%AF%20%E0%A4%B8%E0%A5%81%E0%A4%A7%E0%A4%BE%E0%A4%B0%20%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AC%E0%A4%A8%E0%A5%8D%E0%A4%A7%E0%A5%80%20%E0%A4%8F%E0%A4%95%20%E0%A4%B8%E0%A4%AF%20%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%AF%E0%A4%B8%E0%A5%82%E0%A4%9A%E0%A5%80%E0%A4%B9%E0%A4%B0%E0%A5%82_kn9krgf%20(1)_l4dle8e.pdf",
+    "date": "2026-03-31",
+    "publisher": "Ministry of Agriculture, Forest and Environment"
+  },
+  {
     "id": "moald-befb7dde8d01dc43",
     "source": "moald",
     "title": "गुणस्तर रानु उत्पादन प्रविधि पुस्तिका",
@@ -1036,6 +1096,16 @@
     "category": "प्राविधिक प्रकाशन",
     "url": "https://moald.gov.np/content/410/banana-cultivation-technical-manual/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/banana%20Book_euinnp3.pdf",
+    "date": "2026-02-27",
+    "publisher": "Ministry of Agriculture, Forest and Environment"
+  },
+  {
+    "id": "moald-c6265c2988f2bfbc",
+    "source": "moald",
+    "title": "वार्षिक विकास कार्यक्रमहरु २०८१ /८२(रातो किताब)",
+    "category": "वार्षिक बजेट, कार्यक्रम र योजनाहरू",
+    "url": "https://moald.gov.np/content/291/annual-development-programs-2081-82--red-books-/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/RED-BOOK-2081.82_fpmvdmq.pdf",
     "date": "2026-02-27",
     "publisher": "Ministry of Agriculture, Forest and Environment"
   },
@@ -1257,6 +1327,16 @@
     "url": "https://moald.gov.np/content/275/the-criteria-of-the-facilitator-of-the/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/IMG_0001-2_wrxu1gx.pdf",
     "date": "2025-05-08",
+    "publisher": "Ministry of Agriculture, Forest and Environment"
+  },
+  {
+    "id": "moald-d4c8e4836942c918",
+    "source": "moald",
+    "title": "कृषि-मौसम सल्लाह बुलेटिन (५०७ औं)",
+    "category": "प्रकाशन",
+    "url": "https://moald.gov.np/content/259/agro-weather-advice-bulletin--507th-/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/507th%20(Yr%2011%20No%201)_AAB_2081-01-05_whllpae.pdf",
+    "date": "2025-04-20",
     "publisher": "Ministry of Agriculture, Forest and Environment"
   },
   {

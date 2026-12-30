@@ -850,6 +850,16 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-7c3f1ed2ffe67a25",
+    "source": "nso",
+    "title": "आर्थिक वर्ष २०८२/८३ को प्रथम त्रैमासिक प्रगति समिक्षा २०८२/ ०७/ २७",
+    "category": "वार्षिक प्रतिवेदन",
+    "url": "https://nsonepal.gov.np/content/13415/first-quarter-progress-review-of-financial-year/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%86%E0%A4%B0%E0%A5%8D%E0%A4%A5%E0%A4%BF%E0%A4%95%20%E0%A4%B5%E0%A4%B0%E0%A5%8D%E0%A4%B7%20%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A8%20%E0%A5%AE%E0%A5%A9%20%E0%A4%95%E0%A5%8B%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%A5%E0%A4%AE%20%E0%A4%A4%E0%A5%8D%E0%A4%B0%E0%A5%88%E0%A4%AE%E0%A4%BE%E0%A4%B8%E0%A4%BF%E0%A4%95%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%97%E0%A4%A4%E0%A4%BF%20%E0%A4%B8%E0%A4%AE%E0%A4%BF%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%BE%20%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A8%20%E0%A5%A6%E0%A5%AD%20%E0%A5%A8%E0%A5%AD_r6dj2hn.pdf",
+    "date": "2025-11-16",
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-e71ee4566e481393",
     "source": "nso",
     "title": "वार्षिक प्रगति प्रतिवेदन, २०८१।८२",
@@ -1288,6 +1298,64 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-36199268996c39d1",
+    "source": "nso",
+    "title": "Nepal in Figures 1983, 1984,1985,1986 ,1988 and 1999 · Nepal in Figures 1984",
+    "date": "2025-04-16",
+    "category": "प्रकाशनहरु",
+    "url": "https://nsonepal.gov.np/content/13357/nepal-in-figures-1983--1984-1985-1986--1988-and/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/files/Nepal%20in%20Figures%201984_isvttbf.pdf",
+    "resource": false,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-41f66774a8b8e80e",
+    "source": "nso",
+    "title": "Nepal in Figures 1983, 1984,1985,1986 ,1988 and 1999 · Nepal in Figures 1985",
+    "date": "2025-04-16",
+    "category": "प्रकाशनहरु",
+    "url": "https://nsonepal.gov.np/content/13357/nepal-in-figures-1983--1984-1985-1986--1988-and/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/files/Nepal%20in%20Figures%201985_tvudtkc.pdf",
+    "resource": false,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-708a726a9a20043b",
+    "source": "nso",
+    "title": "Nepal in Figures 1983, 1984,1985,1986 ,1988 and 1999 · Nepal in Figures 1988",
+    "date": "2025-04-16",
+    "category": "प्रकाशनहरु",
+    "url": "https://nsonepal.gov.np/content/13357/nepal-in-figures-1983--1984-1985-1986--1988-and/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/files/Nepal%20in%20Figures%201988_wb7j8uo.pdf",
+    "resource": false,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-9cf035e90cd77a81",
+    "source": "nso",
+    "title": "Nepal in Figures 1983, 1984,1985,1986 ,1988 and 1999",
+    "category": "प्रकाशनहरु",
+    "url": "https://nsonepal.gov.np/content/13357/nepal-in-figures-1983--1984-1985-1986--1988-and/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Nepal%20in%20Figures%201983_achwtzb.pdf",
+    "date": "2025-04-16",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-bdf435a199819296",
+    "source": "nso",
+    "title": "Nepal in Figures 1983, 1984,1985,1986 ,1988 and 1999 · Nepal in Figures 1986",
+    "date": "2025-04-16",
+    "category": "प्रकाशनहरु",
+    "url": "https://nsonepal.gov.np/content/13357/nepal-in-figures-1983--1984-1985-1986--1988-and/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/files/Nepal%20in%20Figures%201986_ypmpmjv.pdf",
+    "resource": false,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-10b67a20054dfe1c",
     "source": "nso",
     "title": "दोस्रो त्रैमासिकको राष्ट्रिय लेखा अनुमान",
@@ -1326,6 +1394,16 @@
     "category": "मूल्य तथ्याङ्क",
     "url": "https://nsonepal.gov.np/content/13350/cost-price-index--second-quarrels-2081-82/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Input%20Price%20Index%20of%20Construction%20Sector-IPICS-Q2-2081-82_6xu11fs.pdf",
+    "date": "2025-03-24",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-e9e7ab6acb9ef276",
+    "source": "nso",
+    "title": "औद्योगिक उत्पादन सूचकांङ्क (दोश्रो त्रैमासिक)आ.व.२०८१/०८२",
+    "category": "प्रकाशनहरु",
+    "url": "https://nsonepal.gov.np/content/13348/industrial-production-index--dosro-quarterly-/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Manufacturing%20Producer%20Price%20Index%20upto%20Q2-081-82_fu22ipd.pdf",
     "date": "2025-03-24",
     "publisher": "National Statistics Office"
   },
@@ -2438,6 +2516,16 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-786efad0e5faadd0",
+    "source": "nso",
+    "title": "कन्सेप्ट एण्ड डेफिनेशनस अफ स्टास्टिकल टम्स",
+    "category": "प्रकाशनहरु",
+    "url": "https://nsonepal.gov.np/content/7768/7768-concepts-and-definitions-of-st/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695468430_29.pdf",
+    "date": "2023-09-24",
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-85bb1b567d507dc4",
     "source": "nso",
     "title": "नेपालको तथ्यांकिय झलक · 1695535665_37.pdf.pdf",
@@ -2566,6 +2654,28 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-01b911dd2eb1f666",
+    "source": "nso",
+    "title": "तथ्याङ्कीय वर्ष पुस्तक · 1695537672_28.pdf.pdf",
+    "date": "2023-09-23",
+    "category": "प्रकाशनहरु",
+    "url": "https://nsonepal.gov.np/content/7773/7773-statistical-year-book/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695537672_28.pdf",
+    "resource": false,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-056dd58e26dbbdff",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण खोटाङ्ग",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7716/7716-district-profile-khotang/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695453734_69.pdf",
+    "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-07b6ef56396dcbf8",
     "source": "nso",
     "title": "जिल्ला वस्तुगत विवरण पर्सा",
@@ -2573,6 +2683,40 @@
     "url": "https://nsonepal.gov.np/content/7724/7724-district-profile-parsa/",
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695455687_20.pdf",
     "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-11b3d83c239fe21b",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण धादिङ्ग",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7730/7730-district-profile-dhading/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695457021_68.pdf",
+    "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-11e8c2541d3c48b9",
+    "source": "nso",
+    "title": "तथ्याङ्कीय वर्ष पुस्तक · 1695537672_49.pdf.pdf",
+    "date": "2023-09-23",
+    "category": "प्रकाशनहरु",
+    "url": "https://nsonepal.gov.np/content/7773/7773-statistical-year-book/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695537672_49.pdf",
+    "resource": false,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-1569f1acb67fe02c",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण कास्की · 1695460813_99.pdf.pdf",
+    "date": "2023-09-23",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7738/7738-district-profile-kaski/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695460813_99.pdf",
+    "resource": false,
+    "attachment": true,
     "publisher": "National Statistics Office"
   },
   {
@@ -2588,12 +2732,44 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-198f88dabfa5a98c",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण पाल्पा",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7736/7736-district-profile-palpa/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695460283_91.pdf",
+    "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-19c403caa41ace69",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण खोटाङ्ग · 1720425736_23.pdf.pdf",
+    "date": "2023-09-23",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7716/7716-district-profile-khotang/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1720425736_23.pdf",
+    "resource": false,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-1e98061d67800b03",
     "source": "nso",
     "title": "जिल्ला वस्तुगत विवरण सुर्खेत",
     "category": "जिल्ला तथ्याङ्क",
     "url": "https://nsonepal.gov.np/content/7751/7751-district-profile-surkhet/",
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695463209_74.pdf",
+    "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-20f00bd7ab2e3717",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण कास्की",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7738/7738-district-profile-kaski/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695460812_95.pdf",
     "date": "2023-09-23",
     "publisher": "National Statistics Office"
   },
@@ -2615,6 +2791,18 @@
     "category": "जिल्ला तथ्याङ्क",
     "url": "https://nsonepal.gov.np/content/7715/7715-district-profile-okhaldhunga/",
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1719750646_84.pdf",
+    "resource": false,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-28f77fc14539dcc3",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण कास्की · 1695460813_66.pdf.pdf",
+    "date": "2023-09-23",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7738/7738-district-profile-kaski/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695460813_66.pdf",
     "resource": false,
     "attachment": true,
     "publisher": "National Statistics Office"
@@ -2649,6 +2837,16 @@
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1718333940_49.pdf",
     "resource": false,
     "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-3123fbca5556dbe6",
+    "source": "nso",
+    "title": "तथ्याङ्कीय वर्ष पुस्तक",
+    "category": "प्रकाशनहरु",
+    "url": "https://nsonepal.gov.np/content/7773/7773-statistical-year-book/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695537672_75.pdf",
+    "date": "2023-09-23",
     "publisher": "National Statistics Office"
   },
   {
@@ -2740,12 +2938,42 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-45f86218b4a4d37f",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण कालिकोट",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7756/7756-district-profile-kalikot/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695464055_68.pdf",
+    "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-472008debe83fb1f",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण नुवाकोट",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7728/7728-district-profile-nuwakot/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695456607_63.pdf",
+    "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-4af153de2450f9ed",
     "source": "nso",
     "title": "जिल्ला वस्तुगत विवरण जुम्ला",
     "category": "जिल्ला तथ्याङ्क",
     "url": "https://nsonepal.gov.np/content/7754/7754-district-profile-jumla/",
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695463613_26.pdf",
+    "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-4c74e30baa7e1f29",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण डोल्पा",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7746/7746-district-profile-dolpa/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695462482_86.pdf",
     "date": "2023-09-23",
     "publisher": "National Statistics Office"
   },
@@ -2872,6 +3100,16 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-6fffb2a98e0ceb94",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण सिन्धुपाल्चोक",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7723/7723-district-profile-sindhupalchok/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695455323_45.pdf",
+    "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-761003af1eaf31c8",
     "source": "nso",
     "title": "जिल्ला वस्तुगत विवरण धनुषा · 1695453947_88.pdf.pdf",
@@ -2906,6 +3144,18 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-7d458c89f046f9b7",
+    "source": "nso",
+    "title": "तथ्याङ्कीय वर्ष पुस्तक · 1695537672_50.pdf.pdf",
+    "date": "2023-09-23",
+    "category": "प्रकाशनहरु",
+    "url": "https://nsonepal.gov.np/content/7773/7773-statistical-year-book/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695537672_50.pdf",
+    "resource": false,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-7f4496f5ba5b933a",
     "source": "nso",
     "title": "जिल्ला वस्तुगत विवरण कैलाली",
@@ -2936,6 +3186,16 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-8bd8e73c16a482e4",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण महोत्तरी",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7718/7718-district-profile-mahotari/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695454448_75.pdf",
+    "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-8cd497091143ea37",
     "source": "nso",
     "title": "नेपालको तथ्याङ्कीय पकेट बुक · 1695537893_38.pdf.pdf",
@@ -2943,6 +3203,18 @@
     "category": "प्रकाशनहरु",
     "url": "https://nsonepal.gov.np/content/7777/7777-statistical-pocket-book-of-nep/",
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695537893_38.pdf",
+    "resource": false,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-8fe95b1f8f869b2b",
+    "source": "nso",
+    "title": "तथ्याङ्कीय वर्ष पुस्तक · 1695537672_30.pdf.pdf",
+    "date": "2023-09-23",
+    "category": "प्रकाशनहरु",
+    "url": "https://nsonepal.gov.np/content/7773/7773-statistical-year-book/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695537672_30.pdf",
     "resource": false,
     "attachment": true,
     "publisher": "National Statistics Office"
@@ -2982,12 +3254,32 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-a6a3664b59fb5da0",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण सर्लाही",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7719/7719-district-profile-sarlahi/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695454649_48.pdf",
+    "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-a7215dde066680f0",
     "source": "nso",
     "title": "जिल्ला वस्तुगत विवरण अछाम",
     "category": "जिल्ला तथ्याङ्क",
     "url": "https://nsonepal.gov.np/content/7759/7759-district-profile-achham/",
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695465205_47.pdf",
+    "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-ac4793281d694191",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण गोरखा",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7732/7732-district-profile-gorkha/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695457710_36.pdf",
     "date": "2023-09-23",
     "publisher": "National Statistics Office"
   },
@@ -3054,6 +3346,18 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-c64478f95eb0a503",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण गोरखा · 1718791609_22.pdf.pdf",
+    "date": "2023-09-23",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7732/7732-district-profile-gorkha/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1718791609_22.pdf",
+    "resource": false,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-cad288298b2af31e",
     "source": "nso",
     "title": "नेपालको तथ्याङ्कीय पकेट बुक · 1695537893_42.pdf.pdf",
@@ -3086,12 +3390,84 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-d0a5b6d348e80ab0",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण हुम्ला",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7761/7761-district-profile-humla/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695465474_44.pdf",
+    "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-d377518c39ba9ccc",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण जाजरकोट",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7753/7753-district-profile-jajarkot/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695463512_45.pdf",
+    "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-d9ad301ab98d2361",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण बझाङ्ग",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7764/7764-district-profile-bajhang/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695465914_87.pdf",
+    "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-e2e1b513fa97bf6e",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण रुकुम",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7747/7747-district-profile-rukum/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695462617_85.pdf",
+    "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-e44a3f7a32f1a5cd",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण भक्तपुर",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7726/7726-district-profile-bhaktapur/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695456023_70.pdf",
+    "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-e4802656ea4a46a1",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण कास्की · 1695460813_89.pdf.pdf",
+    "date": "2023-09-23",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7738/7738-district-profile-kaski/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695460813_89.pdf",
+    "resource": false,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-ea1d7d6bf5f77806",
     "source": "nso",
     "title": "जिल्ला वस्तुगत विवरण म्याग्दी",
     "category": "जिल्ला तथ्याङ्क",
     "url": "https://nsonepal.gov.np/content/7743/7743-district-profile-magdi/",
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695461893_69.pdf",
+    "date": "2023-09-23",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-ea9ea68441435736",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण रोल्पा",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7745/7745-district-profile-rolpa/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695462374_90.pdf",
     "date": "2023-09-23",
     "publisher": "National Statistics Office"
   },
@@ -3138,6 +3514,18 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-0d259883f0f3320b",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · 1695382588_54.xls.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382588_54.xls",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-1286861615ac433d",
     "source": "nso",
     "title": "जिल्ला वस्तुगत विवरण सुनसरी · 1695389053_96.pdf.pdf",
@@ -3172,6 +3560,30 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-1d684f9be743a6a9",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · 1695382587_19.xls.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382587_19.xls",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-204f3ffa3e7077b8",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · 1695382588_45.xls.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382588_45.xls",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-238402bafe8ded40",
     "source": "nso",
     "title": "जिल्ला वस्तुगत विवरण उदयपुर",
@@ -3182,6 +3594,18 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-2920376ebb5e55b1",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · 1695382587_29.xls.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382587_29.xls",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-33b78ef735b56976",
     "source": "nso",
     "title": "प्रदेश, जिल्ला र स्थानीय तहको भौगोलिक कोड र नक्सा · 1695378470_83.xls.xls",
@@ -3189,6 +3613,30 @@
     "category": "प्रदेश तथ्याङ्क",
     "url": "https://nsonepal.gov.np/content/7694/7694-geographical-codes-map-provi/",
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695378470_83.xls",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-3e74037e0e58f24c",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · 1695382588_70.xls.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382588_70.xls",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-4a28fcdb6c50202d",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · 1695382587_15.xls.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382587_15.xls",
     "resource": true,
     "attachment": true,
     "publisher": "National Statistics Office"
@@ -3218,6 +3666,40 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-68fec3cd5b0f746f",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · 1695382588_67.xls.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382588_67.xls",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-6a4418fc63917073",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण पाँचथर",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7703/7703-district-profile-panchthar/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695386497_30.pdf",
+    "date": "2023-09-22",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-6d8f23f418a7412e",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · 1695382588_49.xls.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382588_49.xls",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-754031bfddd6cccd",
     "source": "nso",
     "title": "प्रदेश, जिल्ला र स्थानीय तहको भौगोलिक कोड र नक्सा · 1695378470_30.pdf.pdf",
@@ -3226,6 +3708,30 @@
     "url": "https://nsonepal.gov.np/content/7694/7694-geographical-codes-map-provi/",
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695378470_30.pdf",
     "resource": false,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-787bf3791902a895",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · 1695382588_13.xls.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382588_13.xls",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-7a92703f92839061",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · https://giwmscdnone.gov.np/media/app/public/36/posts/1695382586_54.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382586_54.xls",
+    "resource": true,
     "attachment": true,
     "publisher": "National Statistics Office"
   },
@@ -3239,6 +3745,28 @@
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695378470_68.pdf",
     "resource": false,
     "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-7f014a1995854caf",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · 1695382587_43.xls.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382587_43.xls",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-81e7329972b2ae65",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण धनकुट्टा",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7708/7708-district-profile-dhankuta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695387518_34.pdf",
+    "date": "2023-09-22",
     "publisher": "National Statistics Office"
   },
   {
@@ -3261,6 +3789,18 @@
     "category": "प्रदेश तथ्याङ्क",
     "url": "https://nsonepal.gov.np/content/7695/7695-population-2011/",
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695381122_56.xlsx",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-8ce1c95541c89ffd",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · 1695382588_76.xls.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382588_76.xls",
     "resource": true,
     "attachment": true,
     "publisher": "National Statistics Office"
@@ -3310,6 +3850,18 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-a3eddb1f3863bc85",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · 1695382588_65.xls.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382588_65.xls",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-a544e561384662fa",
     "source": "nso",
     "title": "जिल्ला वस्तुगत विवरण इलाम",
@@ -3317,6 +3869,18 @@
     "url": "https://nsonepal.gov.np/content/7704/7704-district-profile-ilam/",
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695386636_8.pdf",
     "date": "2023-09-22",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-a79a0432ee10eaff",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · 1695382588_4.xls.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382588_4.xls",
+    "resource": true,
+    "attachment": true,
     "publisher": "National Statistics Office"
   },
   {
@@ -3344,6 +3908,16 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-c72ddfa9437f8885",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण भोजपुर",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7712/7712-district-profile-bhojapur/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695389289_58.pdf",
+    "date": "2023-09-22",
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-c7dd36b295958344",
     "source": "nso",
     "title": "आर्थिक वर्ष २०७६/७७ काे प्रादेशिक कुल गार्ह्रस्थ्य उत्पादन (GDP)",
@@ -3364,6 +3938,18 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-ce40d8b3adc55647",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · 1695382587_69.xls.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382587_69.xls",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-d4dfc4a7847e702c",
     "source": "nso",
     "title": "जिल्ला वस्तुगत विवरण सुनसरी",
@@ -3371,6 +3957,18 @@
     "url": "https://nsonepal.gov.np/content/7711/7711-district-profile-sunsari/",
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695389053_13.pdf",
     "date": "2023-09-22",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-d77625a226228bdc",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · 1695382588_93.xls.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382588_93.xls",
+    "resource": true,
+    "attachment": true,
     "publisher": "National Statistics Office"
   },
   {
@@ -3391,6 +3989,18 @@
     "url": "https://nsonepal.gov.np/content/7695/7695-population-2011/",
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695381120_99.pdf",
     "date": "2023-09-22",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-e833981b96d5782d",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · 1695382588_95.xls.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382588_95.xls",
+    "resource": true,
+    "attachment": true,
     "publisher": "National Statistics Office"
   },
   {
@@ -3451,6 +4061,28 @@
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1708416585_74.pdf",
     "resource": false,
     "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-fae97e95fa6bc434",
+    "source": "nso",
+    "title": "पालिकास्तरीय जनसंख्या तालिका २०११ · 1695382587_7.xls.xls",
+    "date": "2023-09-22",
+    "category": "प्रदेश तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7697/7697-municipals-level-population-ta/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695382587_7.xls",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-fbc978813f36e15b",
+    "source": "nso",
+    "title": "जिल्ला वस्तुगत विवरण झापा",
+    "category": "जिल्ला तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7705/7705-district-profile-jhapa/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1695386751_31.pdf",
+    "date": "2023-09-22",
     "publisher": "National Statistics Office"
   },
   {
@@ -5276,6 +5908,18 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-27d723833e508f7b",
+    "source": "nso",
+    "title": "नेसनल एकाउण्ट अफ नेपाल २०१८_१९ · https://giwmscdnone.gov.np/media/app/public/36/posts/1693053916_22.xlsx",
+    "date": "2023-08-26",
+    "category": "National accounts",
+    "url": "https://nsonepal.gov.np/content/7310/7310-national-accounts-of-nepal-201/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1693053916_22.xlsx",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-29692d43402139c0",
     "source": "nso",
     "title": "प्रादेशिक जिडिपि २०७९_८० · https://giwmscdnone.gov.np/media/app/public/36/posts/1693060404_84.xlsx",
@@ -5312,6 +5956,28 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-32bd7ba070efc4be",
+    "source": "nso",
+    "title": "राष्ट्रिय लेखा अफ नेपाल २०१४/१५",
+    "category": "National accounts",
+    "url": "https://nsonepal.gov.np/content/7306/7306-national-accounts-of-nepal-201/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1693051482_23.pdf",
+    "date": "2023-08-26",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-3d3cc16e73067d3d",
+    "source": "nso",
+    "title": "एनुयल ग्रोथ रेट अफ बाई इकोनोमिक्स एक्टिभिटिज- टेवल · https://giwmscdnone.gov.np/media/app/public/36/posts/1693055425_29.xlsx",
+    "date": "2023-08-26",
+    "category": "राष्ट्रिय लेखा तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7316/7316-annual-growth-rate-of-gdp-by-e/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1693055425_29.xlsx",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-427402a066226d2a",
     "source": "nso",
     "title": "प्रादेशिक राष्ट्रिय लेखा अनुमान, २०७८/७९ · 1693058062_27.xlsx.xlsx",
@@ -5336,6 +6002,30 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-4778827bcc191d17",
+    "source": "nso",
+    "title": "सप्लाइ एण्ड युज टेवल २०१०/११ न्युबेस · https://giwmscdnone.gov.np/media/app/public/36/posts/1693047178_18.xlsx",
+    "date": "2023-08-26",
+    "category": "राष्ट्रिय लेखा तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7300/7300-supply-and-use-tables-suts-2/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1693047178_18.xlsx",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-4c5d532c044987b8",
+    "source": "nso",
+    "title": "राष्ट्रिय लेखा अफ नेपाल २०१४/१५ · 1693051482_46.xls.xls",
+    "date": "2023-08-26",
+    "category": "National accounts",
+    "url": "https://nsonepal.gov.np/content/7306/7306-national-accounts-of-nepal-201/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1693051482_46.xls",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-523d754a588b6884",
     "source": "nso",
     "title": "जिडिपी २०२१ · https://giwmscdnone.gov.np/media/app/public/36/posts/1693055949_44.xlsx",
@@ -5345,6 +6035,16 @@
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1693055949_44.xlsx",
     "resource": true,
     "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-65abcfcf6727dd06",
+    "source": "nso",
+    "title": "नेसनल एकाउण्ट अफ नेपाल २०१८_१९",
+    "category": "National accounts",
+    "url": "https://nsonepal.gov.np/content/7310/7310-national-accounts-of-nepal-201/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1693053917_48.pdf",
+    "date": "2023-08-26",
     "publisher": "National Statistics Office"
   },
   {
@@ -5458,6 +6158,38 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-d80e6d912ceb8d48",
+    "source": "nso",
+    "title": "जिडिपी हिस्टोरिकल सेरिज · https://giwmscdnone.gov.np/media/app/public/36/posts/1702369452_30.xlsx",
+    "date": "2023-08-26",
+    "category": "राष्ट्रिय लेखा तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/8591/8591-gdp-historical-series/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1702369452_30.xlsx",
+    "resource": true,
+    "attachment": true,
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-d988ca856fe6baf3",
+    "source": "nso",
+    "title": "प्रेस रिलिज प्रोभिन्सियल जिडिपी २०७७/७८",
+    "category": "राष्ट्रिय लेखा तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7320/7320-press-release-provincial-gdp_2/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1693056307_59.pdf",
+    "date": "2023-08-26",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-e015501307dba027",
+    "source": "nso",
+    "title": "आर्थिक वर्ष २०७६/७७ काे प्रादेशिक कुल गार्ह्रस्थ्य उत्पादन (GDP)",
+    "category": "राष्ट्रिय लेखा तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7313/7313-provincial-gdp-fy2076-77/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1693054614_57.pdf",
+    "date": "2023-08-26",
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-e7dae3bc96bff106",
     "source": "nso",
     "title": "नेशनल एकाउण्ट अफ नेपाल २०१९_२०",
@@ -5474,6 +6206,16 @@
     "category": "राष्ट्रिय लेखा तथ्याङ्क",
     "url": "https://nsonepal.gov.np/content/7305/7305-national-accounts-of-nepal-201/",
     "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1693050545_32.pdf",
+    "date": "2023-08-26",
+    "publisher": "National Statistics Office"
+  },
+  {
+    "id": "nso-f86c6f6fbef41e25",
+    "source": "nso",
+    "title": "राष्ट्रिय लेखा तथ्याङ्क अफ नेपाल २०१२/१३",
+    "category": "राष्ट्रिय लेखा तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/7304/7304-national-account-statistics-of/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/app/public/36/posts/1693050339_72.pdf",
     "date": "2023-08-26",
     "publisher": "National Statistics Office"
   },
