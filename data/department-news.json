@@ -1,5 +1,14 @@
 [
   {
+    "title": "बोलपत्र स्वीकृत गर्ने आशयको सूचना",
+    "url": "https://donidcr.gov.np/content/477/tender/",
+    "publishedDate": "2026-12-31",
+    "author": {
+      "department": "Department of National ID and Civil Registration"
+    },
+    "documents": []
+  },
+  {
     "title": "Request for Expressions of Interest (Consulting Services Firms Selection)",
     "url": "https://cehrd.gov.np/content/15880/request-for-expressions-of-interest--consulting-services/",
     "publishedDate": "2026-12-30",
@@ -63,6 +72,20 @@
     "documents": [
       {
         "path": "https://giwmscdnone.gov.np/media/pdf_upload/Matrishishu_nirdeshika_clean_vcz9xrq.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
+    "title": "मृत्यु दर्ता सम्बन्धमा",
+    "url": "https://donidcr.gov.np/content/476/regarding-death-registration/",
+    "publishedDate": "2026-12-29",
+    "author": {
+      "department": "Department of National ID and Civil Registration"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/ilovepdf_merged_gtah8br.pdf",
         "embedded": true
       }
     ]
@@ -779,6 +802,20 @@
     }
   },
   {
+    "title": "वि.सं. २०८३ को दोस्रो चरणमा Auxiliary Worker का लागि Approved Name Check भएका उम्मेदवारहरूको विवरण प्रकाशन गरिएको सम्बन्धमा।",
+    "url": "https://dofe.gov.np/content/383/v-no-in-relation-to-the-publication-of-the/",
+    "publishedDate": "2026-12-16",
+    "author": {
+      "department": "Department of Foreign Employment"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/suchana_approved_ox7unsz.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
     "title": "मङ्सिर महिनाको मासिक प्रगति विवरण २०८३",
     "url": "https://dofe.gov.np/content/384/monthly-progress-report-for-the-month-of/",
     "publishedDate": "2026-12-16",
@@ -863,6 +900,20 @@
     ]
   },
   {
+    "title": "गुनासो सुन्ने अधिकारी तोकिएको सम्बन्धमा",
+    "url": "https://dwri.gov.np/content/255/regarding-appointing-the-grievance-hearing-officer/",
+    "publishedDate": "2026-12-16",
+    "author": {
+      "department": "Department of Water Resource and Irrigation"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/complain_hearing_officer_beuzihe.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
     "title": "Monthly Report of Foreign Direct Investment Approval of Mangsir -2083",
     "url": "https://www.doind.gov.np/detail/804e690d-7581-4808-94cd-471c641660b0",
     "publishedDate": "2026-12-16",
@@ -899,34 +950,6 @@
     ]
   },
   {
-    "title": "वि.सं. २०८३ को दोस्रो चरणमा Auxiliary Worker का लागि Approved Name Check भएका उम्मेदवारहरूको विवरण प्रकाशन गरिएको सम्बन्धमा।",
-    "url": "https://dofe.gov.np/content/383/v-no-in-relation-to-the-publication-of-the/",
-    "publishedDate": "2026-12-15",
-    "author": {
-      "department": "Department of Foreign Employment"
-    },
-    "documents": [
-      {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/suchana_approved_ox7unsz.pdf",
-        "embedded": true
-      }
-    ]
-  },
-  {
-    "title": "गुनासो सुन्ने अधिकारी तोकिएको सम्बन्धमा",
-    "url": "https://dwri.gov.np/content/255/regarding-appointing-the-grievance-hearing-officer/",
-    "publishedDate": "2026-12-15",
-    "author": {
-      "department": "Department of Water Resource and Irrigation"
-    },
-    "documents": [
-      {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/complain_hearing_officer_beuzihe.pdf",
-        "embedded": true
-      }
-    ]
-  },
-  {
     "title": "मूल्य अभिवृद्धि करमा बहुदरसम्बन्धी उच्चस्तरीय अध्ययन तथा सुझाव समिति २०८३ को सूचना",
     "url": "https://ird.gov.np/content/13714/notification-of-high-level-study-and-recommendation/",
     "publishedDate": "2026-12-15",
@@ -957,6 +980,20 @@
     }
   },
   {
+    "title": "होटल, लज, रिसोर्ट, गेस्टहाउस, मसाज सेन्टर, स्पा तथा आतिथ्यतासम्बन्धी आवासीय सेवा प्रदायकका लागि अत्यन्त जरुरी सूचना !!!",
+    "url": "https://www.tourismdepartment.gov.np/content/197/very-important-notice-for-hotels--lodges--resorts-/",
+    "publishedDate": "2026-12-15",
+    "author": {
+      "department": "Department of Tourism"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B8%E0%A5%82%E0%A4%9A%E0%A4%A8%E0%A4%BE%20(1)_lnaibe4.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
     "title": "उत्पादनमा आधारित प्रोत्साहन रकम प्राप्तिका लागि आवेदन आह्वान सम्बन्धी सूचना",
     "url": "https://www.doind.gov.np/detail/9f163d91-36fe-41b5-864d-acbc2c50d4db",
     "publishedDate": "2026-12-14",
@@ -965,15 +1002,15 @@
     }
   },
   {
-    "title": "होटल, लज, रिसोर्ट, गेस्टहाउस, मसाज सेन्टर, स्पा तथा आतिथ्यतासम्बन्धी आवासीय सेवा प्रदायकका लागि अत्यन्त जरुरी सूचना !!!",
-    "url": "https://www.tourismdepartment.gov.np/content/197/very-important-notice-for-hotels--lodges--resorts-/",
-    "publishedDate": "2026-12-14",
+    "title": "वातावरणीय अध्ययन सम्वन्धी प्रतिवेदनहरुको पुनरावलोकन समितिमा रहने विभिन्न विज्ञहरुको अद्यावधिक सूची (२०८३-०८-२३)",
+    "url": "https://doed.gov.np/content/1712/updated-list-of-various-experts-in-the/",
+    "publishedDate": "2026-12-12",
     "author": {
-      "department": "Department of Tourism"
+      "department": "Department of Electricity Development, Kathmandu"
     },
     "documents": [
       {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B8%E0%A5%82%E0%A4%9A%E0%A4%A8%E0%A4%BE%20(1)_lnaibe4.pdf",
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Scanned%20Document%206_nbfnai0.pdf",
         "embedded": true
       }
     ]
@@ -988,6 +1025,20 @@
     "documents": [
       {
         "path": "https://giwmscdnone.gov.np/media/pdf_upload/PL_1zhepwb.PDF",
+        "embedded": true
+      }
+    ]
+  },
+  {
+    "title": "विधुतीय बोलपत्र आव्हानको सूचना प्रकाशन सम्बन्धमा",
+    "url": "https://www.doaa.gov.np/content/12091/bolpatra-suchana-prakashan/",
+    "publishedDate": "2026-12-12",
+    "author": {
+      "department": "Department of Ayurveda and Alternative Medicine"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Scan_20261211%20(2)_uizbj4a.pdf",
         "embedded": true
       }
     ]
@@ -1054,15 +1105,29 @@
     "documents": []
   },
   {
-    "title": "वातावरणीय अध्ययन सम्वन्धी प्रतिवेदनहरुको पुनरावलोकन समितिमा रहने विभिन्न विज्ञहरुको अद्यावधिक सूची (२०८३-०८-२३)",
-    "url": "https://doed.gov.np/content/1712/updated-list-of-various-experts-in-the/",
+    "title": "भिसा जारी भएका सहायक कामदारहरुलाई अत्यन्त जरुरी सूचना।",
+    "url": "https://dofe.gov.np/content/379/noticefor20830823/",
     "publishedDate": "2026-12-11",
     "author": {
-      "department": "Department of Electricity Development, Kathmandu"
+      "department": "Department of Foreign Employment"
     },
     "documents": [
       {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Scanned%20Document%206_nbfnai0.pdf",
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%AD%E0%A4%BF%E0%A4%B8%E0%A4%BE%20%E0%A4%9C%E0%A4%BE%E0%A4%B0%E0%A5%80_qvddgnb.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
+    "title": "करार सम्झौता गर्न आउने सम्बन्धी सूचना।",
+    "url": "https://dofe.gov.np/content/380/visanotice20530823/",
+    "publishedDate": "2026-12-11",
+    "author": {
+      "department": "Department of Foreign Employment"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%95%E0%A4%B0%E0%A4%BE%E0%A4%B0%20%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%9D%E0%A5%8C%E0%A4%A4%E0%A4%BE%20%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AC%E0%A4%A8%E0%A5%8D%E0%A4%A7%E0%A5%80%20(1)_vj3hjmu.pdf",
         "embedded": true
       }
     ]
@@ -1082,15 +1147,15 @@
     ]
   },
   {
-    "title": "विधुतीय बोलपत्र आव्हानको सूचना प्रकाशन सम्बन्धमा",
-    "url": "https://www.doaa.gov.np/content/12091/bolpatra-suchana-prakashan/",
+    "title": "बोलपत्र आव्हान सम्बन्धमा",
+    "url": "https://www.doaa.gov.np/content/12089/regarding-the-tender-invitation/",
     "publishedDate": "2026-12-11",
     "author": {
       "department": "Department of Ayurveda and Alternative Medicine"
     },
     "documents": [
       {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Scan_20261211%20(2)_uizbj4a.pdf",
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Scan_20261210_x804cee.pdf",
         "embedded": true
       }
     ]
@@ -1104,29 +1169,29 @@
     }
   },
   {
-    "title": "भिसा जारी भएका सहायक कामदारहरुलाई अत्यन्त जरुरी सूचना।",
-    "url": "https://dofe.gov.np/content/379/noticefor20830823/",
+    "title": "विभाग समक्ष जाहेरी पेश गर्न।",
+    "url": "https://dofe.gov.np/content/378/to-file-a-complaint-with-the-department-/",
     "publishedDate": "2026-12-10",
     "author": {
       "department": "Department of Foreign Employment"
     },
     "documents": [
       {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%AD%E0%A4%BF%E0%A4%B8%E0%A4%BE%20%E0%A4%9C%E0%A4%BE%E0%A4%B0%E0%A5%80_qvddgnb.pdf",
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Scan_20261209%20(8).jpg_wpxk0om.pdf",
         "embedded": true
       }
     ]
   },
   {
-    "title": "करार सम्झौता गर्न आउने सम्बन्धी सूचना।",
-    "url": "https://dofe.gov.np/content/380/visanotice20530823/",
+    "title": "वेबसाइट स्थानान्तरण तथा सामग्री अद्यावधिक गर्ने सम्बन्धमा।",
+    "url": "https://dolma.gov.np/content/1/regarding-website-relocation-and-content-updating-/",
     "publishedDate": "2026-12-10",
     "author": {
-      "department": "Department of Foreign Employment"
+      "department": "Department of Land Management and Archive"
     },
     "documents": [
       {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%95%E0%A4%B0%E0%A4%BE%E0%A4%B0%20%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%9D%E0%A5%8C%E0%A4%A4%E0%A4%BE%20%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AC%E0%A4%A8%E0%A5%8D%E0%A4%A7%E0%A5%80%20(1)_vj3hjmu.pdf",
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Notices_a5h3ouw.pdf",
         "embedded": true
       }
     ]
@@ -1146,33 +1211,15 @@
     ]
   },
   {
-    "title": "साउदी अरबको GOSI बाट प्राप्त हुने सामाजिक बीमा सुविधा तथा क्षतिपूर्तिसम्बन्धी सूचना ।",
-    "url": "https://nepalconsular.gov.np/content/27/information-about-social-insurance-benefits-and-compensation/",
-    "publishedDate": "2026-12-10",
-    "author": {
-      "department": "Department of Consular Services"
-    },
-    "documents": [
-      {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/suchana_b9wujbv.pdf",
-        "embedded": true
-      },
-      {
-        "path": "https://giwmscdnone.gov.np/media/files/GOSI%20Information%20Form_nva1d4u.pdf",
-        "embedded": false
-      }
-    ]
-  },
-  {
-    "title": "बोलपत्र आव्हान सम्बन्धमा",
-    "url": "https://www.doaa.gov.np/content/12089/regarding-the-tender-invitation/",
+    "title": "बोलपत्रको स्विकृतिको आशयको सूचना",
+    "url": "https://www.doaa.gov.np/content/12088/notice-of-intended-acceptance-of-bids/",
     "publishedDate": "2026-12-10",
     "author": {
       "department": "Department of Ayurveda and Alternative Medicine"
     },
     "documents": [
       {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Scan_20261210_x804cee.pdf",
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Scan_20261209_adkuygx.pdf",
         "embedded": true
       }
     ]
@@ -1187,20 +1234,6 @@
     "documents": []
   },
   {
-    "title": "विभाग समक्ष जाहेरी पेश गर्न।",
-    "url": "https://dofe.gov.np/content/378/to-file-a-complaint-with-the-department-/",
-    "publishedDate": "2026-12-09",
-    "author": {
-      "department": "Department of Foreign Employment"
-    },
-    "documents": [
-      {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Scan_20261209%20(8).jpg_wpxk0om.pdf",
-        "embedded": true
-      }
-    ]
-  },
-  {
     "title": "Notice for Request for Proposals (RFP No.: ISMOITH/RFP/IC/01/2083-84 & ISMOITH/RFP/IC/02/2083-84)",
     "url": "https://doli.gov.np/content/312/notice-for-request-for-proposals/",
     "publishedDate": "2026-12-09",
@@ -1210,20 +1243,6 @@
     "documents": [
       {
         "path": "https://giwmscdnone.gov.np/media/pdf_upload/suchana%20ismo%20itahari%20_27skzmw.pdf",
-        "embedded": true
-      }
-    ]
-  },
-  {
-    "title": "वेबसाइट स्थानान्तरण तथा सामग्री अद्यावधिक गर्ने सम्बन्धमा।",
-    "url": "https://dolma.gov.np/content/1/regarding-website-relocation-and-content-updating-/",
-    "publishedDate": "2026-12-09",
-    "author": {
-      "department": "Department of Land Management and Archive"
-    },
-    "documents": [
-      {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Notices_a5h3ouw.pdf",
         "embedded": true
       }
     ]
@@ -1243,16 +1262,20 @@
     ]
   },
   {
-    "title": "बोलपत्रको स्विकृतिको आशयको सूचना",
-    "url": "https://www.doaa.gov.np/content/12088/notice-of-intended-acceptance-of-bids/",
+    "title": "साउदी अरबको GOSI बाट प्राप्त हुने सामाजिक बीमा सुविधा तथा क्षतिपूर्तिसम्बन्धी सूचना ।",
+    "url": "https://nepalconsular.gov.np/content/27/information-about-social-insurance-benefits-and-compensation/",
     "publishedDate": "2026-12-09",
     "author": {
-      "department": "Department of Ayurveda and Alternative Medicine"
+      "department": "Department of Consular Services"
     },
     "documents": [
       {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Scan_20261209_adkuygx.pdf",
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/suchana_b9wujbv.pdf",
         "embedded": true
+      },
+      {
+        "path": "https://giwmscdnone.gov.np/media/files/GOSI%20Information%20Form_nva1d4u.pdf",
+        "embedded": false
       }
     ]
   },
@@ -1287,6 +1310,34 @@
     "author": {
       "department": "Department of Mines and Geology"
     }
+  },
+  {
+    "title": "सुरक्षा सेवा करारमा लिने सम्बन्धी सिलबन्दी दरभाउपत्र आह्वानको सूचना",
+    "url": "https://doed.gov.np/content/1709/notice-of-calling-for-sealed-bids-for/",
+    "publishedDate": "2026-12-05",
+    "author": {
+      "department": "Department of Electricity Development, Kathmandu"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Notice_Security%20Gard_b3x6w7n.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
+    "title": "वैदेशिक रोजगार विभागद्वार ठगी नियन्त्रण अभियानसहित ७ वटा डिजिटल सेवा प्रणाली शुभारम्भ",
+    "url": "https://dofe.gov.np/content/374/department-of-foreign-employment-launches-fraud-control-campaign-along-with-seven-digital-service-systems/",
+    "publishedDate": "2026-12-05",
+    "author": {
+      "department": "Department of Foreign Employment"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A5%87%E0%A4%B6%20%E0%A4%A8%E0%A5%8B%E0%A4%9F%20%E0%A5%A7_page-0001_7gmmmcd.pdf",
+        "embedded": true
+      }
+    ]
   },
   {
     "title": "आ.व.२०८३-८४ को पहिलो त्रैमासिक प्रतिवेदन(स्वतः प्रकाशन)",
@@ -1331,34 +1382,6 @@
     ]
   },
   {
-    "title": "सुरक्षा सेवा करारमा लिने सम्बन्धी सिलबन्दी दरभाउपत्र आह्वानको सूचना",
-    "url": "https://doed.gov.np/content/1709/notice-of-calling-for-sealed-bids-for/",
-    "publishedDate": "2026-12-04",
-    "author": {
-      "department": "Department of Electricity Development, Kathmandu"
-    },
-    "documents": [
-      {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Notice_Security%20Gard_b3x6w7n.pdf",
-        "embedded": true
-      }
-    ]
-  },
-  {
-    "title": "वैदेशिक रोजगार विभागद्वार ठगी नियन्त्रण अभियानसहित ७ वटा डिजिटल सेवा प्रणाली शुभारम्भ",
-    "url": "https://dofe.gov.np/content/374/department-of-foreign-employment-launches-fraud-control-campaign-along-with-seven-digital-service-systems/",
-    "publishedDate": "2026-12-04",
-    "author": {
-      "department": "Department of Foreign Employment"
-    },
-    "documents": [
-      {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A5%87%E0%A4%B6%20%E0%A4%A8%E0%A5%8B%E0%A4%9F%20%E0%A5%A7_page-0001_7gmmmcd.pdf",
-        "embedded": true
-      }
-    ]
-  },
-  {
     "title": "करदाता प्रोत्साहन उपहार कार्यक्रमका विजेता उपभोक्ताहरुको नामावली (२०८३, मंसिर ०१ - १५ गतेसम्म)",
     "url": "https://ird.gov.np/content/13708/taxpayer-incentive-gift-program/",
     "publishedDate": "2026-12-04",
@@ -1387,6 +1410,38 @@
     ]
   },
   {
+    "title": "बोलपत्र आव्हान सम्बन्धि सूचना। ० ३।२०८३।०८।१७",
+    "url": "https://www.doa.gov.np/content/13557/notice-regarding-invitation-of-bids-0-3-2083-08-17/",
+    "publishedDate": "2026-12-04",
+    "author": {
+      "department": "Department of Archaeology"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/notice%20no%200%E0%A5%A9%20%20%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A9%20-0%E0%A5%AE-%E0%A5%A7%E0%A5%AD_jgubr0s.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
+    "title": "Notice Inviting Tender : Sapta Kosi Sun Kosi Investigation (JPO-SKSKI)",
+    "url": "https://doed.gov.np/content/1705/notice-inviting-tender---sapta-kosi-sun/",
+    "publishedDate": "2026-12-02",
+    "author": {
+      "department": "Department of Electricity Development, Kathmandu"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Tender%20Notice_lpnnvqy.pdf",
+        "embedded": true
+      },
+      {
+        "path": "https://giwmscdnone.gov.np/media/files/TENDER%20DOCUMENT_zjb6qdi.pdf",
+        "embedded": false
+      }
+    ]
+  },
+  {
     "title": "पुनरावेदन सम्बन्धी सूचना सम्बन्धमा",
     "url": "https://www.doind.gov.np/detail/3de79ff9-846f-4283-83fc-13f4a668e6d1",
     "publishedDate": "2026-12-02",
@@ -1409,24 +1464,6 @@
     ]
   },
   {
-    "title": "Notice Inviting Tender : Sapta Kosi Sun Kosi Investigation (JPO-SKSKI)",
-    "url": "https://doed.gov.np/content/1705/notice-inviting-tender---sapta-kosi-sun/",
-    "publishedDate": "2026-12-01",
-    "author": {
-      "department": "Department of Electricity Development, Kathmandu"
-    },
-    "documents": [
-      {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Tender%20Notice_lpnnvqy.pdf",
-        "embedded": true
-      },
-      {
-        "path": "https://giwmscdnone.gov.np/media/files/TENDER%20DOCUMENT_zjb6qdi.pdf",
-        "embedded": false
-      }
-    ]
-  },
-  {
     "title": "नेपाल सरकार र संयुक्त अरब इमिरेट्स (यूएई) बीच दोहोरो कराधान मुक्ति तथा वित्तीय छल निरोध सम्झौता (DTAA) सम्बन्धी दोस्रो चरणको वार्ता सम्पन्न सम्बन्धी प्रेस विज्ञप्ति ।",
     "url": "https://ird.gov.np/content/13707/press-release-regarding-the-completion-of-the/",
     "publishedDate": "2026-12-01",
@@ -1436,6 +1473,20 @@
     "documents": [
       {
         "path": "https://giwmscdnone.gov.np/media/pdf_upload/IMG_0001_r20x0pa.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
+    "title": "बोलपत्रको प्राविधिक प्रस्तावको नतिजा एवं आर्थिक प्रस्ताव खोल्ने सम्बन्धी सूचना |",
+    "url": "https://www.doaa.gov.np/content/12087/notice-regarding-the-result-of-the-technical/",
+    "publishedDate": "2026-12-01",
+    "author": {
+      "department": "Department of Ayurveda and Alternative Medicine"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Suchana_04%20pdf_luaqeys.pdf",
         "embedded": true
       }
     ]
@@ -1471,20 +1522,6 @@
     ]
   },
   {
-    "title": "बोलपत्रको प्राविधिक प्रस्तावको नतिजा एवं आर्थिक प्रस्ताव खोल्ने सम्बन्धी सूचना |",
-    "url": "https://www.doaa.gov.np/content/12087/notice-regarding-the-result-of-the-technical/",
-    "publishedDate": "2026-11-30",
-    "author": {
-      "department": "Department of Ayurveda and Alternative Medicine"
-    },
-    "documents": [
-      {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Suchana_04%20pdf_luaqeys.pdf",
-        "embedded": true
-      }
-    ]
-  },
-  {
     "title": "२०८३ साल कात्तिक महिनाको मास्केवारी",
     "url": "https://dopm.gov.np/content/135/maskewari-of-the-month-of-kartik-2083/",
     "publishedDate": "2026-11-28",
@@ -1494,6 +1531,34 @@
     "documents": [
       {
         "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A9%20%E0%A4%B8%E0%A4%BE%E0%A4%B2%20%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%A4%E0%A4%BF%E0%A4%95%20%E0%A4%AE%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A4%BE%E0%A4%95%E0%A5%8B%20%E0%A4%AE%E0%A4%BE%E0%A4%B8%E0%A5%8D%E0%A4%95%E0%A5%87%E0%A4%B5%E0%A4%BE%E0%A4%B0%E0%A5%80_8y8tzxz.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
+    "title": "पुरातत्त्व विभागको आ.व. २०८३।०८४ बोलपत्र आव्हान सम्बन्धी सूचना. ०२- २०८३।०८।११",
+    "url": "https://www.doa.gov.np/content/13550/department-of-archeology2083-084-notice-regarding-tender-invitation-02-/",
+    "publishedDate": "2026-11-28",
+    "author": {
+      "department": "Department of Archaeology"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/notice%20no%200%E0%A5%A8%20%20208%E0%A5%A9-0%E0%A5%AE-0%E0%A5%AE-%E0%A5%A7%E0%A5%A7_2w3ru9u.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
+    "title": "सूचनाको हक सम्बन्धी विवरण प्रकाशन (२०८३ साउन १ देखि २०८३ असोज मसान्त सम्म)",
+    "url": "https://www.dop.gov.np/content/14518/publication-of-details-on-right-to-information/",
+    "publishedDate": "2026-11-28",
+    "author": {
+      "department": "Department of Printing"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B8%E0%A5%8D%E0%A4%B5%E0%A4%A4%E0%A4%83%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%95%E0%A4%BE%E0%A4%B6%E0%A4%A8_pimikvo.pdf",
         "embedded": true
       }
     ]
@@ -1529,6 +1594,20 @@
     ]
   },
   {
+    "title": "भूमि प्रशासन निर्देशिका",
+    "url": "https://dolma.gov.np/content/2/land-administration-directory/",
+    "publishedDate": "2026-11-27",
+    "author": {
+      "department": "Department of Land Management and Archive"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%AD%E0%A5%82%E0%A4%AE%E0%A4%BF%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%B6%E0%A4%BE%E0%A4%B8%E0%A4%A8%20%E0%A4%A8%E0%A4%BF%E0%A4%B0%E0%A5%8D%E0%A4%A6%E0%A5%87%E0%A4%B6%E0%A4%BF%E0%A4%95%E0%A4%BE%20%E0%A4%A4%E0%A5%87%E0%A4%B8%E0%A5%8D%E0%A4%B0%E0%A5%8B%20%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A5%8B%E0%A4%A7%E0%A4%A8%20%E0%A4%B8%E0%A4%B9%E0%A4%BF%E0%A4%A4%20%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A7-3_ie8oauc.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
     "title": "स्वत: प्रकाशन प्रथम त्रैमासिक (2083 श्रावण 1 देखि असोज मसान्तसम्म)",
     "url": "https://dotm.gov.np/content/135/auto-publication-first-quarter--2083-shravan-1/",
     "publishedDate": "2026-11-27",
@@ -1557,15 +1636,29 @@
     ]
   },
   {
-    "title": "सूचनाको हक सम्बन्धी विवरण प्रकाशन (२०८३ साउन १ देखि २०८३ असोज मसान्त सम्म)",
-    "url": "https://www.dop.gov.np/content/14518/publication-of-details-on-right-to-information/",
-    "publishedDate": "2026-11-27",
+    "title": "NRA Dissemination Program",
+    "url": "https://dmli.gov.np/content/13180/nra-dissemination-program/",
+    "publishedDate": "2026-11-26",
     "author": {
-      "department": "Department of Printing"
+      "department": "Department of Money Laundering Investigation"
     },
     "documents": [
       {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B8%E0%A5%8D%E0%A4%B5%E0%A4%A4%E0%A4%83%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%95%E0%A4%BE%E0%A4%B6%E0%A4%A8_pimikvo.pdf",
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/NRA%20_rkocq3x.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
+    "title": "बोलपत्र/शिलबन्दी दरभाउपत्र आव्हानको सूचना ०१-२०८३।०८।०७",
+    "url": "https://www.doa.gov.np/content/13548/notice-of-call-for-bids--sealed-bids/",
+    "publishedDate": "2026-11-26",
+    "author": {
+      "department": "Department of Archaeology"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Notice%20no%2001%20%202083-08-07_fitkrnb.pdf",
         "embedded": true
       }
     ]
@@ -1573,7 +1666,7 @@
   {
     "title": "Invitation for Online Bids (FUDBC, Kailali)",
     "url": "https://www.dudbc.gov.np/content/13469/invitation-for-online-bids--fudbc--kailali-/",
-    "publishedDate": "2026-11-27",
+    "publishedDate": "2026-11-26",
     "author": {
       "department": "Department of Urban Development and Building Construction"
     },
@@ -1585,29 +1678,29 @@
     ]
   },
   {
-    "title": "भूमि प्रशासन निर्देशिका",
-    "url": "https://dolma.gov.np/content/2/land-administration-directory/",
-    "publishedDate": "2026-11-26",
+    "title": "प्रेस विज्ञप्ति",
+    "url": "https://www.dop.gov.np/content/14519/press-release/",
+    "publishedDate": "2026-11-25",
     "author": {
-      "department": "Department of Land Management and Archive"
+      "department": "Department of Printing"
     },
     "documents": [
       {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%AD%E0%A5%82%E0%A4%AE%E0%A4%BF%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%B6%E0%A4%BE%E0%A4%B8%E0%A4%A8%20%E0%A4%A8%E0%A4%BF%E0%A4%B0%E0%A5%8D%E0%A4%A6%E0%A5%87%E0%A4%B6%E0%A4%BF%E0%A4%95%E0%A4%BE%20%E0%A4%A4%E0%A5%87%E0%A4%B8%E0%A5%8D%E0%A4%B0%E0%A5%8B%20%E0%A4%B8%E0%A4%82%E0%A4%B8%E0%A5%8B%E0%A4%A7%E0%A4%A8%20%E0%A4%B8%E0%A4%B9%E0%A4%BF%E0%A4%A4%20%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A7-3_ie8oauc.pdf",
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A5%87%E0%A4%B8%20%E0%A4%B5%E0%A4%BF%E0%A4%9C%E0%A5%8D%E0%A4%9E%E0%A4%AA%E0%A5%8D%E0%A4%A4%E0%A4%BF_nbmhahu.pdf",
         "embedded": true
       }
     ]
   },
   {
-    "title": "NRA Dissemination Program",
-    "url": "https://dmli.gov.np/content/13180/nra-dissemination-program/",
+    "title": "Royalty Report & Countrywise Expedition Permitted Report (08/24/2026 to 11/24/2026)",
+    "url": "https://www.tourismdepartment.gov.np/content/186/royalty-report---countrywise-expedition-permitted-report/",
     "publishedDate": "2026-11-25",
     "author": {
-      "department": "Department of Money Laundering Investigation"
+      "department": "Department of Tourism"
     },
     "documents": [
       {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/NRA%20_rkocq3x.pdf",
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Royalty%20Report_fszvges.pdf",
         "embedded": true
       }
     ]
@@ -1640,34 +1733,6 @@
     "documents": []
   },
   {
-    "title": "प्रेस विज्ञप्ति",
-    "url": "https://www.dop.gov.np/content/14519/press-release/",
-    "publishedDate": "2026-11-24",
-    "author": {
-      "department": "Department of Printing"
-    },
-    "documents": [
-      {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A5%87%E0%A4%B8%20%E0%A4%B5%E0%A4%BF%E0%A4%9C%E0%A5%8D%E0%A4%9E%E0%A4%AA%E0%A5%8D%E0%A4%A4%E0%A4%BF_nbmhahu.pdf",
-        "embedded": true
-      }
-    ]
-  },
-  {
-    "title": "Royalty Report & Countrywise Expedition Permitted Report (08/24/2026 to 11/24/2026)",
-    "url": "https://www.tourismdepartment.gov.np/content/186/royalty-report---countrywise-expedition-permitted-report/",
-    "publishedDate": "2026-11-24",
-    "author": {
-      "department": "Department of Tourism"
-    },
-    "documents": [
-      {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Royalty%20Report_fszvges.pdf",
-        "embedded": true
-      }
-    ]
-  },
-  {
     "title": "Profiling of Domestic Raw Material Consumption Industries",
     "url": "https://www.doind.gov.np/detail/efcd9d28-4dff-46eb-bd84-25e1b8db6d15",
     "publishedDate": "2026-11-23",
@@ -1678,7 +1743,7 @@
   {
     "title": "प्रेस विज्ञप्ति_२०८३_०७_२०",
     "url": "https://dmli.gov.np/content/13179/press-release-2083-07-20/",
-    "publishedDate": "2026-11-18",
+    "publishedDate": "2026-11-19",
     "author": {
       "department": "Department of Money Laundering Investigation"
     },
@@ -1690,17 +1755,9 @@
     ]
   },
   {
-    "title": "कृषि विभागको मिति २०८३/०७/१९ र मिति २०८३/०८/०२ गतेको निर्णयानुसार पदस्थापन भएका रा.प.तृतीय प्राविधिक अधिकृतहरुको विवरण",
-    "url": "https://doanepal.gov.np/ne/noticedetail/221/2026/19043063",
-    "publishedDate": "2026-11-18",
-    "author": {
-      "department": "Department of Agriculture"
-    }
-  },
-  {
     "title": "कार्तिक महिनाको श्रम स्वीकृति प्रगति विवरण",
     "url": "https://dofe.gov.np/content/361/kartik-monthprogress/",
-    "publishedDate": "2026-11-18",
+    "publishedDate": "2026-11-19",
     "author": {
       "department": "Department of Foreign Employment"
     },
@@ -1710,6 +1767,14 @@
         "embedded": true
       }
     ]
+  },
+  {
+    "title": "कृषि विभागको मिति २०८३/०७/१९ र मिति २०८३/०८/०२ गतेको निर्णयानुसार पदस्थापन भएका रा.प.तृतीय प्राविधिक अधिकृतहरुको विवरण",
+    "url": "https://doanepal.gov.np/ne/noticedetail/221/2026/19043063",
+    "publishedDate": "2026-11-18",
+    "author": {
+      "department": "Department of Agriculture"
+    }
   },
   {
     "title": "राष्ट्रिय कर दिवस २०८3 प्रेस विज्ञप्ति",
@@ -1784,9 +1849,18 @@
     }
   },
   {
+    "title": "एन्टिमाइक्रोबियल(एन्टिबायोटिक) औषधिको विवेकपूर्ण प्रयोग र एएमआर नियन्त्रणका लागि तथ्याङ्कमा आधारित नियमनमा जोड",
+    "url": "https://dda.gov.np/content/274/emphasis-on-judicious-use-of-antimicrobials-and/",
+    "publishedDate": "2026-11-05",
+    "author": {
+      "department": "Department of Drug Administration"
+    },
+    "documents": []
+  },
+  {
     "title": "आर्थिक बोलपत्र खोल्ने सम्बन्धि सूचना",
     "url": "https://www.dudbc.gov.np/content/13468/notice-regarding-opening-of-financial-bids/",
-    "publishedDate": "2026-11-06",
+    "publishedDate": "2026-11-05",
     "author": {
       "department": "Department of Urban Development and Building Construction"
     },
@@ -1798,13 +1872,18 @@
     ]
   },
   {
-    "title": "एन्टिमाइक्रोबियल(एन्टिबायोटिक) औषधिको विवेकपूर्ण प्रयोग र एएमआर नियन्त्रणका लागि तथ्याङ्कमा आधारित नियमनमा जोड",
-    "url": "https://dda.gov.np/content/274/emphasis-on-judicious-use-of-antimicrobials-and/",
+    "title": "क्यासिनोको स्तरोन्नति तथा क्षमता विस्तार सम्बन्धी सूचना",
+    "url": "https://www.tourismdepartment.gov.np/content/196/information-regarding-casino-upgrades-and-capacity-expansion/",
     "publishedDate": "2026-11-05",
     "author": {
-      "department": "Department of Drug Administration"
+      "department": "Department of Tourism"
     },
-    "documents": []
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%95%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%B8%E0%A4%BF%E0%A4%A8%E0%A5%8B%E0%A4%95%E0%A5%8B%20%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A4%B0%E0%A5%8B%E0%A4%A8%E0%A5%8D%E0%A4%A8%E0%A4%A4%E0%A4%BF%20%E0%A4%A4%E0%A4%A5%E0%A4%BE%20%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%AE%E0%A4%A4%E0%A4%BE%20%E0%A4%B5%E0%A4%BF%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A4%BE%E0%A4%B0%20%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AC%E0%A4%A8%E0%A5%8D%E0%A4%A7%E0%A5%80%20%E0%A4%B8%E0%A5%82%E0%A4%9A%E0%A4%A8%E0%A4%BE_xlie2bt.pdf",
+        "embedded": true
+      }
+    ]
   },
   {
     "title": "Contract Award Notice Wasgisp Bardagoriya",
@@ -1835,15 +1914,15 @@
     ]
   },
   {
-    "title": "क्यासिनोको स्तरोन्नति तथा क्षमता विस्तार सम्बन्धी सूचना",
-    "url": "https://www.tourismdepartment.gov.np/content/196/information-regarding-casino-upgrades-and-capacity-expansion/",
+    "title": "नेपाल राष्ट्रिय एकद्वार प्रणाली (NNSW) मार्फत भन्सार महसुल छुट सिफारिस सेवा सञ्चालन सम्बन्धी सूचना",
+    "url": "https://www.tourismdepartment.gov.np/content/195/notice-regarding-operation-of-customs-duty-exemption/",
     "publishedDate": "2026-11-04",
     "author": {
       "department": "Department of Tourism"
     },
     "documents": [
       {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%95%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%B8%E0%A4%BF%E0%A4%A8%E0%A5%8B%E0%A4%95%E0%A5%8B%20%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A4%B0%E0%A5%8B%E0%A4%A8%E0%A5%8D%E0%A4%A8%E0%A4%A4%E0%A4%BF%20%E0%A4%A4%E0%A4%A5%E0%A4%BE%20%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%AE%E0%A4%A4%E0%A4%BE%20%E0%A4%B5%E0%A4%BF%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A4%BE%E0%A4%B0%20%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AC%E0%A4%A8%E0%A5%8D%E0%A4%A7%E0%A5%80%20%E0%A4%B8%E0%A5%82%E0%A4%9A%E0%A4%A8%E0%A4%BE_xlie2bt.pdf",
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Notice%2003.11_nnincyj.pdf",
         "embedded": true
       }
     ]
@@ -1863,34 +1942,6 @@
     ]
   },
   {
-    "title": "नेपाल राष्ट्रिय एकद्वार प्रणाली (NNSW) मार्फत भन्सार महसुल छुट सिफारिस सेवा सञ्चालन सम्बन्धी सूचना",
-    "url": "https://www.tourismdepartment.gov.np/content/195/notice-regarding-operation-of-customs-duty-exemption/",
-    "publishedDate": "2026-11-03",
-    "author": {
-      "department": "Department of Tourism"
-    },
-    "documents": [
-      {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Notice%2003.11_nnincyj.pdf",
-        "embedded": true
-      }
-    ]
-  },
-  {
-    "title": "सूचनाको हक सम्बन्धी विवरण - २०८३ श्रावण देखि २०८३ असोज मसान्तसम्मको अद्यावधिक सूचना |",
-    "url": "https://www.dudbc.gov.np/content/13467/notice-shrawan-asoj/",
-    "publishedDate": "2026-10-31",
-    "author": {
-      "department": "Department of Urban Development and Building Construction"
-    },
-    "documents": [
-      {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B8%E0%A5%82%E0%A4%9A%E0%A4%A8%E0%A4%BE%E0%A4%95%E0%A5%8B%20%E0%A4%B9%E0%A4%95%20%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AC%E0%A4%A8%E0%A5%8D%E0%A4%A7%E0%A5%80_u3t4kgk.pdf",
-        "embedded": true
-      }
-    ]
-  },
-  {
     "title": "२०८३ साल असोज महिनाको मास्केवारी",
     "url": "https://dopm.gov.np/content/133/maskewari-of-the-month-of-asoj-in/",
     "publishedDate": "2026-10-30",
@@ -1905,6 +1956,34 @@
     ]
   },
   {
+    "title": "सूचनाको हक सम्बन्धी विवरण - २०८३ श्रावण देखि २०८३ असोज मसान्तसम्मको अद्यावधिक सूचना |",
+    "url": "https://www.dudbc.gov.np/content/13467/notice-shrawan-asoj/",
+    "publishedDate": "2026-10-30",
+    "author": {
+      "department": "Department of Urban Development and Building Construction"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B8%E0%A5%82%E0%A4%9A%E0%A4%A8%E0%A4%BE%E0%A4%95%E0%A5%8B%20%E0%A4%B9%E0%A4%95%20%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AC%E0%A4%A8%E0%A5%8D%E0%A4%A7%E0%A5%80_u3t4kgk.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
+    "title": "पर्वतारोहण तथा पदयात्रामा जाने पर्यटक एवं अन्य व्यक्तिहरुको लागि जारी गरिएको मौसम सम्बन्धी सूचना !",
+    "url": "https://www.tourismdepartment.gov.np/content/194/important-notice/",
+    "publishedDate": "2026-10-29",
+    "author": {
+      "department": "Department of Tourism"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Notice%2007.11_horpk97.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
     "title": "खानी उत्खनन् योजना सँगै पेश गर्नुपर्ने प्रस्तावक र परामर्शदाताको स्वःघोषणा साथै प्राविधिक, आर्थिक सुचाङ्क सम्बन्धी सूचना",
     "url": "https://dmgnepal.gov.np/ne/notices/details/gswzkm25kmvr9sr6jhf3c3f7y3jmji1rzacorh70",
     "publishedDate": "2026-10-28",
@@ -1913,15 +1992,15 @@
     }
   },
   {
-    "title": "पर्वतारोहण तथा पदयात्रामा जाने पर्यटक एवं अन्य व्यक्तिहरुको लागि जारी गरिएको मौसम सम्बन्धी सूचना !",
-    "url": "https://www.tourismdepartment.gov.np/content/194/important-notice/",
+    "title": "नेपाली रुपैया तथा विदेशी मुद्रा ओसार पसार सम्बन्धी जानकारीमूलक सामाग्री",
+    "url": "https://dmli.gov.np/content/13178/notice-regarding-currency/",
     "publishedDate": "2026-10-28",
     "author": {
-      "department": "Department of Tourism"
+      "department": "Department of Money Laundering Investigation"
     },
     "documents": [
       {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/Notice%2007.11_horpk97.pdf",
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%9C%E0%A4%BE%E0%A4%A8%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%80%E0%A4%AE%E0%A5%81%E0%A4%B2%E0%A4%95%20%E0%A4%B8%E0%A4%BE%E0%A4%AE%E0%A4%BE%E0%A4%97%E0%A5%8D%E0%A4%B0%E0%A5%80_et3ry77.pdf",
         "embedded": true
       }
     ]
@@ -1944,20 +2023,6 @@
     }
   },
   {
-    "title": "नेपाली रुपैया तथा विदेशी मुद्रा ओसार पसार सम्बन्धी जानकारीमूलक सामाग्री",
-    "url": "https://dmli.gov.np/content/13178/notice-regarding-currency/",
-    "publishedDate": "2026-10-27",
-    "author": {
-      "department": "Department of Money Laundering Investigation"
-    },
-    "documents": [
-      {
-        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%9C%E0%A4%BE%E0%A4%A8%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%80%E0%A4%AE%E0%A5%81%E0%A4%B2%E0%A4%95%20%E0%A4%B8%E0%A4%BE%E0%A4%AE%E0%A4%BE%E0%A4%97%E0%A5%8D%E0%A4%B0%E0%A5%80_et3ry77.pdf",
-        "embedded": true
-      }
-    ]
-  },
-  {
     "title": "मिति संशोधन सम्बन्धी सूचना",
     "url": "https://dmpc.moha.gov.np/post/notice-regarding-date-amendment",
     "publishedDate": "2026-10-27",
@@ -1968,7 +2033,7 @@
   {
     "title": "असोज महिनाको प्रगति प्रतिवेदन",
     "url": "https://dofe.gov.np/content/348/progress-report-for-the-month-of-october/",
-    "publishedDate": "2026-10-26",
+    "publishedDate": "2026-10-27",
     "author": {
       "department": "Department of Foreign Employment"
     },
@@ -1982,7 +2047,7 @@
   {
     "title": "राजस्व अनुसन्धान विभागको जरूरी सूचना।",
     "url": "https://dri.gov.np/content/230/php/",
-    "publishedDate": "2026-10-23",
+    "publishedDate": "2026-10-22",
     "author": {
       "department": "Department of Revenue Investigation"
     },
@@ -2259,6 +2324,20 @@
     ]
   },
   {
+    "title": "मौजुदा सूचि दर्ता गर्ने सम्बन्धी सूचना - 2083/084",
+    "url": "https://www.doa.gov.np/content/13547/notice-regarding-registration-of-existing-list--/",
+    "publishedDate": "2026-09-28",
+    "author": {
+      "department": "Department of Archaeology"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/SCN%20-%202026%2009%2022%20(6)_pwkzjh4.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
     "title": "वि. सं. २०८३ साल भाद्र महिनाको कार्य सम्पादनबारे प्रेस विज्ञप्ति",
     "url": "https://www.dop.gov.np/content/14491/pr-2083-05-bhadra/",
     "publishedDate": "2026-09-23",
@@ -2415,6 +2494,20 @@
     "author": {
       "department": "Department Of Roads"
     }
+  },
+  {
+    "title": "सार्वजनिक अपिल",
+    "url": "https://www.doa.gov.np/content/13546/public-appeal/",
+    "publishedDate": "2026-08-30",
+    "author": {
+      "department": "Department of Archaeology"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B8%E0%A4%BE%E0%A4%B0%E0%A5%8D%E0%A4%B5%E0%A4%9C%E0%A4%A8%E0%A4%BF%E0%A4%95%20%E0%A4%85%E0%A4%AA%E0%A4%BF%E0%A4%B2_wofocak.pdf",
+        "embedded": true
+      }
+    ]
   },
   {
     "title": "विज्ञप्‍ति",
@@ -2602,6 +2695,20 @@
     "documents": [
       {
         "path": "https://giwmscdnone.gov.np/media/pdf_upload/aaa_vk3vabj.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
+    "title": "कपिलवस्तु जिल्ला तिलौराकोट पुरातात्त्विक स्थल वरपर अधिग्रहण गरिएका घर/जग्गाहरु खाली गरिदिने सम्बन्धी सूचना।",
+    "url": "https://www.doa.gov.np/content/13543/notice-regarding-vacating-acquired-houses-lands-around-tilaurakot/",
+    "publishedDate": "2026-08-04",
+    "author": {
+      "department": "Department of Archaeology"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%97%E0%A5%8B%E0%A4%B0%E0%A4%96%E0%A4%BE%E0%A4%AA%E0%A4%A4%E0%A5%8D%E0%A4%B0%20%E0%A5%A8%E0%A5%A6%E0%A5%AE%E0%A5%A9%E0%A5%A4%E0%A5%A6%E0%A5%AA%E0%A5%A4%E0%A5%A7%E0%A5%AF_zg9fmx0.pdf",
         "embedded": true
       }
     ]
@@ -2866,6 +2973,20 @@
     "documents": [
       {
         "path": "https://giwmscdnone.gov.np/media/pdf_upload/Notices-20260518144241101%20(1)_or8jt8a.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
+    "title": "सिलबन्दी बोलपत्र/दरभाउपत्र स्वीकृत गर्ने आशयको सूचना नं ११ - २०८२।८३ प्रकाशित मिति २०८३।०२।१३",
+    "url": "https://www.doa.gov.np/content/13541/notice-of-intent-to-accept-sealed-bids-deal11/",
+    "publishedDate": "2026-05-27",
+    "author": {
+      "department": "Department of Archaeology"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/ASHAY%20NOTICE%20NUMBER%2011%202083-02-13_vixwqad.pdf",
         "embedded": true
       }
     ]
@@ -3533,6 +3654,20 @@
     }
   },
   {
+    "title": "सम्पदा संरक्षण माग फारम",
+    "url": "https://www.doa.gov.np/content/13486/form-on-protection-protection/",
+    "publishedDate": "2025-03-11",
+    "author": {
+      "department": "Department of Archaeology"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B8%E0%A4%AE%E0%A5%8D%E0%A4%AA%E0%A4%A6%E0%A4%BE%20%E0%A4%B8%E0%A4%82%E0%A4%B0%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%A3%20%E0%A4%AE%E0%A4%BE%E0%A4%97%20%E0%A4%AB%E0%A4%BE%E0%A4%B0%E0%A4%AE_81dmzzq.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
     "title": "भ्रष्टाचारबाट आर्जन गरेको सम्पत्ति सरकारका नाममा",
     "url": "https://dmpc.moha.gov.np/post/government-confiscated-the-currupted-property",
     "publishedDate": "2025-01-18",
@@ -3572,6 +3707,62 @@
     "documents": [
       {
         "path": "https://giwmscdnone.gov.np/media/app/public/278/posts/1703603307_10.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
+    "title": "भ्रमण आदेश",
+    "url": "https://www.doa.gov.np/content/13466/visit-order/",
+    "publishedDate": "2024-11-17",
+    "author": {
+      "department": "Department of Archaeology"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%AD%E0%A5%8D%E0%A4%B0%E0%A4%AE%E0%A4%A3%20%E0%A4%86%E0%A4%A6%E0%A5%87%E0%A4%B6%20pdf_fzuyokq.pdf",
+        "embedded": true
+      }
+    ]
+  },
+  {
+    "title": "माग फारम",
+    "url": "https://www.doa.gov.np/content/13460/demand-form/",
+    "publishedDate": "2024-11-10",
+    "author": {
+      "department": "Department of Archaeology"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%AE%E0%A4%BE%E0%A4%97%20%E0%A4%AB%E0%A4%BE%E0%A4%B0%E0%A4%AE_ims2myr.PDF",
+        "embedded": true
+      }
+    ]
+  },
+  {
+    "title": "विदाको माग फारम",
+    "url": "https://www.doa.gov.np/content/13461/form-for-grants/",
+    "publishedDate": "2024-11-10",
+    "author": {
+      "department": "Department of Archaeology"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/%E0%A4%B5%E0%A4%BF%E0%A4%A6%E0%A4%BE%E0%A4%95%E0%A5%8B%20%E0%A4%AE%E0%A4%BE%E0%A4%97%20%E0%A4%AB%E0%A4%BE%E0%A4%B0%E0%A4%AE_he9cpiz.PDF",
+        "embedded": true
+      }
+    ]
+  },
+  {
+    "title": "संयुक्त अमेकिाको हवाई राज्यको Maui निवासी अमेकिी नागकि Sushan Brandford को व्यक्तिगत संगहमा हेका २४ थान पुातात्विक महत्वका कलात्मक वस्तुहरु",
+    "url": "https://www.doa.gov.np/content/13450/artistic-objects-of-haqi-kektford-of-the/",
+    "publishedDate": "2024-08-13",
+    "author": {
+      "department": "Department of Archaeology"
+    },
+    "documents": [
+      {
+        "path": "https://giwmscdnone.gov.np/media/pdf_upload/pressrelease1_1719212011.pdf",
         "embedded": true
       }
     ]
