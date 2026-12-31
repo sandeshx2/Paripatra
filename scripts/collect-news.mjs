@@ -1,4 +1,6 @@
 import { load } from 'cheerio';
+import { saveTopics } from './collect-topics.mjs';
+import { collectPreviews } from '../server/news-preview.ts';
 import { readFile, writeFile } from 'node:fs/promises';
 import NepaliDate from 'nepali-date-converter';
 import { publishedDate } from './collect-reports.mjs';
@@ -80,11 +82,14 @@ export function noticeDocuments(html, url) {
   return [...files.values()];
 }
 
-// The collector runs every three hours. Check new and changed notices right
-// away, then spread unchanged detail pages across the eight runs in a day.
+// Check new and changed notices immediately. Split the remaining PDF checks
+// across the three daily runs in collect-news.yml.
+const intervalHours = 8;
+const runsPerDay = 24 / intervalHours;
+
 // An empty documents array means a page was checked and contained no PDF.
 export async function collectNews(read, previous = new Map(), now = new Date()) {
-  const slot = Math.floor(now.getUTCHours() / 3);
+  const slot = Math.floor(now.getUTCHours() / intervalHours);
   const entries = Object.entries(offices).values();
   const rows = [];
   async function worker() {
@@ -115,7 +120,7 @@ export async function collectNews(read, previous = new Map(), now = new Date()) 
             const old = previous.get(item.url);
             const unchanged = old?.title === item.title && old.publishedDate === item.publishedDate;
             if (unchanged) item.documents = old.documents;
-            if (!item.documents || Number(content[1]) % 8 === slot) {
+            if (!item.documents || Number(content[1]) % runsPerDay === slot) {
               try {
                 item.documents = noticeDocuments(await read(item.url), item.url);
               } catch (error) { console.warn(item.url, error.message); }
@@ -157,4 +162,12 @@ if (import.meta.main) {
     return response.text();
   }, previous);
   await saveNews(rows, previous);
+  const previews = 'data/feed-previews.json';
+  const updated = await collectPreviews(JSON.parse(await readFile(previews, 'utf8')));
+  await writeFile(previews, JSON.stringify(updated, null, 2) + '\n');
+  try {
+    await saveTopics();
+  } catch (error) {
+    console.warn('Keeping the previous topic index:', error.message);
+  }
 }

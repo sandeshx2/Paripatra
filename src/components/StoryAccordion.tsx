@@ -51,60 +51,67 @@ export const StoryAccordion = React.memo(function StoryAccordion({
   };
 
   return (
-    <details className="story-item" open={isOpen}>
-      <summary className="story-summary" onClick={handleSummaryClick}>
-        <div className="story-summary-main">
-          <div className="story-meta">
-            <span className={badgeClass}>{story.categoryLabel}</span>
-            <span className="story-source">{story.source}</span>
-            <span className="story-sep" aria-hidden="true">
-              ·
-            </span>
-            <span className="story-time" title={story.fullDate}>
-              {story.timeLabel}
-            </span>
-            {story.pdfs?.length ? (
-              <span className="story-badge story-badge--success">
-                {hasEmbeddedPdf ? 'Embedded PDF' : 'PDF available'}
+    <article>
+      <details className="story-item" open={isOpen}>
+        <summary onClick={handleSummaryClick}>
+          <div className="story-summary">
+            <span className="story-summary-main">
+              <span className="story-meta">
+                <span className={badgeClass}>{story.categoryLabel}</span>
+                <span className="story-source">{story.source}</span>
+                <span className="story-sep" aria-hidden="true">·</span>
+                {story.timestamp ? (
+                  <time className="story-time" title={story.fullDate} dateTime={new Date(story.timestamp).toISOString()}>
+                    {story.timeLabel}
+                  </time>
+                ) : <span className="story-time">{story.timeLabel}</span>}
+                {story.pdfs?.length ? (
+                  <span className="story-badge story-badge--success">
+                    {hasEmbeddedPdf ? 'Embedded PDF' : 'PDF available'}
+                  </span>
+                ) : null}
               </span>
-            ) : null}
+              <h2 className="story-headline" lang={/[\u0900-\u097f]/.test(story.title) ? 'ne' : 'en'}>
+                {story.title}
+              </h2>
+            </span>
+            <ChevronDown className="ui-icon story-chevron" aria-hidden="true" />
           </div>
-          <h2 className="story-headline">{story.title}</h2>
-        </div>
-        <ChevronDown className="ui-icon story-chevron" aria-hidden="true" />
-      </summary>
+        </summary>
 
-      <div className="story-body-wrap">
-        <div className="story-brief">
-          <p className="story-brief-text">{summaryText}</p>
-          {detailsList.length > 0 && (
-            <ul className="story-brief-list">
-              {detailsList.map((detail) => (
-                <li key={detail}>{detail}</li>
+        <div className="story-body-wrap">
+          <div className="story-brief">
+            <p className="story-brief-text">{summaryText}</p>
+            {detailsList.length > 0 && (
+              <ul className="story-brief-list">
+                {detailsList.map((detail) => (
+                  <li key={detail}>{detail}</li>
+                ))}
+              </ul>
+            )}
+            <div className="story-brief-footer">
+              {story.pdfs?.map((file, index, files) => (
+                <button key={file.path} type="button" className="story-action-link"
+                  aria-haspopup="dialog" title={file.name} onClick={() => setPdf(file)}>
+                  {file.embedded ? 'View embedded PDF' : 'View PDF'}
+                  {files.length > 1 ? ` ${index + 1}` : ''}
+                </button>
               ))}
-            </ul>
-          )}
-          <div className="story-brief-footer">
-            {story.pdfs?.map((file, index, files) => (
-              <button key={file.path} type="button" className="story-action-link"
-                aria-haspopup="dialog" title={file.name} onClick={() => setPdf(file)}>
-                {file.embedded ? 'View embedded PDF' : 'View PDF'}
-                {files.length > 1 ? ` ${index + 1}` : ''}
-              </button>
-            ))}
-            <a
-              className="story-action-link"
-              href={story.url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <span>Read original source</span>
-              <ArrowUpRight className="ui-icon" aria-hidden="true" />
-            </a>
+              <a
+                className="story-action-link"
+                href={story.url}
+                aria-label={`Read original source for ${story.title}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span>Read original source</span>
+                <ArrowUpRight className="ui-icon" aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </div>
-      </div>
-      {pdf && <PdfViewer key={pdf.path} file={pdf} onClose={() => setPdf(null)} />}
-    </details>
+        {pdf && <PdfViewer key={pdf.path} file={pdf} onClose={() => setPdf(null)} />}
+      </details>
+    </article>
   );
 });

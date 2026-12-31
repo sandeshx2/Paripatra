@@ -194,6 +194,6 @@ export function normalizeFeedItem(
     tags: raw.tags,
     pdfs: raw.documents?.length || raw.attachments?.length || raw.fileUrl ? noticePdfs(raw) : undefined,
     attachmentsCount: Array.isArray(raw.attachments) ? raw.attachments.length : 0,
-    likesCount: Array.isArray(raw.likes) ? raw.likes.length : 0,
+    likesCount: Array.isArray(raw.likes) ? raw.likes.length : raw.likesCount ?? 0,
   };
 }

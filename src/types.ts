@@ -1,4 +1,4 @@
-export type AppSection = 'news' | 'reports' | 'calendar';
+export type AppSection = 'news' | 'reports' | 'statistics' | 'calendar';
 export type PrimaryFeed = 'top' | 'latest' | 'ipo';
 export type StoryTopic = 'government' | 'tender' | 'loksewa' | 'ipo';
 export type NewsSubject = 'safety' | 'banking' | 'health' | 'education' | 'transport' | 'energy' | 'tech';
@@ -20,12 +20,14 @@ export interface RawFeedItem {
   source?: string;
   author?: { department?: string };
   likes?: unknown[];
+  likesCount?: number;
   attachments?: unknown[];
   tags?: (NewsSubject | 'urgent')[];
   documents?: { path: string; embedded?: boolean }[];
 }
 
 export interface FeedResponse {
+  stale?: boolean;
   frequent?: (NewsSubject | 'urgent')[];
   items?: RawFeedItem[];
   nextCursor?: string | null;

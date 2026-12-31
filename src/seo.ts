@@ -3,7 +3,9 @@ import {
   SEO_VIEWS,
   SITE_NAME,
   normalizeSiteUrl,
+  type ReaderKey,
 } from '../scripts/seo-pages.mjs';
+import { isNewsSubject } from './news-topics.ts';
 import type { AppSection, PrimaryFeed, TopicFilter } from './types';
 
 // Runtime SEO: keeps <title>, meta description, canonical and robots in sync
@@ -16,15 +18,7 @@ const envSiteUrl = normalizeSiteUrl(import.meta.env?.VITE_SITE_URL as string | u
 
 export const SITE_BASE = envSiteUrl || DEFAULT_SITE_URL;
 
-type LandingKey =
-  | 'home'
-  | 'latest'
-  | 'ipo'
-  | 'loksewa'
-  | 'tender'
-  | 'government'
-  | 'calendar'
-  | 'reports';
+type LandingKey = ReaderKey | 'latest' | 'government';
 
 const VIEW_SEO: Record<LandingKey, { title: string; description: string; path: string }> = {
   ...SEO_VIEWS,
@@ -52,6 +46,7 @@ function resolveLanding(
   if (topic === 'loksewa') return 'loksewa';
   if (topic === 'tender') return 'tender';
   if (topic === 'government') return 'government';
+  if (isNewsSubject(topic)) return topic;
   return feed === 'latest' ? 'latest' : 'home';
 }
 

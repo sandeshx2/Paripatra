@@ -61,7 +61,6 @@ export default function NepaliCalendarPanel({
   onRetryToday: () => void;
   barRef: RefObject<HTMLButtonElement | null>;
 }) {
-  const MonthHeading = standalone ? 'h1' : 'h2';
   const CalendarTools = tools?.default;
   const [view, setView] = useState<BsMonth | null>(today?.bsDate ?? null);
   const [months, setMonths] = useState<Readonly<Record<string, NepaliMonthCalendar>>>({});
@@ -352,7 +351,7 @@ export default function NepaliCalendarPanel({
                   </span>
                 )}
               </div>
-              <MonthHeading id="nepali-calendar-title" className="nepali-cal-title">
+              <h2 id="nepali-calendar-title" className="nepali-cal-title">
                 <span lang="en">
                   {BS_MONTHS_EN[(headingMonth ?? view).month - 1]} {(headingMonth ?? view).year}
                 </span>
@@ -360,7 +359,7 @@ export default function NepaliCalendarPanel({
                   {BS_MONTHS_NE[(headingMonth ?? view).month - 1]}{' '}
                   {toNepaliDigits((headingMonth ?? view).year)}
                 </span>
-              </MonthHeading>
+              </h2>
               <button
                 type="button"
                 className="nepali-cal-today-btn"

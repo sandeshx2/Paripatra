@@ -4,7 +4,7 @@
 export const SITE_NAME = 'Paripatra';
 export const DEFAULT_SITE_URL = 'https://paripatra.sandeshx2.com';
 export const SITE_TAGLINE =
-  'Nepal government notices, Loksewa vacancies, e-GP tenders and NEPSE IPO news — tracked live from official sources.';
+  'Independent reader for Nepal government notices, Loksewa vacancies, tenders, IPO news and public reports.';
 
 /**
  * Normalizes a configured site URL to `origin + pathname` (no trailing slash,
@@ -29,23 +29,48 @@ export function absoluteUrl(siteUrl, path) {
   return base ? `${base}${path}` : path;
 }
 
-// Only these fields are needed for client-side navigation.
+// Keep topic headings, links and metadata identical before and after the reader loads.
+function subject(key, heading, description) {
+  return {
+    heading, sortable: true,
+    path: '/news?topic=' + key, title: heading + ' in Nepal | Paripatra', description,
+  };
+}
+
+export const SUBJECT_VIEWS = {
+  safety: subject('safety', 'Safety alerts',
+    'Product recalls, road safety notices and disaster warnings.'),
+  banking: subject('banking', 'Banking news',
+    'Official updates on banking, payments, loans and foreign exchange.'),
+  health: subject('health', 'Health notices',
+    'Public health updates, medicine recalls and vaccination notices.'),
+  education: subject('education', 'Education news',
+    'School notices, scholarships and updates for students and teachers.'),
+  transport: subject('transport', 'Transport news',
+    'Road conditions, driving licences and public transport services.'),
+  energy: subject('energy', 'Energy news',
+    'Electricity supply, hydropower projects and transmission lines.'),
+  tech: subject('tech', 'Tech news',
+    'Cybersecurity, telecoms and digital infrastructure updates.'),
+};
+
 export const SEO_VIEWS = {
+  ...SUBJECT_VIEWS,
   home: {
     path: '/news',
     title: 'Paripatra — Nepal Govt Notices, Loksewa, Tenders & IPO News',
     description:
-      'Live Nepal government notices in one feed: Paripatra tracks nepal.gov.np policy updates, Loksewa job notices, e-GP tenders, NRB directives and Sharesansar IPO/FPO news.',
+      'Find Nepal government notices from ministries and departments, Loksewa vacancies, public tenders and IPO news. Open the original notices and PDFs.',
   },
   ipo: {
     path: '/news?feed=ipo',
-    title: 'NEPSE IPO News — SEBON Approvals, MeroShare & Sharesansar IPO/FPO | Paripatra',
+    title: 'Nepal IPO and FPO News from Sharesansar | Paripatra',
     description:
       'Track upcoming and open IPOs in Nepal: SEBON IPO approvals, MeroShare issue schedules, allotment dates and Sharesansar IPO/FPO coverage for NEPSE investors.',
   },
   loksewa: {
     path: '/news?feed=loksewa',
-    title: 'Loksewa Aayog Notices & Nepal Govt Job Vacancies (Sarkari Jagir) | Paripatra',
+    title: 'Loksewa Aayog Notices and Government Jobs in Nepal | Paripatra',
     description:
       'Latest Loksewa Aayog (Public Service Commission) exam notices and government job vacancies in Nepal — PSC application deadlines, syllabus notices and result announcements.',
   },
@@ -53,87 +78,61 @@ export const SEO_VIEWS = {
     path: '/news?department=Tender',
     title: 'Nepal Government Tenders & e-GP Procurement Notices | Paripatra',
     description:
-      'Nepal government tender notices from e-GP / Bolpatra and federal procurement portals: construction, supply and service contracts with deadlines and documents.',
+      'Browse Nepal government tender notices and invitations to bid. Follow the issuing office’s link to check deadlines, requirements and bidding documents.',
   },
   reports: {
     path: '/reports',
-    title: 'Reports — Nepal Economic Status & Policy Briefings | Paripatra',
+    title: 'Nepal Government Reports | Paripatra',
     description:
-      'Browse Nepal Rastra Bank, Ministry of Finance and National Statistics Office publications and statistics curated by Paripatra.',
+      'Search publications from Nepal Rastra Bank, the Ministry of Finance and other government offices.',
+  },
+  statistics: {
+    path: '/statistics',
+    title: 'Nepal Statistics and Population by Province | Paripatra',
+    description: 'Compare population across Nepal’s seven provinces and explore district figures from the 2021 census.',
   },
   calendar: {
     path: '/calander',
-    title: 'Nepali Calendar — Paripatra',
+    title: 'Nepali Calendar, BS to AD Converter and Holidays | Paripatra',
     description:
       'Convert between Bikram Sambat (BS) and Gregorian (AD) dates and browse holidays in Nepal.',
   },
 };
 
-/**
- * Indexable landing pages. Paths mirror the query-param routing in
- * src/main.tsx (syncUrlParams / getInitialRouteState), except 'faq',
- * which is the static faq.html entry served at the clean /faq route.
- */
+// Only SEO_VIEWS use the React reader. Other entries have their own HTML files.
 export const SEO_PAGES = [
+  { key: 'home', ...SEO_VIEWS.home, priority: '1.0', changefreq: 'hourly' },
+  { key: 'ipo', ...SEO_VIEWS.ipo, priority: '0.9', changefreq: 'hourly' },
+  { key: 'loksewa', ...SEO_VIEWS.loksewa, priority: '0.9', changefreq: 'daily' },
+  { key: 'tender', ...SEO_VIEWS.tender, priority: '0.8', changefreq: 'daily' },
+  // Activity-dependent filters can be bookmarked, but only permanent topics are promoted.
+  ...['safety', 'banking', 'health'].map(key => ({ key, ...SUBJECT_VIEWS[key], priority: '0.7', changefreq: 'daily' })),
+  { key: 'reports', ...SEO_VIEWS.reports, priority: '0.8', changefreq: 'daily' },
+  { key: 'statistics', ...SEO_VIEWS.statistics, priority: '0.8', changefreq: 'weekly' },
+  { key: 'calendar', ...SEO_VIEWS.calendar, priority: '0.8', changefreq: 'daily' },
   {
-    key: 'home',
-    ...SEO_VIEWS.home,
-    priority: '1.0',
-    changefreq: 'hourly',
-    keywords:
-      'Nepal government notices, nepal.gov.np updates, Singha Durbar policy updates, Nepal cabinet decisions, सरकारी सूचना, परिपत्र',
+    key: 'map',
+    path: '/map',
+    priority: '0.7',
+    changefreq: 'monthly',
+    title: 'Nepal district map | Paripatra',
+    description: 'Explore Nepal’s 77 districts by province, census population and 2026 parliamentary seats.',
   },
   {
-    key: 'ipo',
-    ...SEO_VIEWS.ipo,
-    priority: '0.9',
-    changefreq: 'hourly',
-    keywords:
-      'NEPSE IPO news today, upcoming IPO Nepal, MeroShare IPO result, SEBON IPO approval, Sharesansar IPO FPO, IPO allotment Nepal, आइपीओ समाचार',
+    key: 'tools',
+    path: '/tools',
+    priority: '0.7',
+    changefreq: 'monthly',
+    title: 'Nepali number and land area converters | Paripatra',
+    description: 'Convert lakh and crore to millions and billions, or convert Nepali land units including bigha, kattha, dhur, ropani and aana.',
   },
   {
-    key: 'loksewa',
-    ...SEO_VIEWS.loksewa,
-    priority: '0.9',
-    changefreq: 'daily',
-    keywords:
-      'Loksewa Aayog notice, PSC Nepal job vacancy, Public Service Commission exam notice, sarkari jagir Nepal, government jobs Nepal, लोक सेवा आयोग सूचना, सरकारी जागिर',
-  },
-  {
-    key: 'tender',
-    ...SEO_VIEWS.tender,
-    priority: '0.8',
-    changefreq: 'daily',
-    keywords:
-      'Nepal government tender notice, e-GP tender Nepal, Bolpatra tenders, procurement notice Nepal, सार्वजनिक खरिद सूचना, टेन्डर सूचना',
-  },
-  {
-    key: 'reports',
-    ...SEO_VIEWS.reports,
-    priority: '0.8',
-    changefreq: 'daily',
-    keywords:
-      'Nepal economic reports, NRB reports, Ministry of Finance Nepal, National Statistics Office Nepal, Nepal statistics, आर्थिक सर्वेक्षण, प्रतिवेदन',
-  },
-  {
-    key: 'calendar',
-    ...SEO_VIEWS.calendar,
-    priority: '0.8',
-    changefreq: 'daily',
-    keywords:
-      'Nepali calendar, Bikram Sambat calendar, BS to AD converter, Nepal public holidays, नेपाली पात्रो, मिति परिवर्तन',
-  },
-  {
-    // Static crawlable page (faq.html, served at /faq) — keep its
-    // <title>/description in sync with the strings below.
     key: 'faq',
     path: '/faq',
     priority: '0.7',
     changefreq: 'monthly',
-    title: 'Paripatra FAQ | Notices, reports and the Nepali calendar',
+    title: 'Paripatra FAQ | Nepal government notices, reports and tools',
     description:
-      'Learn how to search notices, open PDFs, check report sources, convert Nepali dates and use Paripatra offline.',
-    keywords:
-      'Paripatra FAQ, Nepal government notices FAQ, Loksewa Aayog notices, sarkari jagir, e-GP tenders Nepal, NEPSE IPO news, MeroShare IPO, SEBON approvals, नेपाली सरकारी सूचना प्रश्नोत्तर',
+      'Learn how to find Nepal government notices, search by department, check PDFs and statistics, convert Nepali dates and use Paripatra offline.',
   },
 ];

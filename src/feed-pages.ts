@@ -1,8 +1,15 @@
 import { withFeedRequestTimeout } from './feed-request.ts';
-import type { FeedResponse, LoksewaResponse, PrimaryFeed, RawFeedItem, StoryItem } from './types';
+import { isNewsSubject } from './news-topics.ts';
+import type { FeedResponse, LoksewaResponse, NewsSubject, PrimaryFeed, RawFeedItem, StoryItem, TopicFilter } from './types';
 import { normalizeFeedItem } from './utils.ts';
 
-export type SliceKey = 'gov' | 'ipo' | 'tender' | 'loksewa';
+export type SliceKey = 'gov' | 'ipo' | 'tender' | 'loksewa' | NewsSubject;
+
+export function sliceKeys(feed: PrimaryFeed, topic: TopicFilter): SliceKey[] {
+  if (feed === 'ipo') return ['ipo'];
+  if (topic === 'all') return ['gov', 'ipo'];
+  return [topic === 'government' ? 'gov' : topic];
+}
 
 const FEED_URLS = {
   gov: '/api/updates',
@@ -30,12 +37,14 @@ export function fetchDepartmentNews(): Promise<StoryItem[]> {
 
 export function fetchPage(key: SliceKey, cursor: string | null = null, force = false): Promise<FeedPage> {
   const params = new URLSearchParams();
+  const subject = isNewsSubject(key);
+  if (subject) params.set('topic', key);
   if (key === 'tender') params.set('department', 'Tender');
   if (key === 'loksewa') params.set('page', cursor ?? '1');
   else if (cursor) params.set('cursor', cursor);
 
   return withFeedRequestTimeout(async (signal) => {
-    const response = await fetch(FEED_URLS[key] + (params.size ? '?' + params : ''), {
+    const response = await fetch(FEED_URLS[subject ? 'gov' : key] + (params.size ? '?' + params : ''), {
       headers: { Accept: 'application/json' },
       cache: force ? 'no-cache' : 'default',
       signal,
@@ -44,9 +53,9 @@ export function fetchPage(key: SliceKey, cursor: string | null = null, force = f
     const data: LoksewaResponse | RawFeedItem[] = await response.json();
     const items = Array.isArray(data) ? data : data.items ?? (key === 'loksewa' ? data.notices : undefined);
     if (!Array.isArray(items)) throw new Error(`Unexpected ${key} response`);
-    const origin = key === 'gov' ? 'government' : key;
-    const approved = key === 'gov' || key === 'tender'
-      ? items.filter(item => !item.status || item.status === 'APPROVED')
+    const origin = key === 'gov' || subject ? 'government' : key;
+    const approved = origin === 'government' || origin === 'tender'
+      ? items.filter(item => (!item.status || item.status === 'APPROVED') && (!subject || item.tags?.includes(key)))
       : items;
     // Page-number and cursor feeds both advance via the next request token.
     let next = null;
@@ -59,7 +68,7 @@ export function fetchPage(key: SliceKey, cursor: string | null = null, force = f
       stories: approved.map((item, idx) => normalizeFeedItem(item, origin, idx)),
       cursor: next,
       frequent: Array.isArray(data) ? undefined : data.frequent,
-      stale: response.headers.has('X-Paripatra-Snapshot'),
+      stale: response.headers.has('X-Paripatra-Snapshot') || (!Array.isArray(data) && data.stale === true),
     };
   });
 }

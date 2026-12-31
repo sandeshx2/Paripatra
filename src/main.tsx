@@ -6,6 +6,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { SEO_VIEWS, SUBJECT_VIEWS } from '../scripts/seo-pages.mjs';
 import { isNewsSubject, needsFrequencyCheck } from './news-topics';
 import { buildNewsUrl, parseRoute } from './routes';
 import { flushSync } from 'react-dom';
@@ -23,10 +24,11 @@ import {
 } from 'lucide-react';
 import { BrandMark, ReportsLoader } from './components/BrandMark';
 import { FeedSelect } from './components/FeedSelect';
+import { SectionNav } from './components/SectionNav';
+import { SiteFooter } from './components/SiteFooter';
 import { StoryAccordion } from './components/StoryAccordion';
-import { InstallApp } from './components/InstallApp';
 import { NepaliCalendar } from './components/NepaliCalendar';
-import { initInstallCapture, registerServiceWorker } from './pwa';
+import { registerServiceWorker } from './pwa';
 import {
   isCombinedFeedReady,
   resolveReadyFeedStatus,
@@ -35,6 +37,7 @@ import {
 import {
   combinedStories,
   dedupeStories,
+  sliceKeys,
   sortStories,
   fetchPage,
   fetchDepartmentNews,
@@ -55,9 +58,25 @@ import { applyViewSeo } from './seo';
 import './styles.css';
 import './components/CalendarTools.css';
 
-const OFFICIAL_PORTAL_URL = 'https://nepal.gov.np';
-const SHARESANSAR_IPO_URL = 'https://www.sharesansar.com/category/ipo-fpo-news';
+// Keep the original links through the first request without importing the
+// department dataset or parsing a second copy of the headlines.
+const latestNotices = document.getElementById('latest-notices');
+function attachLatestNotices(container: HTMLDivElement | null) {
+  if (container && latestNotices) container.replaceChildren(latestNotices);
+}
+const latestReports = document.getElementById('latest-reports');
+const statisticsPreview = document.getElementById('statistics-preview');
+function previewFor(section: AppSection) {
+  return section === 'statistics' ? statisticsPreview : section === 'reports' ? latestReports : null;
+}
+function PrerenderedPreview({ node, loader }: { node: Node | null; loader: React.ReactNode }) {
+  const attach = useCallback((container: HTMLDivElement | null) => {
+    if (container && node) container.replaceChildren(node);
+  }, [node]);
+  return node ? <div ref={attach} /> : <>{loader}</>;
+}
 const SLICE_TTL_MS = 5 * 60 * 1000;
+const SUBJECT_PAGE_SIZE = 12;
 const EXIT_DURATION_MS = 130;
 const HOLD_GRACE_MS = 240;
 const ENTER_DURATION_MS = 240;
@@ -99,70 +118,43 @@ const INITIAL_SLICES: FeedSlices = {
   ipo: { ...EMPTY_SLICE },
   tender: { ...EMPTY_SLICE },
   loksewa: { ...EMPTY_SLICE },
+  safety: { ...EMPTY_SLICE },
+  banking: { ...EMPTY_SLICE },
+  health: { ...EMPTY_SLICE },
+  education: { ...EMPTY_SLICE },
+  transport: { ...EMPTY_SLICE },
+  energy: { ...EMPTY_SLICE },
+  tech: { ...EMPTY_SLICE },
 };
 
 const TOPIC_META: Record<
   TopicFilter,
-  { heading: string; subheading: string; sortable: boolean }
+  { heading: string; description: string; sortable: boolean }
 > = {
   all: {
-    heading: 'News briefings',
-    subheading: 'Government notices, tenders, Loksewa updates and IPO news from Nepal.',
+    heading: 'Nepal government notices and news',
+    description: 'Government notices, tenders, Loksewa updates and IPO news from Nepal.',
     sortable: true,
   },
   government: {
     heading: 'Government notices',
-    subheading: 'Policy updates, circulars and announcements from Nepal’s ministries.',
+    description: 'Policy updates, circulars and announcements from Nepal’s ministries.',
     sortable: true,
   },
-  safety: {
-    heading: 'Safety alerts',
-    subheading: 'Product recalls, road safety notices and disaster warnings.',
-    sortable: true,
-  },
-  banking: {
-    heading: 'Banking news',
-    subheading: 'Official updates on banking, payments, loans and foreign exchange.',
-    sortable: true,
-  },
-  health: {
-    heading: 'Health notices',
-    subheading: 'Public health updates, medicine recalls and vaccination notices.',
-    sortable: true,
-  },
-  education: {
-    heading: 'Education news',
-    subheading: 'School notices, scholarships and updates for students and teachers.',
-    sortable: true,
-  },
-  transport: {
-    heading: 'Transport news',
-    subheading: 'Road conditions, driving licences and public transport services.',
-    sortable: true,
-  },
-  energy: {
-    heading: 'Energy news',
-    subheading: 'Electricity supply, hydropower projects and transmission lines.',
-    sortable: true,
-  },
-  tech: {
-    heading: 'Tech news',
-    subheading: 'Cybersecurity, telecoms and digital infrastructure updates.',
-    sortable: true,
-  },
+  ...SUBJECT_VIEWS,
   tender: {
     heading: 'Tender notices',
-    subheading: 'Public procurement notices and invitations to bid from government offices.',
+    description: 'Public procurement notices and invitations to bid from government offices.',
     sortable: true,
   },
   loksewa: {
     heading: 'Loksewa notices',
-    subheading: 'Vacancies, exam schedules and results from the Public Service Commission.',
+    description: 'Vacancies, exam schedules and results from the Public Service Commission.',
     sortable: false,
   },
   ipo: {
     heading: 'NEPSE IPO news',
-    subheading: 'MeroShare issues, SEBON approvals and IPO/FPO news from Sharesansar.',
+    description: 'MeroShare issues, SEBON approvals and IPO/FPO news from Sharesansar.',
     sortable: false,
   },
 };
@@ -172,23 +164,18 @@ const ReportsSection = React.lazy(() =>
   import('./components/ReportsSection').catch(() => {
     // A long-lived installation can outlast the cached builds. Only reload
     // on a tab switch, never on direct entry or after leaving Reports.
-    if (initialRoute.section !== 'reports' && /^\/reports\/?$/.test(location.pathname) && navigator.onLine) {
+    if (initialRoute.section === 'news' && /^\/(reports|statistics)\/?$/.test(location.pathname) && navigator.onLine) {
       location.reload();
     }
     return {
       default: () => (
         <p role="alert">
-          Reports couldn’t load. <a className="story-action-link" href="/reports">Reload reports</a>
+          This section couldn’t load. <a className="story-action-link" href={location.pathname}>Retry</a>
         </p>
       ),
     };
   }),
 );
-
-const SECTIONS: ReadonlyArray<readonly [AppSection, string]> = [
-  ['news', 'News'],
-  ['reports', 'Reports'],
-];
 
 type FeedSort = Exclude<PrimaryFeed, 'ipo'>;
 
@@ -220,12 +207,6 @@ function prefersReducedMotion(): boolean {
   }
 }
 
-function sliceKeys(feed: PrimaryFeed, topic: TopicFilter): SliceKey[] {
-  if (feed === 'ipo') return ['ipo'];
-  if (topic === 'all') return ['gov', 'ipo'];
-  return [topic === 'government' || isNewsSubject(topic) ? 'gov' : topic];
-}
-
 function isViewReady(feed: PrimaryFeed, topic: TopicFilter, slices: FeedSlices): boolean {
   const keys = sliceKeys(feed, topic);
   if (keys.length === 1) return slices[keys[0]].attempted;
@@ -253,83 +234,6 @@ function resolveViewState(feed: PrimaryFeed, topic: TopicFilter, slices: FeedSli
   };
 }
 
-function useSlidingPill<T extends string>(activeKey: T) {
-  const listRef = useRef<HTMLDivElement | null>(null);
-  const buttonRefs = useRef<Map<T, HTMLButtonElement>>(new Map());
-  const hasMeasuredRef = useRef(false);
-  const [pill, setPill] = useState({
-    left: 0,
-    top: 0,
-    width: 0,
-    height: 0,
-    ready: false,
-    animated: false,
-  });
-
-  const measure = useCallback(
-    (allowAnimate: boolean) => {
-      const activeBtn = buttonRefs.current.get(activeKey);
-      if (!activeBtn) return;
-      const left = activeBtn.offsetLeft;
-      const top = activeBtn.offsetTop;
-      const width = activeBtn.offsetWidth;
-      const height = activeBtn.offsetHeight;
-      if (width === 0 || height === 0) return;
-
-      const animated = allowAnimate && hasMeasuredRef.current;
-      hasMeasuredRef.current = true;
-      setPill((current) => {
-        if (
-          current.left === left &&
-          current.top === top &&
-          current.width === width &&
-          current.height === height &&
-          current.ready &&
-          current.animated === animated
-        ) {
-          return current;
-        }
-        return { left, top, width, height, ready: true, animated };
-      });
-    },
-    [activeKey],
-  );
-
-  useLayoutEffect(() => {
-    measure(true);
-  }, [measure]);
-
-  useEffect(() => {
-    const container = listRef.current;
-    const activeBtn = buttonRefs.current.get(activeKey);
-    if (!container || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => measure(false));
-    observer.observe(container);
-    if (activeBtn) observer.observe(activeBtn);
-    return () => observer.disconnect();
-  }, [activeKey, measure]);
-
-  useEffect(() => {
-    let cancelled = false;
-    document.fonts?.ready?.then(() => {
-      if (!cancelled) measure(false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [measure]);
-
-  const setButtonRef = useCallback(
-    (key: T) => (element: HTMLButtonElement | null) => {
-      if (element) buttonRefs.current.set(key, element);
-      else buttonRefs.current.delete(key);
-    },
-    [],
-  );
-
-  return { listRef, setButtonRef, pill };
-}
-
 interface TopicFilterBarProps {
   options: typeof TOPIC_FILTERS;
   activeTopic: TopicFilter;
@@ -347,9 +251,6 @@ function TopicFilterBar({ options, activeTopic, onSelectTopic, onPrefetchTopic }
         value={activeTopic}
         onChange={onSelectTopic}
         onOptionHover={onPrefetchTopic}
-        onOpen={onPrefetchTopic && (() => {
-          for (const [key] of options) onPrefetchTopic(key);
-        })}
       />
     </div>
   );
@@ -387,19 +288,21 @@ function App() {
   const [directory, setDirectory] = useState<StoryItem[]>();
   const [directoryError, setDirectoryError] = useState(false);
   const subject = isNewsSubject(displayedView.topic) ? displayedView.topic : null;
-  const frequent = slices.gov.frequent ?? [];
+  const [subjectLimit, setSubjectLimit] = useState(SUBJECT_PAGE_SIZE);
+  const frequent = slices[subject ?? 'gov'].frequent ?? slices.gov.frequent ?? [];
   const topicOptions = TOPIC_FILTERS.filter(([key]) =>
     !needsFrequencyCheck(key) || frequent.includes(key) || key === activeTopic);
+  const topicStories = slices[subject ?? 'gov'].stories;
   const subjectStories = useMemo(() => {
-    const notices = dedupeStories([...slices.gov.stories, ...(directory ?? [])]);
-    if (subject) return notices.filter(story => story.tags?.includes(subject));
+    if (subject) return topicStories;
+    const notices = dedupeStories([...topicStories, ...(directory ?? [])]);
     return displayedView.topic === 'government' ? notices.filter(story => story.topic === 'government') : notices;
-  }, [subject, slices.gov.stories, directory, displayedView.topic]);
+  }, [subject, topicStories, directory, displayedView.topic]);
   const departments = useMemo(() => {
     const hosts = new Map(subjectStories.map(item => [item.source, new URL(item.url).hostname] as const));
     return [...hosts.keys()].sort().map(name => [name, name, name + ' ' + hosts.get(name)] as const);
   }, [subjectStories]);
-  const needsDirectory = Boolean(subject || urgentOnly || pdfOnly);
+  const needsDirectory = !subject && (urgentOnly || pdfOnly);
   const loadDirectory = useCallback(async () => {
     if (directory) return;
     setDirectoryError(false);
@@ -413,8 +316,11 @@ function App() {
     if (activeSection === 'news' && needsDirectory) void loadDirectory();
   }, [activeSection, needsDirectory, loadDirectory]);
   const trimmedQuery = query.trim();
+  useEffect(() => {
+    setSubjectLimit(SUBJECT_PAGE_SIZE);
+  }, [subject, displayedView.feed, department, urgentOnly, pdfOnly, trimmedQuery]);
   const supportsServerSearch =
-    displayedView.topic !== 'ipo' && displayedView.topic !== 'loksewa';
+    !subject && displayedView.topic !== 'ipo' && displayedView.topic !== 'loksewa';
   const serverSearchActive = !department && trimmedQuery.length > 0 && supportsServerSearch;
   const [searchState, setSearchState] = useState<SearchState>(EMPTY_SEARCH_STATE);
   const [searchAttempt, setSearchAttempt] = useState(0);
@@ -662,7 +568,8 @@ function App() {
   const prefetchTopic = useCallback(
     (topic: TopicFilter) => {
       const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-      if (!mountedRef.current || document.hidden || connection?.saveData) return;
+      // A subject request includes its full matching history. Only load it on selection.
+      if (!mountedRef.current || document.hidden || connection?.saveData || isNewsSubject(topic)) return;
       for (const key of sliceKeys(topic === 'ipo' ? 'ipo' : activeSort, topic)) {
         if (!slicesRef.current[key].attempted) {
           void ensureSlice(key, { quiet: true });
@@ -891,7 +798,7 @@ function App() {
       window.history.pushState(
         {},
         '',
-        nextSection === 'reports' ? '/reports' : buildNewsUrl(activeFeed, activeTopic),
+        nextSection === 'news' ? buildNewsUrl(activeFeed, activeTopic) : '/' + nextSection,
       );
     },
     [activeSection, activeFeed, activeTopic],
@@ -928,6 +835,10 @@ function App() {
   };
 
   const handleLoadMore = async () => {
+    if (subject) {
+      setSubjectLimit(limit => limit + SUBJECT_PAGE_SIZE);
+      return;
+    }
     if (loadingMore) return;
     const keys = sliceKeys(displayedView.feed, displayedView.topic);
     setLoadingMore(true);
@@ -970,12 +881,6 @@ function App() {
     });
   }, []);
 
-  const {
-    listRef: sectionListRef,
-    setButtonRef: setSectionButtonRef,
-    pill: sectionPill,
-  } = useSlidingPill(activeSection);
-
   const resolvedDisplayed = useMemo(
     () => resolveViewState(displayedView.feed, displayedView.topic, slices),
     [displayedView.feed, displayedView.topic, slices],
@@ -991,8 +896,11 @@ function App() {
     let base = resolvedDisplayed.stories;
     if (serverSearchActive) {
       base = searchMatches && searchState.status === 'success' ? searchState.stories : [];
-      if (subject) base = sortStories(base.filter(item => item.tags?.includes(subject)), displayedView.feed);
-    } else if (department || needsDirectory) {
+      if (displayedView.topic === 'government' || displayedView.topic === 'tender') {
+        base = base.filter(story => story.topic === displayedView.topic);
+      }
+      base = sortStories(base, displayedView.feed);
+    } else if (subject || department || needsDirectory) {
       base = sortStories(subjectStories, displayedView.feed);
       if (department) base = base.filter(item => item.source === department);
     }
@@ -1009,7 +917,8 @@ function App() {
     );
   }, [
     serverSearchActive, searchMatches, searchState, trimmedQuery, resolvedDisplayed.stories,
-    department, subject, subjectStories, displayedView.feed, pdfOnly, urgentOnly, needsDirectory,
+    department, subject, subjectStories, displayedView.feed, displayedView.topic,
+    pdfOnly, urgentOnly, needsDirectory,
   ]);
 
   // Pre-expand the first story once per Top or IPO view (matching Folio design demo)
@@ -1029,13 +938,6 @@ function App() {
       return next;
     });
   }, [displayedView.feed, displayedView.topic, switchPhase, visibleStories]);
-
-  const sourceGroup =
-    activeSection === 'reports'
-      ? 'reports'
-      : displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
-        ? 'ipo'
-        : 'news';
 
   const brandLink = (
     <a
@@ -1058,20 +960,27 @@ function App() {
 
   if (activeSection === 'calendar') {
     return (
-      <main className="calendar-page" lang="en">
-        <div className="calendar-page-header">
+      <div className="calendar-page" lang="en">
+        <header className="calendar-page-header">
           {brandLink}
           <a className="nepali-cal-today-btn calendar-back-link" href="/news">
             <ChevronLeft className="ui-icon" aria-hidden="true" />
             Back
           </a>
-        </div>
-        <NepaliCalendar standalone />
-      </main>
+        </header>
+        <SectionNav current="calendar" />
+        <main className="section-view">
+          <h1 className="folio-heading">Nepali calendar</h1>
+          <NepaliCalendar standalone />
+        </main>
+        <SiteFooter section="calendar" />
+      </div>
     );
   }
 
-  const canLoadMore = !department && !serverSearchActive && resolvedDisplayed.canLoadMore;
+  const canLoadMore = subject
+    ? visibleStories.length > subjectLimit
+    : !department && !serverSearchActive && resolvedDisplayed.canLoadMore;
   const displayedHasError = serverSearchActive ? searchFailed : !department && resolvedDisplayed.hasError;
   const displayedMeta = TOPIC_META[displayedView.topic];
   const waitingForDirectory = needsDirectory && !directory && !directoryError;
@@ -1079,10 +988,19 @@ function App() {
     ? !searchPending
     : !waitingForDirectory && (Boolean(department) || isViewReady(displayedView.feed, displayedView.topic, slices));
 
-  const externalFeedUrl =
-    displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
-      ? SHARESANSAR_IPO_URL
-      : `${OFFICIAL_PORTAL_URL}/updates`;
+  const previewKey = displayedView.topic === 'all' ? 'home' : displayedView.topic;
+  const showLatestNotices = latestNotices?.dataset.feed === previewKey && !trimmedQuery &&
+    !department && !urgentOnly && !pdfOnly && !visibleStories.length && (!isDisplayedReady || displayedHasError);
+
+  const feedError = serverSearchActive
+    ? 'Unable to search official notices right now.'
+    : showLatestNotices
+      ? 'The live feed is unavailable. Showing saved notices below.'
+      : displayedView.topic === 'loksewa'
+        ? 'The Public Service Commission feed is currently unavailable.'
+        : displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
+          ? 'Unable to reach the Sharesansar IPO/FPO feed right now.'
+          : 'Unable to reach the official updates feed right now.';
 
   const stagePhaseClass =
     switchPhase === 'exiting'
@@ -1101,76 +1019,19 @@ function App() {
   } as React.CSSProperties;
 
   return (
-    <div className="folio-page">
+    <div className="folio-page" lang="en">
       <a className="skip-link" href="#feed-content">
-        Skip to briefings
+        Skip to content
       </a>
 
-      <main className="folio-main">
+      <div className="folio-main">
         <div className="folio-canvas">
           {/* Slim Top Bar */}
-          <div className="folio-topbar">
+          <header className="folio-topbar">
             {brandLink}
 
-            <nav aria-label="Sections">
-              <div
-                ref={sectionListRef}
-                role="tablist"
-                aria-label="App sections"
-                className={`pill-tablist${sectionPill.ready ? ' has-indicator' : ''}`}
-                onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
-                  const idx = SECTIONS.findIndex(([key]) => key === activeSection);
-                  let nextIdx = idx;
-                  if (event.key === 'ArrowRight') nextIdx = (idx + 1) % SECTIONS.length;
-                  else if (event.key === 'ArrowLeft')
-                    nextIdx = (idx - 1 + SECTIONS.length) % SECTIONS.length;
-                  else if (event.key === 'Home') nextIdx = 0;
-                  else if (event.key === 'End') nextIdx = SECTIONS.length - 1;
-                  else return;
-
-                  event.preventDefault();
-                  const nextKey = SECTIONS[nextIdx][0];
-                  handleSectionChange(nextKey);
-                  document.getElementById(`section-tab-${nextKey}`)?.focus();
-                }}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`pill-indicator${sectionPill.ready ? ' is-ready' : ''}${
-                    sectionPill.animated ? ' is-animated' : ''
-                  }`}
-                  style={{
-                    width: `${sectionPill.width}px`,
-                    height: `${sectionPill.height}px`,
-                    transform: `translate3d(${sectionPill.left}px, ${sectionPill.top}px, 0)`,
-                  }}
-                />
-                {SECTIONS.map(([key, label]) => {
-                  const selected = activeSection === key;
-                  return (
-                    <button
-                      key={key}
-                      ref={setSectionButtonRef(key)}
-                      id={`section-tab-${key}`}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      aria-controls="feed-content"
-                      tabIndex={selected ? 0 : -1}
-                      className={`feed-tab${selected ? ' is-active' : ''}`}
-                      onClick={() => handleSectionChange(key)}
-                    >
-                      <span>{label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </nav>
-
+            <SectionNav current={activeSection} newsUrl={buildNewsUrl(activeFeed, activeTopic)} onNavigate={handleSectionChange} />
             <div className="topbar-utilities">
-              <a className="story-action-link" href="/map">Map</a>
-              <a className="story-action-link" href="/tools">Tools</a>
-              <InstallApp />
               <div className="calendar-controls">
                 <NepaliCalendar />
                 <button
@@ -1188,280 +1049,242 @@ function App() {
                 </button>
               </div>
             </div>
-          </div>
+          </header>
 
-          <div
-            key={activeSection}
-            id="feed-content"
-            role="tabpanel"
-            aria-labelledby={`section-tab-${activeSection}`}
-            className="section-view"
-          >
-            {activeSection === 'reports' ? (
-              <section className="folio-canvas" style={{ width: '100%' }} aria-labelledby="reports-heading">
-                <header className="folio-header">
-                  <h1 id="reports-heading" className="folio-heading">Reports</h1>
-                  <p className="folio-subheading">Official publications from Nepal.</p>
-                </header>
-                <React.Suspense fallback={<ReportsLoader />}>
-                  <ReportsSection />
-                </React.Suspense>
-              </section>
-            ) : (
-              <>
-                <header className="folio-header">
-                  <div
-                    key={displayedView.topic}
-                    className={`folio-header-copy${headerPhaseClass}`}
-                    style={stageStyle}
-                  >
-                    <h1 id="feed-heading" className="folio-heading">
-                      {displayedMeta.heading}
+          <main id="feed-content">
+            <div key={activeSection} className="section-view">
+              {activeSection !== 'news' ? (
+                <>
+                  <header className="folio-header">
+                    <h1 className="folio-heading">
+                      {activeSection === 'statistics' ? 'Nepal statistics' : 'Nepal government reports'}
                     </h1>
-                    <p id="feed-subheading" className="folio-subheading">
-                      {displayedMeta.subheading}
-                    </p>
-                  </div>
-                </header>
-
-                <div className="folio-search-row">
-                  <label className="search-field">
-                    <Search className="ui-icon" aria-hidden="true" />
-                    <input
-                      type="text"
-                      name="search-headlines"
-                      autoComplete="off"
-                      spellCheck={false}
-                      value={query}
-                      onChange={(event) => setQuery(event.target.value)}
-                      placeholder={supportsServerSearch ? 'Search all official notices…' : 'Search headlines or sources…'}
-                      aria-label="Search headlines"
-                    />
-                    {query && (
-                      <button
-                        type="button"
-                        className="search-clear-btn"
-                        onClick={() => setQuery('')}
-                        aria-label="Clear search"
-                      >
-                        ×
-                      </button>
+                    <p className="folio-subheading">{SEO_VIEWS[activeSection].description}</p>
+                  </header>
+                  <React.Suspense
+                    fallback={(
+                      <PrerenderedPreview
+                        node={previewFor(activeSection)}
+                        loader={<ReportsLoader section={activeSection} />}
+                      />
                     )}
-                  </label>
-                  <div className="feed-controls">
-                    <TopicFilterBar
-                      options={topicOptions}
-                      activeTopic={activeTopic}
-                      onSelectTopic={handleTopicChange}
-                      onPrefetchTopic={prefetchTopic}
-                    />
-                    {(activeTopic === 'all' || activeTopic === 'government' || isNewsSubject(activeTopic)) && (
-                      <>
-                        <div className="feed-sort report-filter">
-                          <label id="department-label" htmlFor="department">Department</label>
-                          <FeedSelect<string>
-                            id="department"
-                            searchPlaceholder="Search departments…"
-                            value={department}
-                            options={[['', 'All departments'], ...departments]}
-                            onOpen={() => void loadDirectory()}
-                            onChange={setDepartment}
+                  >
+                    <ReportsSection section={activeSection} initial={previewFor(activeSection)} />
+                  </React.Suspense>
+                </>
+              ) : (
+                <>
+                  <header className="folio-header">
+                    <div
+                      key={displayedView.topic}
+                      className={`folio-header-copy${headerPhaseClass}`}
+                      style={stageStyle}
+                    >
+                      <h1 id="feed-heading" className="folio-heading">
+                        {displayedMeta.heading}
+                      </h1>
+                      <p id="feed-subheading" className="folio-subheading">
+                        {displayedMeta.description}
+                      </p>
+                    </div>
+                  </header>
+
+                  <search className="folio-search-row" aria-label="Filter headlines">
+                    <label className="search-field">
+                      <Search className="ui-icon" aria-hidden="true" />
+                      <input
+                        type="text"
+                        name="search-headlines"
+                        autoComplete="off"
+                        spellCheck={false}
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        placeholder={supportsServerSearch
+                          ? displayedView.topic === 'all'
+                            ? 'Search all official notices…'
+                            : 'Search selected official notices…'
+                          : 'Search headlines or sources…'}
+                        aria-label="Search headlines"
+                      />
+                      {query && (
+                        <button
+                          type="button"
+                          className="search-clear-btn"
+                          onClick={() => setQuery('')}
+                          aria-label="Clear search"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </label>
+                    <div className="feed-controls">
+                      <TopicFilterBar
+                        options={topicOptions}
+                        activeTopic={activeTopic}
+                        onSelectTopic={handleTopicChange}
+                        onPrefetchTopic={prefetchTopic}
+                      />
+                      {(activeTopic === 'all' || activeTopic === 'government' || isNewsSubject(activeTopic)) && (
+                        <>
+                          <div className="feed-sort report-filter">
+                            <label id="department-label" htmlFor="department">Department</label>
+                            <FeedSelect<string>
+                              id="department"
+                              searchPlaceholder="Search departments…"
+                              value={department}
+                              options={[['', 'All departments'], ...departments]}
+                              onOpen={subject ? undefined : () => void loadDirectory()}
+                              onChange={setDepartment}
+                            />
+                          </div>
+                          {!subject && directoryError && (
+                            <button type="button" onClick={() => void loadDirectory()}>Retry loading departments</button>
+                          )}
+                          {(frequent.includes('urgent') || urgentOnly) && (
+                            <label className="feed-sort">
+                              <input type="checkbox" checked={urgentOnly} onChange={event => setUrgentOnly(event.target.checked)} />
+                              <span>Urgent</span>
+                            </label>
+                          )}
+                          <label className="feed-sort">
+                            <input type="checkbox" checked={pdfOnly} onChange={event => setPdfOnly(event.target.checked)} />
+                            <span>With PDF</span>
+                          </label>
+                        </>
+                      )}
+                      {TOPIC_META[activeTopic].sortable && (
+                        <div className="feed-sort">
+                          <label id="sort-label" htmlFor="sort">
+                            Sort by
+                          </label>
+                          <FeedSelect
+                            id="sort"
+                            options={SORT_OPTIONS}
+                            value={activeSort}
+                            onChange={(sort) => navigateView(sort, activeTopic)}
                           />
                         </div>
-                        {directoryError && (
-                          <button type="button" onClick={() => void loadDirectory()}>Retry loading departments</button>
-                        )}
-                        {(frequent.includes('urgent') || urgentOnly) && (
-                          <label className="feed-sort">
-                            <input type="checkbox" checked={urgentOnly} onChange={event => setUrgentOnly(event.target.checked)} />
-                            <span>Urgent</span>
-                          </label>
-                        )}
-                        <label className="feed-sort">
-                          <input type="checkbox" checked={pdfOnly} onChange={event => setPdfOnly(event.target.checked)} />
-                          <span>With PDF</span>
-                        </label>
-                      </>
-                    )}
-                    {TOPIC_META[activeTopic].sortable && (
-                      <div className="feed-sort">
-                        <label id="sort-label" htmlFor="sort">
-                          Sort by
-                        </label>
-                        <FeedSelect
-                          id="sort"
-                          options={SORT_OPTIONS}
-                          value={activeSort}
-                          onChange={(sort) => navigateView(sort, activeTopic)}
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
+                      )}
+                    </div>
+                  </search>
 
-                {/* Feed Panel */}
-                <section
-                  ref={feedPanelRef}
-                  id="headlines"
-                  aria-labelledby="feed-heading"
-                  aria-busy={
-                    status === 'loading' || switchPhase === 'holding' || !isDisplayedReady
-                  }
-                  className="feed-panel"
-                  style={panelMinHeight !== null ? { minHeight: `${panelMinHeight}px` } : undefined}
-                >
-                  <div
-                    key={`${displayedView.feed}:${displayedView.topic}`}
-                    className={`feed-stage${stagePhaseClass}`}
-                    style={stageStyle}
+                  {/* Feed Panel */}
+                  <section
+                    ref={feedPanelRef}
+                    id="headlines"
+                    aria-labelledby="feed-heading"
+                    aria-busy={
+                      status === 'loading' || switchPhase === 'holding' || !isDisplayedReady
+                    }
+                    className="feed-panel"
+                    style={panelMinHeight !== null ? { minHeight: `${panelMinHeight}px` } : undefined}
                   >
-                    {!serverSearchActive && resolvedDisplayed.stale && (
-                      <p className="folio-subheading" role="status">
-                        Showing saved headlines. Recent updates may be missing.
-                      </p>
-                    )}
-                    {!isDisplayedReady && visibleStories.length === 0 && (
-                      <>
-                        {[0, 1, 2, 3].map((slot) => (
-                          <div key={slot} className="story-skeleton" aria-hidden="true">
-                            <div className="skeleton-line is-short" />
-                            <div className="skeleton-line is-wide" />
-                          </div>
-                        ))}
-                      </>
-                    )}
+                    <div
+                      key={`${displayedView.feed}:${displayedView.topic}`}
+                      className={`feed-stage${stagePhaseClass}`}
+                      style={stageStyle}
+                    >
+                      {!serverSearchActive && resolvedDisplayed.stale && (
+                        <p className="folio-subheading" role="status">
+                          Showing saved headlines. Recent updates may be missing.
+                        </p>
+                      )}
+                      {!showLatestNotices && !isDisplayedReady && visibleStories.length === 0 && (
+                        <>
+                          {[0, 1, 2, 3].map((slot) => (
+                            <div key={slot} className="story-skeleton" aria-hidden="true">
+                              <div className="skeleton-line is-short" />
+                              <div className="skeleton-line is-wide" />
+                            </div>
+                          ))}
+                        </>
+                      )}
 
-                    {isDisplayedReady &&
-                      displayedHasError &&
-                      visibleStories.length === 0 && (
-                        <div className="folio-error-state" role="alert">
-                          <span>
-                            {serverSearchActive
-                              ? 'Unable to search official notices right now.'
-                              : displayedView.topic === 'loksewa'
-                                ? 'The Public Service Commission feed is currently unavailable.'
-                                : displayedView.feed === 'ipo' || displayedView.topic === 'ipo'
-                                  ? 'Unable to reach the Sharesansar IPO/FPO feed right now.'
-                                  : 'Unable to reach the official updates feed right now.'}
-                          </span>
+                      {isDisplayedReady &&
+                        displayedHasError &&
+                        visibleStories.length === 0 && (
+                          <div className="folio-error-state" role="alert">
+                            <span>{feedError}</span>
+                            <button
+                              type="button"
+                              className="folio-retry-btn"
+                              onClick={() => {
+                                if (serverSearchActive) {
+                                  searchNowRef.current = true;
+                                  setSearchState(EMPTY_SEARCH_STATE);
+                                  setSearchAttempt((attempt) => attempt + 1);
+                                } else {
+                                  void refreshActiveView({ force: true });
+                                }
+                              }}
+                            >
+                              <RefreshCw className="ui-icon" aria-hidden="true" />
+                              <span>Try again</span>
+                            </button>
+                          </div>
+                        )}
+
+                      {isDisplayedReady &&
+                        !showLatestNotices && !displayedHasError &&
+                        visibleStories.length === 0 && (
+                          <div className="folio-empty-state">
+                            <FileText className="ui-icon" aria-hidden="true" />
+                            <p className="folio-empty-title">No headlines found</p>
+                            <p className="folio-empty-desc">
+                              {serverSearchActive
+                                ? `No official notices match “${trimmedQuery}”. Try a different keyword.`
+                                : query
+                                  ? `No briefings match “${query}”. Try a different keyword or switch topic filters.`
+                                  : 'There are currently no briefings in this view.'}
+                            </p>
+                          </div>
+                        )}
+
+                      {showLatestNotices && <div ref={attachLatestNotices} />}
+
+                      {(subject ? visibleStories.slice(0, subjectLimit) : visibleStories).map((story) => (
+                        <StoryAccordion
+                          key={story.key}
+                          story={story}
+                          isOpen={openKeys.has(story.key)}
+                          onToggleOpen={toggleOpenStory}
+                        />
+                      ))}
+
+                      {(visibleStories.length > 0 || needsDirectory) && canLoadMore && (
+                        <div className="load-more-wrap">
                           <button
                             type="button"
-                            className="folio-retry-btn"
-                            onClick={() => {
-                              if (serverSearchActive) {
-                                searchNowRef.current = true;
-                                setSearchState(EMPTY_SEARCH_STATE);
-                                setSearchAttempt((attempt) => attempt + 1);
-                              } else {
-                                void refreshActiveView({ force: true });
-                              }
-                            }}
+                            className="load-more-btn"
+                            disabled={!subject && loadingMore}
+                            onClick={() => void handleLoadMore()}
                           >
-                            <RefreshCw className="ui-icon" aria-hidden="true" />
-                            <span>Try again</span>
+                            <span>{!subject && loadingMore ? 'Loading more…' : 'Load more headlines'}</span>
+                            {!subject && loadingMore ? (
+                              <LoaderCircle className="ui-icon spin" aria-hidden="true" />
+                            ) : (
+                              <ChevronDown className="ui-icon" aria-hidden="true" />
+                            )}
                           </button>
                         </div>
                       )}
 
-                    {isDisplayedReady &&
-                      !displayedHasError &&
-                      visibleStories.length === 0 && (
-                        <div className="folio-empty-state">
-                          <FileText className="ui-icon" aria-hidden="true" />
-                          <p className="folio-empty-title">No headlines found</p>
-                          <p className="folio-empty-desc">
-                            {serverSearchActive
-                              ? `No official notices match “${trimmedQuery}”. Try a different keyword.`
-                              : query
-                                ? `No briefings match “${query}”. Try a different keyword or switch topic filters.`
-                                : 'There are currently no briefings in this view.'}
-                          </p>
+                      {visibleStories.length > 0 && !canLoadMore && !serverSearchActive && (
+                        <div className="feed-end">
+                          <span />
+                          ALL CAUGHT UP
+                          <span />
                         </div>
                       )}
-
-                    {visibleStories.map((story) => (
-                      <StoryAccordion
-                        key={story.key}
-                        story={story}
-                        isOpen={openKeys.has(story.key)}
-                        onToggleOpen={toggleOpenStory}
-                      />
-                    ))}
-
-                    {(visibleStories.length > 0 || needsDirectory) && canLoadMore && (
-                      <div className="load-more-wrap">
-                        <button
-                          type="button"
-                          className="load-more-btn"
-                          disabled={loadingMore}
-                          onClick={() => void handleLoadMore()}
-                        >
-                          <span>{loadingMore ? 'Loading more…' : 'Load more headlines'}</span>
-                          {loadingMore ? (
-                            <LoaderCircle className="ui-icon spin" aria-hidden="true" />
-                          ) : (
-                            <ChevronDown className="ui-icon" aria-hidden="true" />
-                          )}
-                        </button>
-                      </div>
-                    )}
-
-                    {visibleStories.length > 0 && !canLoadMore && !serverSearchActive && (
-                      <div className="feed-end">
-                        <span />
-                        ALL CAUGHT UP
-                        <span />
-                      </div>
-                    )}
-                  </div>
-                </section>
-              </>
-            )}
-          </div>
-
-          <footer className="folio-footer">
-            {/* Translators can replace text nodes between links. Remount the source
-                group when its contents change so React removes the intact span. */}
-            <span
-              key={sourceGroup}
-              className="folio-footer-sources"
-            >
-              {sourceGroup === 'reports' ? (
-                'Reports from NRB, the Ministry of Finance and NSO'
-              ) : sourceGroup === 'ipo' ? (
-                <>
-                  Source:{' '}
-                  <a href={SHARESANSAR_IPO_URL} target="_blank" rel="noreferrer">
-                    Sharesansar IPO/FPO coverage
-                  </a>
+                    </div>
+                  </section>
                 </>
-              ) : (
-                <>
-                  Sources:{' '}
-                  <a href={OFFICIAL_PORTAL_URL} target="_blank" rel="noreferrer">
-                    nepal.gov.np
-                  </a>
-                  {' & '}
-                  <a href={SHARESANSAR_IPO_URL} target="_blank" rel="noreferrer">
-                    Sharesansar
-                  </a>
-                </>
-              )}
-            </span>
-            <div className="folio-footer-links">
-              <a href="https://github.com/sandeshx2/paripatra" target="_blank" rel="noreferrer">
-                GitHub
-              </a>
-              <a href="/faq">FAQ</a>
-              {activeSection === 'news' && (
-                <a href={externalFeedUrl} target="_blank" rel="noreferrer">
-                  Open original feed
-                </a>
               )}
             </div>
-          </footer>
+          </main>
+          <SiteFooter section={activeSection} />
         </div>
-      </main>
+      </div>
 
       {showScrollTop && (
         <button
@@ -1491,9 +1314,7 @@ if (window.location.pathname === '/') {
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Missing #root mount point');
-// Capture `beforeinstallprompt` before first render (it fires once, around
-// page load) and register the service worker (production builds only).
-initInstallCapture();
+// Register the service worker for offline reading in production builds.
 registerServiceWorker();
 createRoot(rootElement).render(<App />);
 

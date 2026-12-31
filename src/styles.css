@@ -181,30 +181,17 @@ summary {
   gap: var(--gutter-xl);
 }
 
-/* Slim Top Bar */
+/* Keep the section links together, below the masthead on small screens. */
 .folio-topbar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--gutter-md);
+  gap: 16px;
 }
 
-@media (min-width: 768px) {
-  .folio-topbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  }
-
-  .folio-topbar > nav {
-    justify-self: center;
-  }
-}
-
-/* Main section switcher (News / Reports): centered and slightly larger. */
-.folio-topbar .pill-tablist {
-  gap: 6px;
-  padding: 5px;
+@media (max-width: 759px) {
+  .folio-topbar { grid-template-columns: auto 1fr; }
+  .folio-topbar > nav { grid-area: 2 / 1 / auto / -1; }
 }
 
 .folio-brand {
@@ -261,73 +248,6 @@ summary {
   letter-spacing: -0.025em;
 }
 
-/* Pill Tablists */
-.pill-tablist {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--gutter-xs);
-  padding: var(--gutter-xs);
-  border-radius: var(--radius-default);
-  background-color: var(--surface-container);
-}
-
-.pill-indicator {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 0;
-  border-radius: 6px;
-  background-color: var(--choice-bg);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  pointer-events: none;
-  opacity: 0;
-  will-change: transform, width;
-}
-
-.pill-indicator.is-ready {
-  opacity: 1;
-}
-
-.pill-indicator.is-animated {
-  transition:
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 120ms ease-out;
-}
-
-.pill-tablist button {
-  position: relative;
-  z-index: 1;
-  border: 0;
-  border-radius: 6px;
-  background-color: transparent;
-  color: var(--on-surface-variant);
-  letter-spacing: 0.1px;
-  transition: color 180ms ease-out;
-}
-
-.feed-tab {
-  padding: 6px 20px;
-  font-size: 16px;
-  line-height: 22px;
-  font-weight: 600;
-}
-
-.pill-tablist button:hover:not(.is-active) {
-  color: var(--on-surface);
-}
-
-.pill-tablist .is-active {
-  color: var(--choice-ink);
-}
-
-.pill-tablist:not(.has-indicator) .is-active {
-  background-color: var(--choice-bg);
-}
-
 :is(button, a, summary) {
   -webkit-tap-highlight-color: transparent;
 }
@@ -353,19 +273,9 @@ a.story-action-link:hover {
 
 .topbar-utilities {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--gutter-sm);
-  margin-left: auto;
   min-width: 0;
-  width: 100%;
-}
-
-.topbar-utilities > .story-action-link {
-  min-height: 36px;
-  padding: 0 8px;
+  justify-self: end;
+  max-width: 100%;
 }
 
 /* Floating panels */
@@ -409,128 +319,7 @@ a.story-action-link:hover {
   font-size: 18px;
 }
 
-/* PWA install affordance (see src/components/InstallApp.tsx) */
-.install-app-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: var(--radius-full);
-  background-color: var(--primary);
-  color: var(--on-primary);
-  font-size: 13px;
-  line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.1px;
-  transition: opacity var(--ease-state);
-}
-
-.install-app-btn:hover {
-  opacity: 0.88;
-}
-
-.install-app-btn .ui-icon {
-  font-size: 14px;
-}
-
-.install-ios-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
-  background-color: rgba(0, 0, 0, 0.45);
-}
-
-.install-ios-card {
-  position: relative;
-  width: 100%;
-  max-width: 400px;
-  padding: 20px;
-  border-radius: var(--radius-lg);
-  background-color: var(--surface-container-lowest);
-  color: var(--on-surface);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
-}
-
-.install-ios-card h2 {
-  margin: 0 32px 8px 0;
-  font-family: var(--font-display);
-  font-size: 18px;
-  line-height: 24px;
-  font-weight: 600;
-}
-
-.install-ios-card p {
-  margin: 0 0 14px;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--on-surface-variant);
-}
-
-.install-ios-steps {
-  margin: 0 0 18px;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.install-ios-steps li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.install-ios-steps .ui-icon {
-  flex-shrink: 0;
-  margin-top: 1px;
-  font-size: 18px;
-  color: var(--primary);
-}
-
-.install-ios-close {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 6px;
-  background-color: transparent;
-  color: var(--on-surface-variant);
-}
-
-.install-ios-close:hover {
-  background-color: var(--surface-container);
-  color: var(--primary);
-}
-
-.install-ios-done {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: var(--radius-full);
-  background-color: var(--primary);
-  color: var(--on-primary);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-/* Main section content fade when switching between News and Reports */
+/* Main section transitions */
 .section-view,
 .converter-in {
   animation: fadeIn 200ms ease-out both;
@@ -788,12 +577,8 @@ a.story-action-link:hover {
 .calendar-controls {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--gutter-sm);
-  width: min(256px, calc(44vw + 44px), 100%);
-}
-
-.calendar-controls .nepali-calendar {
-  flex: 1;
 }
 
 .nepali-calendar {
@@ -808,19 +593,26 @@ a.story-action-link:hover {
 
 .nepali-calendar-bar {
   display: flex;
-  flex: 1;
   min-width: 0;
   align-items: center;
-  gap: 8px;
-  max-width: min(280px, 44vw);
+  gap: 6px;
   min-height: 36px;
-  padding: 0 10px 0 11px;
+  padding: 0 10px;
   border: 1px solid var(--outline-variant);
   border-radius: var(--radius-default);
   background-color: var(--story-card-bg);
   text-align: left;
   touch-action: manipulation;
   transition: background-color var(--ease-state);
+}
+
+@media (max-width: 420px), (min-width: 760px) and (max-width: 869px) {
+  .nepali-cal-bar-title > span { display: none; }
+}
+@media (max-width: 375px), (min-width: 760px) and (max-width: 815px) {
+  .nepali-cal-bar-chevron { display: none; }
+  .nepali-calendar-bar { padding: 0 8px; gap: 5px; }
+  .folio-topbar { gap: 12px 6px; }
 }
 
 .nepali-calendar-bar:hover:not(:disabled) {
@@ -844,7 +636,6 @@ a.story-action-link:hover {
 
 .nepali-cal-bar-texts {
   display: flex;
-  flex: 1;
   flex-direction: column;
   min-width: 0;
 }
@@ -923,9 +714,13 @@ html:has(.calendar-page) {
   text-decoration: none;
 }
 
+.calendar-page main,
+.calendar-page .folio-footer {
+  width: min(100%, 30rem);
+}
+
 .calendar-page .nepali-calendar {
   display: grid;
-  width: min(100%, 30rem);
   background: var(--surface-container-lowest);
   border: 1px solid var(--surface-container-high);
   border-radius: var(--radius-lg);
@@ -938,7 +733,8 @@ html:has(.calendar-page) {
   }
 
   .calendar-page-header,
-  .calendar-page .nepali-calendar {
+  .calendar-page main,
+  .calendar-page .folio-footer {
     width: min(100%, 56rem);
   }
 
@@ -1455,7 +1251,22 @@ html:has(.calendar-page) {
   transition: background-color var(--ease-state);
 }
 
+ol.feed-stage {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a.story-summary {
+  text-decoration: none;
+}
+
+a.story-summary:hover .story-headline {
+  color: var(--link-hover);
+}
+
 .story-summary {
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1466,7 +1277,11 @@ html:has(.calendar-page) {
   transition: background-color var(--ease-state);
 }
 
-.story-summary::-webkit-details-marker {
+.story-item summary {
+  list-style: none;
+}
+
+.story-item summary::-webkit-details-marker {
   display: none;
 }
 
@@ -1482,6 +1297,7 @@ html:has(.calendar-page) {
 }
 
 .story-meta {
+  font-weight: 400;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1528,6 +1344,7 @@ html:has(.calendar-page) {
 }
 
 .story-headline {
+  overflow-wrap: anywhere;
   margin: 0;
   font-family: var(--font-display);
   font-size: 18px;
@@ -1761,6 +1578,31 @@ button.story-action-link:hover {
   position: relative;
   overflow: hidden;
   transition: transform 0.18s;
+}
+.census > div:has(i) {
+  display: grid;
+  grid-template-columns: 122px 1fr 80px;
+  align-items: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.census i {
+  height: 12px;
+  border-radius: 3px;
+  background: var(--primary);
+}
+.census strong {
+  text-align: right;
+}
+@media (max-width: 520px) {
+  .census > div:has(i) {
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+  }
+  .census i {
+    grid-area: 2 / 1 / auto / -1;
+    height: 7px;
+  }
 }
 .rc-sh-soft {
   box-shadow: 0 3px 12px #00000008;
@@ -2047,39 +1889,32 @@ button.story-action-link:hover {
 }
 
 .folio-main:has(.rc-tip) + .scroll-top-btn,
-.section-view:has(.reports-loader) + .folio-footer {
+main:has(.reports-loader) + .folio-footer {
   display: none;
 }
 
 .folio-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--gutter-sm);
-  padding-top: var(--gutter-md);
-  border-top: 1px solid var(--outline-variant);
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--on-surface-variant);
-}
-
-.folio-footer-sources {
-  color: color-mix(in srgb, var(--on-surface) 88%, var(--on-surface-variant));
-}
-
-.folio-footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
   gap: var(--gutter-lg);
+  padding-top: var(--gutter-lg);
+  border-top: 1px solid var(--outline-variant);
   font-size: 14px;
   line-height: 20px;
 }
 
+.folio-footer nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gutter-sm);
+}
+
+.folio-footer strong {
+  color: var(--on-surface-variant);
+}
+
 .folio-footer a {
-  display: inline-flex;
-  align-items: center;
   color: var(--on-surface);
   text-decoration: none;
   font-weight: 500;

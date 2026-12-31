@@ -6,6 +6,7 @@ export interface ProxyResponse {
   contentType: string;
   body: string;
   noStore?: boolean;
+  fallback?: boolean;
 }
 
 export type OfficialFeed = 'updates' | 'loksewa';
@@ -31,6 +32,9 @@ export function setFeedCacheHeaders(
 ) {
   if (result.status !== 200 || result.noStore) {
     response.setHeader('Cache-Control', 'no-store');
+    if (result.status === 200 && result.fallback) {
+      response.setHeader('X-Paripatra-Fallback', '1');
+    }
     return;
   }
   response.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300');

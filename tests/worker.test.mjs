@@ -14,7 +14,9 @@ test('The Worker serves clean routes, feed metadata and direct offline shell res
   assert.equal(root.headers.get('location'), 'https://example.org/news?source=test');
   for (const [url, asset] of Object.entries({
     '/news': '/index.html', '/news/?feed=ipo': '/ipo.html', '/news?feed=loksewa': '/loksewa.html',
-    '/news?department=Tender': '/tender.html', '/reports/': '/reports.html', '/calander': '/calendar.html',
+    '/news?department=Tender': '/tender.html', '/reports/': '/reports.html', '/statistics': '/statistics.html', '/statistics/': '/statistics.html', '/calander': '/calendar.html',
+    '/news/?topic=banking': '/banking.html', '/news?sort=top&topic=health': '/health.html',
+    '/news?topic=unknown': '/index.html', '/news?topic=banking&feed=ipo': '/ipo.html',
     '/map': '/map.html', '/map/': '/map.html', '/map.html': '/map.html',
     '/faq.html': '/faq.html', '/tools.html': '/tools.html', '/offline.html': '/offline.html',
   })) {
@@ -34,14 +36,14 @@ test('The Worker API rejects invalid requests and excludes them from indexing', 
 });
 
 test('HTML revalidates on clean routes, their aliases and feed variants only', async () => {
-  for (const page of ['news', 'faq', 'tools', 'map', 'calendar', 'calander', 'reports']) {
+  for (const page of ['news', 'faq', 'tools', 'map', 'calendar', 'calander', 'reports', 'statistics']) {
     for (const suffix of ['', '/']) {
       const url = '/' + page + suffix;
       const response = await read(url);
       assert.equal(response.headers.get('Cache-Control'), 'public, max-age=0, must-revalidate', url);
     }
   }
-  for (const query of ['feed=ipo', 'feed=loksewa', 'department=Tender']) {
+  for (const query of ['feed=ipo', 'feed=loksewa', 'department=Tender', 'topic=banking']) {
     const response = await read('/news/?' + query);
     assert.equal(response.headers.get('Cache-Control'), 'public, max-age=0, must-revalidate');
     assert.match(response.headers.get('Link'), /llms\.txt/);
@@ -65,9 +67,10 @@ test('edge feeds isolate query variants, refresh near expiry and retire private 
   t.after(() => { if (original) globalThis.caches = original; else delete globalThis.caches; });
   let calls = 0;
   let policy = 'public';
+  let upstreamStatus = 200;
   t.mock.method(globalThis, 'fetch', async url => Response.json(
     String(url).includes('/api/search?') ? { updates: [] } : { items: [++calls] },
-    { headers: { 'Cache-Control': policy } }));
+    { status: upstreamStatus, headers: { 'Cache-Control': policy } }));
   async function get(path, headers) {
     const request = new Request('https://example.org/api/' + path, { headers });
     const result = await onRequest({ request, env, waitUntil: task => tasks.push(task) });
@@ -99,4 +102,19 @@ test('edge feeds isolate query variants, refresh near expiry and retire private 
   assert.equal(search.headers.has('X-Feed-Cache'), false);
   await get('pdf?file=unknown');
   assert.equal(entries.size, 1);
+  policy = 'public';
+  for (const path of ['updates', 'updates?topic=banking', 'updates?topic=health']) {
+    assert.equal((await get(path)).headers.get('X-Feed-Cache'), 'MISS');
+  }
+  assert.equal((await get('updates?topic=banking&utm=feed')).headers.get('X-Feed-Cache'), 'HIT');
+  const banking = 'https://example.org/api/updates?topic=banking';
+  upstreamStatus = 503;
+  const fallback = await get('updates?topic=banking', { 'Cache-Control': 'no-cache' });
+  assert.equal(fallback.headers.get('X-Paripatra-Fallback'), '1');
+  assert.ok(entries.has(banking), 'temporary topic fallback preserves the edge copy');
+  upstreamStatus = 200;
+  policy = 'private';
+  const restricted = await get('updates?topic=banking', { 'Cache-Control': 'no-cache' });
+  assert.equal(restricted.headers.has('X-Paripatra-Fallback'), false);
+  assert.ok(!entries.has(banking), 'genuine private upstream result retires the edge copy');
 });

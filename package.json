@@ -12,7 +12,6 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
-    "test:eval": "node --test evals/tests/*.test.mjs",
     "test:unit": "node scripts/test.mjs unit",
     "test:build": "node scripts/test.mjs build",
     "test:perf": "node --test --test-concurrency=1 tests/performance-baseline.test.mjs",

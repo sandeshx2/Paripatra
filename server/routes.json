@@ -11,6 +11,8 @@
     { "source": "/calendar/", "destination": "/calendar.html" },
     { "source": "/calander", "destination": "/calendar.html" },
     { "source": "/calander/", "destination": "/calendar.html" },
+    { "source": "/statistics", "destination": "/statistics.html" },
+    { "source": "/statistics/", "destination": "/statistics.html" },
     { "source": "/reports", "destination": "/reports.html" },
     { "source": "/reports/", "destination": "/reports.html" },
     {
@@ -28,6 +30,13 @@
       "has": [{ "type": "query", "key": "department", "value": "Tender" }],
       "destination": "/tender.html"
     },
+    { "source": "/news", "has": [{ "type": "query", "key": "topic", "value": "safety" }], "destination": "/safety.html" },
+    { "source": "/news", "has": [{ "type": "query", "key": "topic", "value": "banking" }], "destination": "/banking.html" },
+    { "source": "/news", "has": [{ "type": "query", "key": "topic", "value": "health" }], "destination": "/health.html" },
+    { "source": "/news", "has": [{ "type": "query", "key": "topic", "value": "education" }], "destination": "/education.html" },
+    { "source": "/news", "has": [{ "type": "query", "key": "topic", "value": "transport" }], "destination": "/transport.html" },
+    { "source": "/news", "has": [{ "type": "query", "key": "topic", "value": "energy" }], "destination": "/energy.html" },
+    { "source": "/news", "has": [{ "type": "query", "key": "topic", "value": "tech" }], "destination": "/tech.html" },
     { "source": "/news", "destination": "/index.html" },
     { "source": "/news/", "destination": "/index.html" }
   ],
@@ -68,7 +77,15 @@
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     },
     {
-      "source": "/data/(reports|reports-index|statistics|department-news).json",
+      "source": "/data/(reports|reports-index|statistics|statistics-index|department-news).json",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" }]
+    },
+    {
+      "source": "/data/reports-search.json",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" }]
+    },
+    {
+      "source": "/data/reports-meta/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" }]
     },
     {

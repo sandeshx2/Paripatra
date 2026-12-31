@@ -314,6 +314,29 @@ test('NRB coverage follows the fiscal year and is searchable', async () => {
   }
 });
 
+test('report search normalizes each row once across repeated queries', async () => {
+  const { filterReports } = await import('../src/reports.ts');
+  let urlReads = 0;
+  const report = {
+    id: 'nrb-example',
+    source: 'nrb',
+    publisher: 'Nepal Rastra Bank',
+    category: 'Macroeconomy',
+    title: 'Monthly economic situation',
+    date: '2026-09-01',
+    get url() {
+      urlReads += 1;
+      return 'https://www.nrb.org.np/red/report/?subcategory=three-months';
+    },
+    fileUrl: 'https://www.nrb.org.np/red/report/example.pdf',
+  };
+  assert.deepEqual(filterReports([report], 'ashwin', '', ''), [report]);
+  assert.equal(urlReads, 1);
+  assert.deepEqual(filterReports([report], 'nrb economy', 'Macroeconomy', 'nrb'), [report]);
+  assert.deepEqual(filterReports([report], 'baisakh', '', ''), []);
+  assert.equal(urlReads, 1, 'later queries reuse the normalized search text');
+});
+
 test('government tables retain older pages and stop when a page repeats', async () => {
   const { found } = await collect('ird', [], async url => {
     if (!url.includes('/annual-reports/')) return load('');
@@ -339,6 +362,36 @@ test('one archive page can publish multiple distinct spreadsheets', async () => 
       <a href="${governmentCdn}/b.xls">Duplicate</a><a href="https://example.org/c.csv">Other</a>`);
   });
   assert.deepEqual([...found.values()].map(r => r.title), ['Trade · Annual', 'Trade · Monthly']);
+});
+
+test('compact search index and metadata chunks match full report filtering and hydration', async () => {
+  const {
+    buildReportMetaChunk, buildReportSearchIndex, filterReportIndices, filterReports, hydrateReport,
+  } = await import('../src/reports.ts');
+  const rows = await entries('data/reports');
+  const search = buildReportSearchIndex(rows, 50);
+  assert.equal(search.rows.length, rows.length);
+  for (const [query, category, publisher] of [
+    ['ashwin', '', ''],
+    ['nrb economy', 'Macroeconomy', 'nrb'],
+    ['प्रकाशन', 'प्रकाशनहरू', ''],
+    ['', '', 'mof'],
+    ['nonexistent-token-xyz', '', ''],
+  ]) {
+    const expected = filterReports(rows, query, category, publisher).map(r => r.id);
+    const indices = filterReportIndices(search, query, category, publisher);
+    const actual = indices.map(i => rows[i].id);
+    assert.deepEqual(actual, expected, `${query}|${category}|${publisher}`);
+  }
+  const resourceIdx = rows.findIndex(r => r.resource);
+  const sampleIndices = [0, resourceIdx].filter(i => i >= 0);
+  for (const idx of sampleIndices) {
+    const chunk = Math.floor(idx / search.chunkSize);
+    const offset = idx % search.chunkSize;
+    const meta = buildReportMetaChunk(rows, chunk, search.chunkSize)[offset];
+    const { attachment: _ignored, ...expected } = rows[idx];
+    assert.deepEqual(hydrateReport(search, idx, meta), expected);
+  }
 });
 
 test('an updated data listing preserves earlier downloads from that page', () => {

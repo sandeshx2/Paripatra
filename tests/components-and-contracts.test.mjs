@@ -62,6 +62,9 @@ test('StoryAccordion renders badge variants, open state, details, and safe exter
   );
 
   assert.match(html, /<details class="story-item" open="">/);
+  assert.match(html, /<article><details[^>]*><summary><div class="story-summary">/);
+  assert.match(html, /<h2 class="story-headline"[^>]*>/);
+  assert.match(html, /<time[^>]*dateTime="2026-12-06T11:00:00.000Z"/i);
   assert.match(html, /class="story-badge story-badge--ipo"/);
   assert.match(html, /IPO · Open/);
   assert.match(html, /English title: Cabinet Policy English/);
@@ -100,10 +103,10 @@ test('HTML entrypoints and serverless endpoint contracts hold', async () => {
     readdir(new URL('../api/', import.meta.url)),
   ]);
 
-  assert.match(indexHtml, /<html[^>]*\blang="ne"/);
+  assert.match(indexHtml, /<html[^>]*\blang="en"/);
   assert.match(indexHtml, /<div id="root"><\/div>/);
   assert.match(feedFrameHtml, /<main class="feed"[^>]*>/);
-  assert.match(faqHtml, /<html[^>]*\blang="ne"/);
+  assert.match(faqHtml, /<html[^>]*\blang="en"/);
   assert.match(faqHtml, /<main>[\s\S]*<h1>Frequently asked questions<\/h1>/);
 
   assert.deepEqual(apiEndpoints.sort(), ['ipo.ts', 'loksewa.ts', 'pdf.ts', 'search.ts', 'updates.ts']);
@@ -140,7 +143,7 @@ test('FeedSelect displays the selected topic in a collapsed combobox', () => {
   assert.match(baseHtml, />All</);
 });
 
-test('News prefetches topics on pointer and keyboard intent', async () => {
+test('News prefetches paginated feeds on pointer and keyboard intent, leaving full subjects for selection', async () => {
   const [mainSource, selectSource] = await Promise.all([
     readFile(new URL('../src/main.tsx', import.meta.url), 'utf8'),
     readFile(new URL('../src/components/FeedSelect.tsx', import.meta.url), 'utf8'),
@@ -153,7 +156,8 @@ test('News prefetches topics on pointer and keyboard intent', async () => {
   assert.match(selectSource, /highlightOption\(open \? .*initialHighlight, true\)/);
   assert.match(selectSource, /notifyHover .*onOptionHover\?\.\(visible\[index\]\[0\]\)/);
   assert.match(mainSource, /onOptionHover=\{onPrefetchTopic\}/);
-  assert.match(mainSource, /onOpen=\{onPrefetchTopic &&/);
+  assert.doesNotMatch(mainSource, /onOpen=\{onPrefetchTopic &&/);
+  assert.match(mainSource, /connection\?\.saveData \|\| isNewsSubject\(topic\)\) return/);
   assert.match(selectSource, /onPointerEnter=\{\(\) => onOptionHover\?\.\(key\)\}/);
   assert.match(selectSource, /onPointerMove=/);
 });

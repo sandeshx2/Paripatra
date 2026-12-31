@@ -107,7 +107,7 @@ function mapControls(restored = {}) {
   });
   const elements = {
     '#download': download, '#csv-confirm': csvPrompt, '#csv-description': csvDescription,
-    '#confirm-download': confirmDownload, '#district': district, '#province': province, '#region': region, svg, aside,
+    '#confirm-download': confirmDownload, '#district': district, '#province': province, '#region': region, 'main svg': svg, aside,
     '#summary': summary, '.aside-back': back, '#map-data': { textContent: $('#map-data').text() },
   };
   const legend = $('#legend button').toArray().map(el => Object.assign(control(), {

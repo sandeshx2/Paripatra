@@ -84,55 +84,21 @@ test('offline fallback page is standalone (no external assets)', async () => {
   assert.match(html, /location\.reload\(\)/, 'retry button reloads');
 });
 
-test('install capture starts before render and SW registers in production only', async () => {
+test('service worker registers in production without intercepting native app installation', async () => {
   const main = await read('src/main.tsx');
-  const captureAt = main.indexOf('initInstallCapture()');
-  const renderAt = main.indexOf('createRoot(rootElement).render');
-  assert.ok(captureAt > -1 && captureAt < renderAt, 'capture preloads beforeinstallprompt');
   assert.match(main, /registerServiceWorker\(\)/);
-  assert.match(main, /<InstallApp \/>/, 'top bar exposes the install button');
+  assert.doesNotMatch(main, /<InstallApp\b/, 'Install app button is removed from the reader');
+  assert.doesNotMatch(main, /initInstallCapture/);
 
   const pwa = await read('src/pwa.ts');
-  // The native prompt is suppressed and only re-shown from a user gesture,
-  // and a dismissal snoozes instead of re-nagging.
-  assert.match(pwa, /addEventListener\('beforeinstallprompt'/);
-  assert.match(pwa, /event\.preventDefault\(\)/);
-  assert.match(pwa, /promptEvent\.prompt\(\)/);
+  assert.doesNotMatch(pwa, /beforeinstallprompt|preventDefault\(\)/);
   assert.match(pwa, /if \(!import\.meta\.env\.PROD\) return;/);
-
-  const button = await read('src/components/InstallApp.tsx');
-  assert.match(button, /promptInstall\(\)/, 'click drives the native prompt');
-  assert.match(button, /Add to Home Screen/, 'iOS gets manual instructions');
-});
-
-test('pure detection helpers classify iOS and standalone correctly', async () => {
-  const { detectIOS, detectStandalone, isSnoozed, INSTALL_SNOOZE_MS } = await import(
-    '../src/pwa.ts'
-  );
-  const iphone =
-    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15';
-  const ipadOsDesktop =
-    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15';
-  const android =
-    'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36';
-  assert.equal(detectIOS(iphone, 'iPhone', 5), true);
-  assert.equal(detectIOS(ipadOsDesktop, 'MacIntel', 5), true, 'iPadOS desktop UA + touch');
-  assert.equal(detectIOS(ipadOsDesktop, 'MacIntel', 0), false, 'real desktop Mac');
-  assert.equal(detectIOS(android, 'Linux armv8l', 5), false);
-
-  assert.equal(detectStandalone(true), true);
-  assert.equal(detectStandalone(false, true), true, 'iOS navigator.standalone');
-  assert.equal(detectStandalone(false, false), false);
-
-  assert.equal(isSnoozed(1000, 1000 + INSTALL_SNOOZE_MS - 1), true);
-  assert.equal(isSnoozed(1000, 1000 + INSTALL_SNOOZE_MS), false);
-  assert.equal(isSnoozed(null, 1000), false);
 });
 
 test('built dist includes the service worker, offline page and manifest', async () => {
   // `npm test` runs the production build before these tests.
   const distSw = await read('dist/sw.js');
-  assert.match(distSw, /paripatra-v6/);
+  assert.match(distSw, /paripatra-v8/);
   assert.match(distSw, /-static-[0-9a-f]{16}/);
   assert.doesNotMatch(distSw, /assets\/feedFrame-/, 'the separate embed is not part of the news shell');
   assert.ok(distSw.includes('/icon.svg'), 'precaches the black-background SVG icon');

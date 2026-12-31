@@ -12,8 +12,8 @@ export function parseRoute({ pathname, search }: Pick<Location, 'pathname' | 'se
   if (path === '/calendar' || path === '/calander') {
     return { section: 'calendar', feed: 'top', topic: 'all' };
   }
-  if (path === '/reports') {
-    return { section: 'reports', feed: 'top', topic: 'all' };
+  if (path === '/reports' || path === '/statistics') {
+    return { section: path === '/reports' ? 'reports' : 'statistics', feed: 'top', topic: 'all' };
   }
 
   const params = new URLSearchParams(search);

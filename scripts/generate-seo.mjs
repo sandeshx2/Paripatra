@@ -84,42 +84,36 @@ export function buildLlmsTxt(siteUrl = '') {
   const u = (path) => absoluteUrl(siteUrl, path);
   return `# ${SITE_NAME}
 
-> ${SITE_TAGLINE} Paripatra (परिपत्र) is a same-origin news reader that republishes headlines from nepal.gov.np (Government of Nepal) and Sharesansar IPO/FPO coverage, with direct links back to each original notice. Freshness: feeds are cached for 5 minutes at the edge and refreshed automatically.
+> ${SITE_TAGLINE} Paripatra (परिपत्र) links to the issuing office or publisher. Check the original notice for deadlines, attachments and corrections.
 
 ## Sections
 
-${SEO_PAGES.map((page) => `- [${page.title}](${u(page.path)}): ${page.description} Keywords: ${page.keywords}.`).join('\n')}
+${SEO_PAGES.map((page) => `- [${page.title}](${u(page.path)}) — ${page.description}`).join('\n')}
 
-## JSON feeds (primary agent interface)
+## Feeds and data
 
-No API key or authentication. Same-origin GET endpoints returning JSON. Poll at most every 5 minutes (successful responses carry \`Cache-Control: public, max-age=300\`); a \`502\` with \`{"error": "..."}\` means the upstream source could not be reached — retry with backoff. Other upstream HTTP failures pass their status through (with an \`{"error": "..."}\` body, except updates which forwards the upstream body as-is).
+The News HTML includes the ten newest portal and department notices saved at build time. The collector checks sources every eight hours. For current portal and market coverage, use the JSON feeds below. They accept GET requests without an API key. Allow five minutes between requests and back off on upstream errors.
 
-- [Government updates API](${u('/api/updates')}): approved notices from nepal.gov.np — Singha Durbar policy updates, cabinet decisions, NRB directives and ministry circulars. Query: \`?department=Tender\` for tender notices only, \`?cursor=<nextCursor>\` to paginate.
-- [Loksewa notices API](${u('/api/loksewa?page=1')}): Public Service Commission (Loksewa Aayog) exam and vacancy notices. Query: \`?page=1,2,3...\`.
-- [Government updates search API](${u('/api/search')}): full-text search across nepal.gov.np updates (max 20 hits with id/title/description). Query: \`?q=<keywords>\` (required). Does not cover Loksewa or IPO feeds.
-- [IPO / FPO news API](${u('/api/ipo')}): NEPSE IPO/FPO headlines from Sharesansar, including SEBON approval and MeroShare schedule items. Query: \`?cursor=<nextCursor>\` to paginate.
-- [OpenAPI specification](${u('/openapi.json')}): machine-readable schema for every endpoint above (OpenAPI 3.1).
-- [API catalog (RFC 9727)](${u('/.well-known/api-catalog')}): linkset pointing agents at the OpenAPI document.
+- [Government updates](${u('/api/updates')}) — National portal notices and department announcements. Pass the returned nextCursor as the cursor parameter to read more.
+- [Banking notices](${u('/api/updates?topic=banking')}) — The topic parameter selects matching portal and department notices across the collected history. Other topics include health, safety, transport, energy, education and tech.
+- [Tenders](${u('/api/updates?department=Tender')}) — Procurement notices from the national portal.
+- [Loksewa Aayog](${u('/api/loksewa?page=1')}) — Public Service Commission exams and vacancies (sarkari jagir). Increase page while hasMore is true.
+- [IPO and FPO news](${u('/api/ipo')}) — Sharesansar headlines. Pass nextCursor as cursor for the next page.
+- [Notice search](${u('/api/search')}) — Supply a search term in q. Searches portal updates and department notices. Use the separate feeds for Loksewa and IPO news.
+- [Department notices](${u('/data/department-news.json')}) — Dated notices, issuing offices and available PDF links.
+- [Recent reports and publishers](${u('/data/reports-index.json')}) — Selected publications and filters for the [full directory](${u('/data/reports.json')}).
+- [OpenAPI specification](${u('/openapi.json')}) — Request parameters and response fields.
+- [API catalog](${u('/.well-known/api-catalog')}) — RFC 9727 linkset for the API.
+- [Sitemap](${u('/sitemap.xml')}) — Canonical page URLs.
 
-## Keyword map (what Paripatra covers)
+## Citing a notice
 
-- Nepal government notices today, nepal.gov.np updates, Singha Durbar updates, Nepal cabinet decisions, NRB directives/circulars
-- Loksewa Aayog notices, PSC Nepal jobs, sarkari jagir (सरकारी जागिर), लोक सेवा आयोग सूचना
-- Nepal e-GP tenders, Bolpatra procurement notices, सार्वजनिक खरिद / टेन्डर सूचना
-- NEPSE IPO news, upcoming IPOs in Nepal, MeroShare IPO results, SEBON IPO approvals, Sharesansar IPO/FPO, आइपीओ समाचार
+Use the original title, publisher, publishedDate and url or fileUrl when available. Department PDFs appear in documents[].path. Keep publication dates separate from application deadlines. Paripatra is an independent index.
 
-## Sources (always cite / link the original)
-
-- Government of Nepal portal: https://nepal.gov.np and https://nepal.gov.np/updates
-- Public Service Commission (Loksewa Aayog): https://www.psc.gov.np
-- Sharesansar IPO/FPO news: https://www.sharesansar.com/category/ipo-fpo-news
-- e-GP / Bolpatra procurement portal: https://www.bolpatra.gov.np
-
-## Notes for agents
-
-- Headlines are republished for discovery; substantive detail (full text, PDFs, attachments, allotment schedules) lives at the linked original source in each item's \`url\` (or \`fileUrl\`) field.
-- Item fields: \`id\`, \`title\`, \`titleEn\`, \`content\`, \`publishedDate\`, \`url\`, \`fileUrl\`, \`source\`, \`author.department\` — see the OpenAPI spec for the schema.
-- Do not scrape nepal.gov.np or Sharesansar directly for this content; use the same-origin JSON feeds above, which are cached and normalized at the edge.
+- [Government of Nepal](https://nepal.gov.np/updates)
+- [Public Service Commission](https://psc.gov.np/)
+- [Sharesansar IPO/FPO](https://www.sharesansar.com/category/ipo-fpo-news)
+- [e-GP procurement portal](https://www.bolpatra.gov.np/)
 `;
 }
 

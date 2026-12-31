@@ -20,9 +20,9 @@ export function BrandMark() {
   );
 }
 
-export function ReportsLoader() {
+export function ReportsLoader({ section = 'reports' }: { section?: string }) {
   return (
-    <div className="reports-loader" role="status" aria-label="Loading reports">
+    <div className="reports-loader" role="status" aria-label={'Loading ' + section}>
       <BrandMark />
     </div>
   );

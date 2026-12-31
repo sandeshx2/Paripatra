@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { load } from 'cheerio';
+import { SEO_VIEWS, SUBJECT_VIEWS } from '../scripts/seo-pages.mjs';
+import { subjectNotices } from '../server/news.ts';
+import previews from '../data/feed-previews.json' with { type: 'json' };
+import departments from '../data/department-news.json' with { type: 'json' };
 import {
   DEFAULT_SITE_URL,
   SEO_PAGES,
@@ -26,8 +31,9 @@ test('index.html carries SEO head tags, social cards and parseable JSON-LD', asy
   assert.match(html, /rel="manifest" href="\/manifest\.webmanifest"/);
   assert.match(html, /href="\/llms\.txt" title="Paripatra llms\.txt/);
   assert.match(html, /href="\/openapi\.json"/);
-  // Static crawlable fallback for non-JS agents/engines.
-  assert.match(html, /<noscript>[\s\S]*Loksewa[\s\S]*<\/noscript>/);
+  const $ = load(await read('dist/index.html'));
+  assert.equal($('main h1').length, 1);
+  assert.equal($('footer a[href="/news?feed=loksewa"]').length, 1);
 
   const ldJson = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(ldJson, 'JSON-LD block present');
@@ -53,7 +59,7 @@ test('faq.html is a crawlable FAQ page at the clean /faq route', async () => {
   assert.match(faq, /href="\/news\?department=Tender"/, 'links the tenders view');
 
   assert.match(faq, /href="\/reports"/, 'links the report directory');
-  assert.match(faq, /href="\/calendar"/, 'links the Nepali calendar');
+  assert.match(faq, /href="\/calander"/, 'links the Nepali calendar');
 
   // Keep search results in sync with the questions and answers readers see.
   const ldJson = faq.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
@@ -61,7 +67,7 @@ test('faq.html is a crawlable FAQ page at the clean /faq route', async () => {
   const schema = JSON.parse(ldJson[1]);
   assert.equal(schema['@type'], 'FAQPage');
   const sections = [...faq.matchAll(/<section class="faq-item">\s*<h2>([^<]+)<\/h2>\s*<p>([\s\S]+?)<\/p>/g)];
-  assert.equal(sections.length, 9);
+  assert.equal(sections.length, 13);
   assert.equal(schema.mainEntity.length, sections.length);
   for (const [index, question] of schema.mainEntity.entries()) {
     const [, heading, answer] = sections[index];
@@ -79,13 +85,14 @@ test('faq.html is a crawlable FAQ page at the clean /faq route', async () => {
   assert.match(viteConfig, /faqCleanRoute/, 'dev/preview serve /faq locally');
   assert.match(viteConfig, /\.\/faq\.html/, 'faq.html is a Vite build entry');
 
-  // Home page links to /faq for discovery (footer is React-rendered;
-  // the noscript nav + ItemList are the static equivalents).
-  const index = await read('index.html');
-  assert.match(index, /href="\/faq"/, 'noscript nav links /faq');
-  assert.match(index, /%SITE_URL%\/faq/, 'ItemList structured data lists /faq');
-  const main = await read('src/main.tsx');
-  assert.match(main, /<a href="\/faq">FAQ<\/a>/, 'footer links /faq beside GitHub');
+  const index = await read('dist/index.html');
+  assert.equal(load(index)('footer a[href="/faq"]').text(), 'FAQ');
+  assert.match(index, /\/faq/, 'ItemList structured data lists /faq');
+  const built = load(await read('dist/faq.html'));
+  assert.deepEqual(JSON.parse(built('script[type="application/ld+json"]').text()).mainEntity, schema.mainEntity);
+  for (const href of ['/map', '/tools', '/reports', '/news', '/calander']) {
+    assert.equal(built(`footer a[href="${href}"]`).length, 1);
+  }
 
   // Sitemap + llms.txt pick /faq up from SEO_PAGES automatically.
   const sitemap = buildSitemapXml('https://paripatra.example.com');
@@ -120,6 +127,9 @@ test('generated robots/sitemap/llms/catalog cover search + AI crawlers', () => {
   assert.match(llms, /\/api\/ipo/);
   assert.match(llms, /\/api\/search/);
   assert.match(llms, /sarkari jagir/);
+  assert.doesNotMatch(llms, /undefined|%SITE_URL%/);
+  assert.match(llms, /eight hours/);
+  for (const page of SEO_PAGES) assert.ok(llms.includes(`(${siteUrl}${page.path})`));
 
   const catalog = JSON.parse(buildApiCatalog(siteUrl));
   assert.ok(Array.isArray(catalog.linkset));
@@ -210,6 +220,12 @@ test('runtime applyViewSeo maps each view to its canonical/title/robots', async 
     applyViewSeo('latest', 'loksewa');
     assert.equal(canonical(), `${SITE_BASE}/news?feed=loksewa`);
 
+    for (const [topic, view] of Object.entries(SUBJECT_VIEWS)) {
+      applyViewSeo('top', topic);
+      assert.equal(canonical(), SITE_BASE + view.path);
+      assert.equal(globalThis.document.title, view.title);
+    }
+
     applyViewSeo('top', 'all', 'calendar');
     assert.match(globalThis.document.title, /Nepali Calendar/);
     assert.equal(canonical(), `${SITE_BASE}/calander`);
@@ -254,21 +270,26 @@ test('feed rewrites serve matching HTML before JavaScript runs', async () => {
   const { rewrites, headers } = JSON.parse(await read('server/routes.json'));
   assert.deepEqual(headers.find(rule => rule.source === '/api/(.*)').headers,
     [{ key: 'X-Robots-Tag', value: 'noindex' }]);
-  for (const page of SEO_PAGES.filter(page => page.key !== 'home' && page.key !== 'faq')) {
+  for (const page of SEO_PAGES.filter(page => page.key in SEO_VIEWS)) {
     const route = page.path.startsWith('/news?')
       ? (() => {
           const [[key, value]] = new URL(page.path, base).searchParams;
           return rewrites.find(rule => rule.source === '/news' &&
             rule.has?.some(match => match.type === 'query' && match.key === key && match.value === value));
         })()
-      : rewrites.find(rule => rule.source === page.path);
+      : rewrites.find(rule => rule.source === page.path && !rule.has);
     assert.ok(route, `server/routes.json rewrites ${page.path}`);
     const html = await read('dist' + route.destination);
     const title = page.title.replaceAll('&', '&amp;');
     assert.ok(html.includes(`<title>${title}</title>`));
-    assert.match(html, /<div id="root"><\/div>/);
-    const fallback = html.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1];
-    assert.ok(fallback?.includes(`<h1>${title}</h1>`));
+    const $ = load(html);
+    assert.equal($('#root main h1').length, 1);
+    assert.ok($('main h1').text().length > 8);
+    assert.equal($('main header p').text(), page.description);
+    assert.equal($('main footer').length, 0);
+    for (const {path} of SEO_PAGES) assert.equal($(`footer nav a[href="${path}"]`).length, 1, path);
+    assert.equal($('footer a[href="/llms.txt"]').length, 1);
+    assert.equal($('footer a[href="/openapi.json"]').length, 1);
     assert.ok(html.includes(`name="description"\n      content="${page.description}"`));
     assert.deepEqual([...html.matchAll(/rel="canonical" href="([^"]+)"/g)].map(m => m[1]),
       [base + page.path]);
@@ -282,10 +303,10 @@ test('feed rewrites serve matching HTML before JavaScript runs', async () => {
 
 test('calendar aliases and trailing slashes resolve to the same built page', async () => {
   const { rewrites } = JSON.parse(await read('server/routes.json'));
-  for (const path of ['/calendar', '/calander', '/reports', '/tools', '/faq']) {
+  for (const path of ['/calendar', '/calander', '/reports', '/statistics', '/tools', '/faq']) {
     for (const suffix of ['', '/']) {
       const route = rewrites.find(rule => rule.source === path + suffix);
-      const expected = path === '/reports' ? '/reports.html' : path === '/tools' ? '/tools.html' : path === '/faq' ? '/faq.html' : '/calendar.html';
+      const expected = path === '/reports' ? '/reports.html' : path === '/statistics' ? '/statistics.html' : path === '/tools' ? '/tools.html' : path === '/faq' ? '/faq.html' : '/calendar.html';
       assert.equal(route?.destination, expected);
     }
   }
@@ -297,7 +318,21 @@ test('calendar aliases and trailing slashes resolve to the same built page', asy
   const notFound = await read('public/404.html');
   assert.match(notFound, /src="\/404-himalaya\.webp" width="1280" height="400"/, '404 image dimensions match optimized asset');
   const main = await read('src/main.tsx');
-  assert.match(main, /\/\^\\\/reports\\\/\?\$\/\.test\(location\.pathname\)/, 'Reports stale-chunk recovery handles trailing slash');
+  assert.match(main, /\/\^\\\/\(reports\|statistics\)\\\/\?\$\/\.test\(location\.pathname\)/, 'Reports and Statistics stale-chunk recovery handles trailing slash');
+  assert.match(main, /getElementById\('latest-reports'\)/, 'keeps the server-rendered reports preview');
+  assert.match(main, /getElementById\('statistics-preview'\)/, 'keeps the server-rendered statistics preview');
+  assert.match(main, /initial=\{previewFor\(activeSection\)\}/, 'passes the preview into the lazy section');
+});
+
+test('reports and statistics keep useful initial HTML before the index loads', async () => {
+  const reports = load(await read('dist/reports.html'), { scriptingEnabled: false });
+  assert.equal(reports('#root #latest-reports').length, 1);
+  assert.match(reports('#latest-reports').text(), /Recent publications/);
+  assert.ok(reports('#latest-reports article a[href]').length > 0);
+  const statistics = load(await read('dist/statistics.html'), { scriptingEnabled: false });
+  assert.equal(statistics('#root #statistics-preview').length, 1);
+  assert.match(statistics('#statistics-preview .census').text(), /Population by province/);
+  assert.match(statistics('#statistics-preview .census').text(), /29,164,578 people/);
 });
 
 test('standalone entries resolve in development, preview and production', async () => {
@@ -343,6 +378,102 @@ test('standalone entries resolve in development, preview and production', async 
           assert.equal(req.url, '/' + file, hook + ' ' + url);
         }
       }
+    }
+  }
+});
+
+test('news HTML carries the ten latest dated notices as accessible, linked articles before scripts run', async () => {
+  const home = [...previews.home, ...departments.map(({ title, url, author, publishedDate }) =>
+    ({ title, url, publisher: author.department, date: publishedDate }))];
+  const reports = JSON.parse(await read('dist/data/reports-index.json')).items;
+  for (const [file, rows] of Object.entries({ index: home, tender: previews.tender, loksewa: previews.loksewa, reports })) {
+    const expected = rows.slice().sort((a, b) => b.date.localeCompare(a.date))
+      .filter((row, index, sorted) => row.date && sorted.findIndex(other => other.url === row.url) === index)
+      .slice(0, 10);
+    const html = await read(`dist/${file}.html`);
+    for (const scriptingEnabled of [true, false]) {
+      const $ = load(html, { scriptingEnabled });
+      const items = $('main [itemtype="https://schema.org/ItemList"] ol > li');
+      assert.equal(items.length, expected.length, file);
+      if (file === 'index') assert.equal(items.length, 10);
+      items.each((i, el) => {
+        const row = expected[i];
+        const item = $(el);
+        assert.equal(item.find('[itemprop="position"]').attr('content'), String(i + 1));
+        assert.equal(item.find('article a[href]').attr('href'), row.url);
+        assert.equal(item.find('a h3').text(), row.title);
+        assert.equal(item.find('time').attr('datetime'), row.date);
+        assert.equal(item.find('.story-source').text(), row.publisher);
+      });
+      assert.equal($('main [hidden], main [aria-hidden="true"]').length, 0);
+    }
+  }
+  for (const page of ['calendar', 'ipo', 'reports']) {
+    assert.equal(load(await read(`dist/${page}.html`))('#latest-notices').length, 0);
+  }
+});
+
+test('map and tools keep their own HTML, page metadata and discovery links', async () => {
+  for (const key of ['map', 'tools']) {
+    const page = SEO_PAGES.find(page => page.key === key);
+    const $ = load(await read('dist/' + key + '.html'));
+    assert.equal($('title').text(), page.title);
+    assert.equal($('meta[name="description"]').attr('content'), page.description);
+    assert.equal($('main h1').length, 1);
+    assert.equal($('#root').length, 0);
+    assert.equal($('meta[property="og:title"]').attr('content'), page.title);
+    assert.equal($('meta[property="og:url"]').attr('content'), $('link[rel="canonical"]').attr('href'));
+    assert.equal($('footer a[href="/faq"]').length, 1);
+    assert.ok($('link[rel="canonical"]').attr('href').endsWith(page.path));
+  }
+});
+
+test('direct topic links start with the latest matching notices even without JavaScript', async () => {
+  for (const [topic, view] of Object.entries(SUBJECT_VIEWS)) {
+    const $ = load(await read('dist/' + topic + '.html'), { scriptingEnabled: false });
+    assert.equal($('main h1').text(), view.heading);
+    assert.ok($('link[rel="canonical"]').attr('href').endsWith(view.path));
+    const rows = subjectNotices(topic).map(row => ({
+      title: row.title, url: row.url ?? 'https://nepal.gov.np/updates/' + row.id,
+      date: row.publishedDate || new Date(Date.parse(row.createdAt) + 20_700_000).toISOString().slice(0, 10),
+    })).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 10);
+    const items = $('#latest-notices article a');
+    assert.equal(items.length, rows.length, topic);
+    if (rows.length) assert.equal($('#latest-notices').attr('data-feed'), topic);
+    items.each((i, element) => {
+      assert.equal($(element).attr('href'), rows[i].url, topic);
+      assert.equal($(element).find('h3').text(), rows[i].title);
+    });
+  }
+});
+
+test('Vite serves the correct reader for feed queries and slash aliases in dev and preview', async () => {
+  const { loadConfigFromFile } = await import('vite');
+  const { config } = await loadConfigFromFile({ command: 'serve', mode: 'development' });
+  const plugins = config.plugins.flat();
+  const plugin = plugins.find(p => p.name === 'seo-discovery-files');
+  const notFound = plugins.find(p => p.name === 'not-found-page');
+  plugin.configResolved({ mode: 'development' });
+  let rewrite;
+  let guard;
+  plugin.configurePreviewServer({ middlewares: { use(handler) { rewrite = handler; } } });
+  notFound.configureServer({ middlewares: { use(handler) { guard = handler; } } });
+  const template = await read('index.html');
+  for (const [path, key] of [
+    ['/news', 'home'], ['/news?sort=latest&feed=loksewa', 'loksewa'], ['/news?feed=ipo', 'ipo'],
+    ['/news?department=Tender', 'tender'], ['/calendar', 'calendar'], ['/calander', 'calendar'], ['/reports', 'reports'], ['/statistics', 'statistics'],
+    ...Object.entries(SUBJECT_VIEWS).map(([key, view]) => [view.path, key]),
+  ]) {
+    for (const suffix of ['', '/']) {
+      const url = new URL(path, DEFAULT_SITE_URL);
+      const req = { method: 'GET', url: url.pathname + suffix + url.search, headers: { accept: 'text/html' } };
+      let allowed = false;
+      guard(req, { writeHead() { assert.fail('unexpected 404 for ' + req.url); }, end() {} }, () => { allowed = true; });
+      assert.ok(allowed, 'not-found-page allows ' + req.url);
+      const dev = load(plugin.transformIndexHtml(template, { server: {}, path: '/index.html', originalUrl: req.url }));
+      assert.equal(dev('title').text(), SEO_VIEWS[key].title, req.url);
+      rewrite(req, {}, () => {});
+      assert.equal(req.url, '/' + (key === 'home' ? 'index' : key) + '.html' + url.search);
     }
   }
 });

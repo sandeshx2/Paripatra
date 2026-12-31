@@ -1,6 +1,6 @@
 // Only public feeds participate. Keep search terms and private PDFs out of shared storage.
 const fields = new Map([
-  ['/api/updates', ['cursor', 'department', 'limit']],
+  ['/api/updates', ['cursor', 'department', 'limit', 'topic']],
   ['/api/loksewa', ['page']],
   ['/api/ipo', ['cursor']],
 ]);
@@ -30,6 +30,13 @@ export async function cachedFeed(context, url, path, load) {
     const policy = response.headers.get('Cache-Control') ?? '';
     if (response.status !== 200) return;
     if (!policy.startsWith('public,') || /no-store|private|no-cache/i.test(policy) || response.headers.has('Set-Cookie')) {
+      // A temporary topic fallback cannot replace the public copy, and it
+      // does not revoke permission to keep the older edge entry.
+      if (path === '/api/updates' && url.searchParams.has('topic') &&
+          response.headers.get('X-Paripatra-Fallback') === '1' &&
+          !response.headers.has('Set-Cookie')) {
+        return;
+      }
       await cache.delete(key);
       return;
     }

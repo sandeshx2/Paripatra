@@ -61,6 +61,75 @@ function headlines(policy = 'public', date = new Date()) {
   });
 }
 
+test('offline topics remain separate from each other and from the general headlines', async () => {
+  const { get, env } = worker();
+  env.fetch = request => Response.json({ topic: new URL(request.url).searchParams.get('topic') });
+  const feeds = ['/api/updates', '/api/updates?topic=banking', '/api/updates?topic=health'];
+  for (const path of feeds) await get(path);
+  env.fetch = offline;
+  for (const path of feeds) {
+    const response = await get(path);
+    assert.ok(response.headers.has('X-Paripatra-Snapshot'));
+    assert.equal((await response.json()).topic, new URL(path, origin).searchParams.get('topic'));
+  }
+  await assert.rejects(get('/api/updates?topic=safety'), /offline/);
+});
+
+test('stale topic fallbacks preserve offline cache while genuine no-store/private purge it', async () => {
+  const { get, env } = worker();
+  const topicPath = '/api/updates?topic=banking';
+  const generalPath = '/api/updates';
+  env.fetch = () => Response.json({ source: 'live', items: [] }, {
+    headers: { 'Cache-Control': 'public, max-age=300' },
+  });
+  await get(topicPath);
+  await get(generalPath);
+
+  // Transient upstream failure returns a 200 fallback with no-store and X-Paripatra-Fallback: 1.
+  // The worker prefers the reader's saved live copy and leaves it cached for offline use.
+  env.fetch = () => Response.json({ source: 'fallback', stale: true, items: [] }, {
+    headers: { 'Cache-Control': 'no-store', 'X-Paripatra-Fallback': '1' },
+  });
+  const staleRes = await get(topicPath);
+  assert.equal(staleRes.headers.get('X-Paripatra-Snapshot'), '1');
+  assert.equal((await staleRes.json()).source, 'live');
+  // Non-topic feeds still purge on no-store even if fallback header is set.
+  await get(generalPath);
+
+  env.fetch = offline;
+  const kept = await get(topicPath);
+  assert.ok(kept.headers.has('X-Paripatra-Snapshot'));
+  assert.equal((await kept.json()).source, 'live');
+  await assert.rejects(get(generalPath), /offline/);
+
+  // With no saved copy yet, a fallback passes straight through without writing to cache.
+  const coldTopic = '/api/updates?topic=health';
+  env.fetch = () => Response.json({ source: 'fallback', stale: true, items: [] }, {
+    headers: { 'Cache-Control': 'no-store', 'X-Paripatra-Fallback': '1' },
+  });
+  const coldRes = await get(coldTopic);
+  assert.equal(coldRes.headers.has('X-Paripatra-Snapshot'), false);
+  assert.equal((await coldRes.json()).source, 'fallback');
+  env.fetch = offline;
+  await assert.rejects(get(coldTopic), /offline/);
+
+  // Genuine upstream no-store / private on a topic (even if JSON says stale: true) must purge.
+  for (const [policy, body] of [
+    ['no-store', { items: [], stale: false }],
+    ['no-store', { items: [], stale: true }],
+    ['private', { items: [] }],
+  ]) {
+    env.fetch = () => Response.json({ source: 'live', items: [] }, {
+      headers: { 'Cache-Control': 'public, max-age=300' },
+    });
+    await get(topicPath);
+    env.fetch = () => Response.json(body, { headers: { 'Cache-Control': policy } });
+    await get(topicPath);
+    env.fetch = offline;
+    await assert.rejects(get(topicPath), /offline/, `purges on ${policy}`);
+  }
+});
+
 test('worker installs a versioned shell without accumulating URLs or deleting unrelated caches', async () => {
   const { dispatch, get, env, stores } = worker();
   const lifecycle = [];
@@ -101,8 +170,8 @@ test('worker installs a versioned shell without accumulating URLs or deleting un
 
 test('open apps can load the previous Reports chunk after an update, even after worker restart', async () => {
   const { dispatch, env, stores } = worker();
-  const oldName = 'paripatra-v6-static-0000000000000001';
-  const previousName = 'paripatra-v6-static-0000000000000002';
+  const oldName = 'paripatra-v8-static-0000000000000001';
+  const previousName = 'paripatra-v8-static-0000000000000002';
   const chunk = '/assets/ReportsSection-previous.js';
   const oldest = await env.caches.open(oldName);
   await oldest.put('/news', new Response('oldest HTML'));
@@ -110,11 +179,11 @@ test('open apps can load the previous Reports chunk after an update, even after 
   await previous.put(chunk, new Response('previous reports'));
   await previous.put('/news', new Response('old HTML'));
   await previous.put('/data/reports.json', new Response('old data'));
-  await env.caches.open('paripatra-v6-static-incomplete');
+  await env.caches.open('paripatra-v8-static-incomplete');
   await dispatch('install');
   await dispatch('activate');
   assert.ok(!stores.has(oldName));
-  assert.ok(!stores.has('paripatra-v6-static-incomplete'));
+  assert.ok(!stores.has('paripatra-v8-static-incomplete'));
   assert.ok(stores.has(previousName));
 
   // Restart with only Cache Storage persisted.
@@ -190,35 +259,50 @@ test('offline navigation uses a direct shell and skips redirected responses', as
   const request = { url: origin + '/news', method: 'GET', mode: 'navigate', headers: new Headers() };
   assert.equal(await dispatch('fetch', request, Promise.resolve(preloaded)), preloaded);
   env.fetch = () => new Response('outage', { status: 503 });
-  assert.equal(await (await get('/reports', { mode: 'navigate' })).text(), '/news');
+  assert.equal(await (await get('/reports', { mode: 'navigate' })).text(), '/offline.html');
   env.fetch = offline;
   cache.set(origin + '/news', { clone: () => ({ redirected: true }) });
+  assert.equal(await (await get('/reports', { mode: 'navigate' })).text(), '/offline.html');
+});
+
+test('offline reader navigation restores its own previously visited HTML', async () => {
+  const { dispatch, get, env } = worker();
+  await dispatch('install');
+  env.fetch = () => new Response('<h1>Nepal statistics</h1>', {
+    headers: { 'Content-Type': 'text/html; charset=utf-8' },
+  });
+  const route = { url: origin + '/statistics', method: 'GET', mode: 'navigate', headers: new Headers() };
+  await dispatch('fetch', route);
+  env.fetch = offline;
+  assert.equal(await (await get('/statistics/', { mode: 'navigate' })).text(), '<h1>Nepal statistics</h1>');
   assert.equal(await (await get('/reports', { mode: 'navigate' })).text(), '/offline.html');
 });
 
 test('report and department snapshots remain available offline after cursor eviction', async () => {
   const { dispatch, get, env } = worker();
   await dispatch('install');
-  env.self.clients.matchAll = async () => [{ url: origin + '/reports/' }];
+  env.self.clients.matchAll = async () => [{ url: origin + '/reports/' }, { url: origin + '/statistics/' }];
   const warmed = [];
   env.fetch = (req) => {
     warmed.push(new URL(req instanceof Request ? req.url : req).pathname);
     return Response.json([{ title: 'Initial' }]);
   };
   await dispatch('activate');
-  assert.deepEqual(warmed.sort(), ['/data/reports-index.json', '/data/statistics.json']);
+  assert.deepEqual(warmed.sort(), ['/data/reports-index.json', '/data/statistics-index.json']);
   env.fetch = offline;
   assert.deepEqual(await (await get('/data/reports-index.json')).json(), [{ title: 'Initial' }]);
+  assert.deepEqual(await (await get('/data/statistics-index.json')).json(), [{ title: 'Initial' }]);
   const path = '/data/reports.json';
   env.fetch = () => Response.json([{ title: 'Updated' }], { headers: { Date: new Date().toUTCString() } });
   await get(path);
   await get('/data/statistics.json');
+  await get('/data/statistics-index.json');
   await get('/data/department-news.json');
   for (let i = 0; i < 30; i++) await get('/api/updates?cursor=' + i);
   env.fetch = () => new Response('outage', { status: 503 });
   assert.deepEqual(await (await get(path)).json(), [{ title: 'Updated' }]);
   env.fetch = offline;
-  for (const url of [path, '/data/statistics.json', '/data/department-news.json']) {
+  for (const url of [path, '/data/statistics.json', '/data/statistics-index.json', '/data/department-news.json']) {
     assert.deepEqual(await (await get(url)).json(), [{ title: 'Updated' }]);
   }
   assert.equal(await get('/data/other.json'), undefined);

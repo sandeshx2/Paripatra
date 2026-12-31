@@ -127,6 +127,32 @@ test('feed pages request the right cursor, revalidate on refresh, and reject mal
   await assert.rejects(fetchPage('loksewa'), /Unexpected loksewa response/);
 });
 
+test('subject pages request only their topic and can sort matches from the entire snapshot', async t => {
+  const { fetchPage, sliceKeys, sortStories } = await import('../src/feed-pages.ts');
+  for (const sort of ['top', 'latest']) {
+    assert.deepEqual(sliceKeys(sort, 'all'), ['gov', 'ipo']);
+    assert.deepEqual(sliceKeys(sort, 'government'), ['gov']);
+    for (const topic of ['banking', 'health', 'education', 'transport', 'energy', 'tech', 'safety']) {
+      assert.deepEqual(sliceKeys(sort, topic), [topic]);
+    }
+  }
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, '/api/updates?topic=banking');
+    assert.equal(options.cache, 'no-cache');
+    return Response.json({ stale: true, items: [
+      { id: 'other', tags: ['health'] },
+      { id: 'new', title: 'New deposit rates', tags: ['banking'], createdAt: '2026-12-31' },
+      { id: 'old', title: 'Bond sale', tags: ['banking'], createdAt: '2026-10-01', likesCount: 20 },
+    ] });
+  });
+  const page = await fetchPage(sliceKeys('latest', 'banking')[0], null, true);
+  assert.equal(page.stale, true);
+  assert.equal(page.cursor, null);
+  assert.equal(page.stories.length, 2);
+  assert.equal(sortStories(page.stories, 'top')[0].title, 'Bond sale');
+  assert.equal(sortStories(page.stories, 'latest')[0].title, 'New deposit rates');
+});
+
 test('searchOfficialUpdates requests the search endpoint, normalizes hits, and forwards abort signal', async () => {
   const { searchOfficialUpdates } = await import('../src/feed-pages.ts');
   const requests = [];

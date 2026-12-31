@@ -153,7 +153,7 @@ function NepaliCalendarInner({ standalone }: { standalone: boolean }) {
                 </>
               ) : today && (
                 <span className="nepali-cal-bar-title">
-                  {today.weekdayEn} · {today.bsDate.day} {today.bsDate.monthEn}
+                  <span>{today.weekdayEn.slice(0, 3)} · </span>{today.bsDate.day} {today.bsDate.monthEn}
                 </span>
               )}
             </span>

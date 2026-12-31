@@ -152,7 +152,6 @@
       .pair span { text-align: right; overflow-wrap: anywhere; color: var(--ink); font-variant-numeric: tabular-nums; }
       footer { margin-top: 20px; gap: 12px; }
       @media (max-width: 480px) {
-        header { flex-direction: column; }
         h1 { margin: 24px 0 16px; font-size: 30px; }
         input, output { font-size: 18px; }
       }
@@ -161,16 +160,10 @@
   <body>
     <header>
       <a class="brand" href="/news"><img src="/favicon.svg" width="20" height="20" alt="" decoding="async" />Paripatra</a>
-      <nav aria-label="Sections">
-        <a href="/news">News</a>
-        <a href="/reports">Reports</a>
-        <a href="/calendar">Calendar</a>
-        <a href="/map">Map</a>
-        <a href="/tools" aria-current="page">Tools</a>
-      </nav>
+      <!--sections-->
     </header>
     <main>
-      <h1>Tools</h1>
+      <h1>Nepali number and land area converters</h1>
       <div class="grid">
         <section id="numbers" aria-labelledby="numbers-title"><h2 id="numbers-title">Number converter</h2></section>
         <section id="land" aria-labelledby="land-title"><h2 id="land-title">Land area converter</h2></section>
@@ -178,7 +171,9 @@
       <noscript>Enable JavaScript to convert numbers and land areas.</noscript>
     </main>
     <footer>
-      <a href="/calendar">BS / AD date converter</a>
+      <a href="/calander">BS / AD date converter</a>
+      <a href="/map">Nepal district map</a>
+      <a href="/faq">FAQ</a>
       <a href="https://www.giwmscdnone.gov.np/media/app/public/54/posts/1711001516_6.pdf#page=16">Land conversion table (PDF)</a>
     </footer>
     <template>

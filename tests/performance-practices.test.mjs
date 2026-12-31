@@ -380,7 +380,7 @@ test('static caching policy marks only content-hashed assets immutable', async (
 });
 
 test('reports use stable, separately cacheable JSON outside the shell', async () => {
-  const policy = JSON.parse(await read('server/routes.json')).headers.find(rule => rule.source === '/data/(reports|reports-index|statistics|department-news).json');
+  const policy = JSON.parse(await read('server/routes.json')).headers.find(rule => rule.source === '/data/(reports|reports-index|statistics|statistics-index|department-news).json');
   assert.ok(policy);
   assert.match(policy.headers[0].value, /max-age=300/);
   const files = await readdir('dist/assets');
@@ -414,17 +414,33 @@ test('reports use stable, separately cacheable JSON outside the shell', async ()
     }
   }
   const scripts = await Promise.all(files.filter(file => file.endsWith('.js')).map(file => read('dist/assets/' + file)));
+  const statisticsHtml = await read('dist/statistics.html');
+  assert.match(statisticsHtml, /rel="preload" href="\/data\/statistics-index\.json" as="fetch" crossorigin/);
+  assert.doesNotMatch(statisticsHtml, /href="\/data\/reports\.json"/);
   const js = scripts.join('\n');
   assert.match(js, /\/data\/reports-index\.json/);
+  assert.match(js, /\/data\/reports-search\.json/);
+  assert.match(js, /\/data\/reports-meta\//);
   assert.match(js, /\/data\/reports\.json/);
-  assert.match(js, /\/data\/statistics\.json/);
+  assert.match(js, /\/data\/statistics-index\.json/);
   assert.doesNotMatch(js, /(?:nrb|mof|nso)-[a-f0-9]{16}|giwmscdnone\.gov\.np/);
+  const searchRaw = await read('dist/data/reports-search.json');
+  assert.ok(Buffer.byteLength(searchRaw) < 1.5 * 1024 * 1024, 'compact report search index stays under 1.5 MiB raw');
+  assert.ok(gzipSync(searchRaw).byteLength < 250 * 1024, 'compact report search index stays under 250 KiB gzipped');
+  const searchData = JSON.parse(searchRaw);
+  const meta0 = JSON.parse(await read('dist/data/reports-meta/0.json'));
+  assert.equal(meta0.length, Math.min(searchData.chunkSize, searchData.rows.length));
+  const fullReports = JSON.parse(await read('dist/data/reports.json'));
+  assert.equal(searchData.rows.length, fullReports.length);
+  assert.equal(meta0[0][0], fullReports[0].id);
+  assert.equal(meta0[0][1], fullReports[0].url);
+  assert.equal(meta0[0][2], fullReports[0].fileUrl);
 });
 
 test('standalone and React pages share dropdown scrollbar defaults inline', async () => {
   const css = await read('src/scrollbars.css');
   const { code } = await transformWithEsbuild(css, 'scrollbars.css', { loader: 'css', minify: true });
-  for (const entry of ['index', 'calendar', 'reports', 'map', 'faq', 'tools']) {
+  for (const entry of ['index', 'calendar', 'reports', 'statistics', 'map', 'faq', 'tools']) {
     const html = await read(`dist/${entry}.html`);
     assert.ok(html.includes(`<style>${code.trim()}</style>`), entry);
   }

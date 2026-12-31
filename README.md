@@ -29,9 +29,9 @@ Open `/reports` to search historical PDFs, spreadsheets and economic data from g
 
 Paripatra is installable like a native app — no app store needed:
 
-- **Desktop (Chrome/Edge):** click the install icon in the address bar, or the **Install app** button in the top bar.
-- **Android (Chrome):** use **Install app** in the top bar or the browser's install prompt.
-- **iPhone/iPad (Safari):** tap **Install app** for instructions — Share → **Add to Home Screen**.
+- **Desktop (Chrome/Edge):** click the install icon in the address bar.
+- **Android (Chrome):** open the browser menu and choose **Install app**.
+- **iPhone/iPad (Safari):** Share → **Add to Home Screen**.
 
 The installed app opens full-screen (standalone), gets home-screen/dock shortcuts for Top, IPO, Loksewa and Tenders, and keeps working offline: the app shell and last-seen headlines are cached by the service worker (`sw.template.js`, emitted as `/sw.js` at build time), with `public/offline.html` as the fallback page. Live feeds are network-first, so news still refreshes every few minutes when online.
 
@@ -41,7 +41,11 @@ The Nepali calendar uses the bundled `nepali-calendar-api` package locally inste
 
 The government feed combines the national portal with dated notices collected directly from national departments. The [source list](scripts/news-offices.json) was selected from [GovTech Nepal's directory](https://github.com/nirajbhusal/GovTech/tree/main/directory). District, municipal, provincial and overseas offices are excluded. Each notice links to its publisher. Run `npm run news:collect` with Node 26 to refresh the snapshot.
 
-GitHub Actions checks the department sites every three hours and publishes changed snapshots. The collector keeps up to 12 recent entries per department and retains prior entries on outages. Search includes titles and department names. The combined feed skips matching portal headlines on the same page. The original portal API remains available for filtered requests.
+GitHub Actions checks the department sites every eight hours (00:17, 08:17 and 16:17 UTC) and publishes changed snapshots. The collector keeps up to 12 recent entries per department and retains prior entries on outages. Search includes titles and department names. The combined feed skips matching portal headlines on the same page. The original portal API remains available for filtered requests.
+
+Subject feeds such as `/api/updates?topic=banking` combine the newest portal page with the matching headlines in `data/topic-news.json` and the department snapshot. The collector checks the full portal history on its first daily run and stops at the first overlapping page on later runs. Only approved public notices are indexed. Direct links such as `/news?topic=banking` start with up to ten matching notices in HTML. The live reader sorts and filters each subject before displaying groups of 12 matches.
+
+Each build puts the ten newest saved portal and department notices in the HTML at `/news`. The Loksewa and tender pages use their own headlines from `data/feed-previews.json`. Their source links work without JavaScript and remain available while the live feed loads or if it fails. The interactive reader checks for updates every five minutes while visible.
 
 ## Deploy
 

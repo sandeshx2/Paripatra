@@ -1,8 +1,16 @@
+import { statisticsPage } from './server/statistics';
+import { renderReader, renderSectionNav } from './server/reader-page';
+import { headline, type Headline, type NewsPreviews } from './server/news-preview';
+import { subjectNotices } from './server/news';
+import { isNewsSubject } from './src/news-topics';
+import type { RawFeedItem } from './src/types';
+import { SEO_VIEWS, type ReaderKey, type ReaderPage } from './scripts/seo-pages.mjs';
+import routes from './server/routes.json' with { type: 'json' };
 import { classifyNotice } from './server/news-topics';
 import { minifiedHtml } from './server/minify-html';
 import { renderMap } from './server/map-page';
 import { workerAssets } from './server/worker-assets';
-import { reportFilters } from './src/reports';
+import { buildReportMetaChunk, buildReportSearchIndex, reportFilters, REPORT_META_CHUNK_SIZE } from './src/reports';
 import { defineConfig, loadEnv } from 'vite';
 import type { Connect, Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -12,7 +20,6 @@ import { fileURLToPath } from 'node:url';
 import {
   DEFAULT_SITE_URL,
   SEO_PAGES,
-  type SeoPage,
   buildApiCatalog,
   buildLlmsTxt,
   buildRobotsTxt,
@@ -20,29 +27,42 @@ import {
   normalizeSiteUrl,
 } from './scripts/generate-seo.mjs';
 
-// Keep mutable snapshots out of Rollup's import graph and the shell revision.
+// Only the short HTML previews belong in the reader. The complete datasets
+// stay outside the JavaScript bundle and have independent cache lifetimes.
+function departmentNews(): RawFeedItem[] {
+  return JSON.parse(readFileSync(new URL('./data/department-news.json', import.meta.url), 'utf8'));
+}
+
+function loadRows(name: 'reports' | 'statistics') {
+  const dir = new URL(`./data/${name}/`, import.meta.url);
+  const rows = readdirSync(dir).filter(file => file.endsWith('.json')).sort()
+    .flatMap(file => JSON.parse(readFileSync(new URL(file, dir), 'utf8')));
+  const field = name === 'reports' ? 'date' : 'updated';
+  return rows.sort((a, b) => b[field].localeCompare(a[field]));
+}
+
 function publicationFiles(): Plugin {
-  const files = ['reports', 'reports-index', 'statistics', 'department-news'];
-  function loadRows(name: 'reports' | 'statistics') {
-    const dir = new URL(`./data/${name}/`, import.meta.url);
-    const rows = readdirSync(dir).filter(file => file.endsWith('.json')).sort()
-      .flatMap(file => JSON.parse(readFileSync(new URL(file, dir), 'utf8')));
-    const field = name === 'reports' ? 'date' : 'updated';
-    return rows.sort((a, b) => b[field].localeCompare(a[field]));
-  }
-  function snapshot(name: string) {
+  const files = ['reports', 'reports-index', 'reports-search', 'statistics', 'statistics-index', 'department-news'];
+  function snapshot(name: string, cachedReports?: ReturnType<typeof loadRows>) {
     if (name === 'department-news') {
-      const rows = JSON.parse(readFileSync(new URL('./data/department-news.json', import.meta.url), 'utf8'));
-      return JSON.stringify(rows.map(classifyNotice));
+      return JSON.stringify(departmentNews().map(classifyNotice));
+    }
+    if (name === 'statistics-index') {
+      const entries = loadRows('statistics');
+      return JSON.stringify(statisticsPage(entries, entries.length ? (cachedReports ?? loadRows('reports')) : []));
     }
     if (name === 'reports-index') {
-      const rows = loadRows('reports');
+      const rows = cachedReports ?? loadRows('reports');
       return JSON.stringify({
         total: rows.length,
         ...reportFilters(rows),
         items: rows.slice(0, 12),
       });
     }
+    if (name === 'reports-search') {
+      return JSON.stringify(buildReportSearchIndex(cachedReports ?? loadRows('reports')));
+    }
+    if (name === 'reports') return JSON.stringify(cachedReports ?? loadRows('reports'));
     return JSON.stringify(loadRows(name as 'reports' | 'statistics'));
   }
 
@@ -51,6 +71,20 @@ function publicationFiles(): Plugin {
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
         const path = request.url?.split('?')[0];
+        const metaMatch = path?.match(/^\/data\/reports-meta\/(\d+)\.json$/);
+        if (metaMatch) {
+          const rows = loadRows('reports');
+          const chunk = Number(metaMatch[1]);
+          if (chunk * REPORT_META_CHUNK_SIZE >= rows.length) {
+            response.statusCode = 404;
+            response.end('Not found');
+            return;
+          }
+          response.setHeader('Content-Type', 'application/json');
+          response.setHeader('Cache-Control', 'no-cache');
+          response.end(JSON.stringify(buildReportMetaChunk(rows, chunk)));
+          return;
+        }
         const name = files.find(key => path === `/data/${key}.json`);
         if (!name) return next();
         response.setHeader('Content-Type', 'application/json');
@@ -61,29 +95,71 @@ function publicationFiles(): Plugin {
     configurePreviewServer(server) {
       server.middlewares.use((request, response, next) => {
         const path = request.url?.split('?')[0];
-        if (files.some(name => path === `/data/${name}.json`)) {
+        if (files.some(name => path === `/data/${name}.json`) || /^\/data\/reports-meta\/\d+\.json$/.test(path ?? '')) {
           response.setHeader('Cache-Control', 'public, max-age=300, must-revalidate');
         }
         next();
       });
     },
     generateBundle() {
+      const reports = loadRows('reports');
       for (const name of files) {
-        this.emitFile({ type: 'asset', fileName: `data/${name}.json`, source: snapshot(name) });
+        this.emitFile({ type: 'asset', fileName: `data/${name}.json`, source: snapshot(name, reports) });
+      }
+      const chunks = Math.ceil(reports.length / REPORT_META_CHUNK_SIZE);
+      for (let chunk = 0; chunk < chunks; chunk += 1) {
+        this.emitFile({
+          type: 'asset',
+          fileName: `data/reports-meta/${chunk}.json`,
+          source: JSON.stringify(buildReportMetaChunk(reports, chunk)),
+        });
       }
     },
   };
 }
 
+const readerPages = (Object.keys(SEO_VIEWS) as ReaderKey[]).map(key => ({ key, ...SEO_VIEWS[key] }));
+
+// Match Worker query precedence and slash aliases for local development and preview.
+function readerPage(url: URL) {
+  const path = url.pathname.replace(/\/$/, '') || '/news';
+  const rule = routes.rewrites.find(rule => rule.source === path &&
+    (!rule.has || rule.has.every(({ key, value }) => url.searchParams.get(key) === value)));
+  return readerPages.find(page => readerFile(page.key) === rule?.destination);
+}
+
+function readerFile(key: ReaderKey) {
+  return key === 'home' ? '/index.html' : `/${key}.html`;
+}
+
+function departmentHeadline(row: RawFeedItem): Headline {
+  return {
+    title: row.title ?? '', publisher: row.author?.department ?? '',
+    date: row.publishedDate ?? '', url: row.url ?? '',
+  };
+}
+
+function readerHeadlines(key: ReaderKey): Headline[] {
+  if (key === 'reports') return loadRows('reports').slice(0, 12);
+  if (key === 'calendar' || key === 'statistics' || key === 'ipo') return [];
+  if (isNewsSubject(key)) {
+    return subjectNotices(key).flatMap(row => row.url ? [departmentHeadline(row)] : headline(row, false));
+  }
+  const previews: NewsPreviews = JSON.parse(readFileSync(new URL('./data/feed-previews.json', import.meta.url), 'utf8'));
+  if (key !== 'home') return previews[key];
+  return [...previews.home, ...departmentNews().map(departmentHeadline)];
+}
+
 // Reuse Vite's final HTML so each feed loads the same hashed JS and CSS.
-function feedHtml(html: string, page: SeoPage, siteUrl: string): string {
+function feedHtml(html: string, page: ReaderPage, siteUrl: string): string {
+  const reader = renderReader(page, readerHeadlines(page.key));
   const escape = (value: string) =>
     value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
   const title = escape(page.title);
   const description = escape(page.description);
   const canonical = escape(siteUrl + page.path);
-  if (page.key === 'reports') {
-    html = html.replace('</head>', '<link rel="preload" href="/data/reports-index.json" as="fetch" crossorigin />\n  </head>');
+  if (page.key === 'reports' || page.key === 'statistics') {
+    html = html.replace('</head>', `<link rel="preload" href="/data/${page.key}-index.json" as="fetch" crossorigin />\n  </head>`);
   }
   return html
     .replace(/<title>.*?<\/title>/, () => `<title>${title}</title>`)
@@ -93,8 +169,7 @@ function feedHtml(html: string, page: SeoPage, siteUrl: string): string {
         const value = key === 'og:url' ? canonical : key.endsWith('title') ? title : description;
         return `${prefix}${value}"`;
       })
-    .replace(/<header>[\s\S]*?<\/header>/, () =>
-      `<header><h1>${title}</h1><p>${description}</p></header>`);
+    .replace('<div id="root"></div>', () => `<div id="root">${reader}</div>`);
 }
 
 /**
@@ -135,8 +210,51 @@ function seoDiscoveryFiles(): Plugin {
         response.end(file.source);
       });
     },
+    configurePreviewServer(server) {
+      server.middlewares.use((request, _response, next) => {
+        const url = new URL(request.url || '/', 'http://localhost');
+        const page = readerPage(url);
+        if (page) request.url = readerFile(page.key) + url.search;
+        next();
+      });
+    },
     transformIndexHtml(html, context) {
       if (context.path === '/map.html') html = renderMap(html);
+      for (const page of ['map', 'tools', 'faq'] as const) {
+        if (context.path === '/' + page + '.html') {
+          html = html.replace('<!--sections-->', () => renderSectionNav(page) + `<script>
+            document.querySelector('.section-nav').addEventListener('keydown', event => {
+              const target = event.target;
+              if (target.parentElement !== event.currentTarget) return;
+              const links = [...event.currentTarget.querySelectorAll(':scope > a, :scope > button')];
+              const index = links.indexOf(target);
+              const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: links.length - 1 }[event.key];
+              if (next === undefined) return;
+              event.preventDefault();
+              links[(next + links.length) % links.length].focus();
+            });
+          </script>`);
+        }
+      }
+      const standalone = SEO_PAGES.find(page =>
+        (page.key === 'map' || page.key === 'tools') && context.path === `/${page.key}.html`);
+      if (standalone) {
+        return {
+          html: html.replaceAll('%SITE_URL%', siteUrl),
+          tags: [
+            { tag: 'meta', attrs: { property: 'og:type', content: 'website' } },
+            { tag: 'meta', attrs: { property: 'og:title', content: standalone.title } },
+            { tag: 'meta', attrs: { property: 'og:description', content: standalone.description } },
+            { tag: 'meta', attrs: { property: 'og:url', content: siteUrl + standalone.path } },
+            { tag: 'meta', attrs: { property: 'og:image', content: siteUrl + '/og-image.png' } },
+            { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
+          ],
+        };
+      }
+      if (context.server && context.path === '/index.html') {
+        const url = new URL(context.originalUrl || '/', 'http://localhost');
+        html = feedHtml(html, readerPage(url) ?? { key: 'home', ...SEO_VIEWS.home }, siteUrl);
+      }
       return html.replaceAll('%SITE_URL%', siteUrl);
     },
     generateBundle: {
@@ -149,9 +267,13 @@ function seoDiscoveryFiles(): Plugin {
         if (index?.type !== 'asset' || typeof index.source !== 'string') {
           this.error('Missing built index.html for feed pages');
         }
-        for (const page of SEO_PAGES) {
-          if (page.key === 'home' || page.key === 'faq') continue;
-          let html = feedHtml(index.source, page, siteUrl);
+        const template = index.source;
+        for (const page of readerPages) {
+          let html = feedHtml(template, page, siteUrl);
+          if (page.key === 'home') {
+            index.source = html;
+            continue;
+          }
           if (page.key === 'calendar') {
             // The standalone page always needs all three modules. Start them
             // while the main script downloads, without preloading them on News.
@@ -330,9 +452,10 @@ function createMissingPage(pagePath: URL, cache: boolean): Connect.NextHandleFun
       return next();
     }
     if (!request.headers.accept?.includes('text/html') ||
-        /^\/(?:news|calendar|calander|reports|faq)?\/?$/.test(path) ||
+        /^\/(?:news|calendar|calander|reports|statistics|faq)?\/?$/.test(path) ||
         /^\/(?:api|src|assets|@vite)\//.test(path) ||
-        /^\/(?:index|faq|tools|map|calendar|reports|ipo|loksewa|tender|feed-frame|offline|404)\.html$/.test(path) ||
+        readerPages.some(page => readerFile(page.key) === path) ||
+        /^\/(?:faq|tools|map|feed-frame|offline|404)\.html$/.test(path) ||
         /\.[a-z0-9]+$/i.test(path) && !path.endsWith('.html')) return next();
     const body = cache ? (cachedPage ??= readFileSync(pagePath)) : readFileSync(pagePath);
     response.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -352,20 +475,22 @@ function notFoundPage(): Plugin {
   };
 }
 
-// Share dropdown defaults across React and standalone pages without an extra request.
-function sharedScrollbars(): Plugin {
+// Inline the shared navigation and scrollbar styles on both standalone and React pages.
+function sharedPageStyles(): Plugin {
   return {
-    name: 'shared-scrollbars',
+    name: 'shared-page-styles',
     transformIndexHtml(_html, context) {
       if (context.path === '/feed-frame.html') return;
-      const css = readFileSync(new URL('./src/scrollbars.css', import.meta.url), 'utf8');
-      return [{ tag: 'style', children: css, injectTo: 'head-prepend' }];
+      return ['scrollbars', 'section-nav'].map(file => ({
+        tag: 'style', injectTo: 'head' as const,
+        children: readFileSync(new URL('./src/' + file + '.css', import.meta.url), 'utf8'),
+      }));
     },
   };
 }
 
 export default defineConfig({
-  plugins: [react(), sharedScrollbars(), workerAssets(), publicationFiles(), seoDiscoveryFiles(), minifiedHtml(), pwaServiceWorker(), faqCleanRoute(), notFoundPage(), governmentUpdatesProxy()],
+  plugins: [react(), sharedPageStyles(), workerAssets(), publicationFiles(), seoDiscoveryFiles(), minifiedHtml(), pwaServiceWorker(), faqCleanRoute(), notFoundPage(), governmentUpdatesProxy()],
   server: { proxy: { '/api/price-watcher': 'http://127.0.0.1:4179' } },
   build: {
     target: 'es2020',

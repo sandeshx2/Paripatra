@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="ne">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#F7F9FB" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)" />
-    <title>Paripatra FAQ | Notices, reports and the Nepali calendar</title>
+    <title>Paripatra FAQ | Nepal government notices, reports and tools</title>
     <meta
       name="description"
-      content="Learn how to search notices, open PDFs, check report sources, convert Nepali dates and use Paripatra offline."
+      content="Learn how to find Nepal government notices, search by department, check PDFs and statistics, convert Nepali dates and use Paripatra offline."
     />
     <meta name="author" content="Paripatra" />
     <meta
@@ -20,12 +20,12 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Paripatra" />
-    <meta property="og:locale" content="ne_NP" />
-    <meta property="og:locale:alternate" content="en_US" />
-    <meta property="og:title" content="Paripatra FAQ | Notices, reports and the Nepali calendar" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="ne_NP" />
+    <meta property="og:title" content="Paripatra FAQ | Nepal government notices, reports and tools" />
     <meta
       property="og:description"
-      content="Learn how to search notices, open PDFs, check report sources, convert Nepali dates and use Paripatra offline."
+      content="Learn how to find Nepal government notices, search by department, check PDFs and statistics, convert Nepali dates and use Paripatra offline."
     />
     <meta property="og:url" content="%SITE_URL%/faq" />
     <meta property="og:image" content="%SITE_URL%/og-image.png" />
@@ -39,10 +39,10 @@
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Paripatra FAQ | Notices, reports and the Nepali calendar" />
+    <meta name="twitter:title" content="Paripatra FAQ | Nepal government notices, reports and tools" />
     <meta
       name="twitter:description"
-      content="Learn how to search notices, open PDFs, check report sources, convert Nepali dates and use Paripatra offline."
+      content="Learn how to find Nepal government notices, search by department, check PDFs and statistics, convert Nepali dates and use Paripatra offline."
     />
     <meta name="twitter:image" content="%SITE_URL%/og-image.png" />
     <meta
@@ -78,7 +78,23 @@
             "name": "Is Paripatra a government website?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Paripatra is a free, independent reader. We get government notices, Loksewa updates and tenders from nepal.gov.np and IPO news from Sharesansar."
+              "text": "No. Paripatra is a free, independent reader. It brings together notices from nepal.gov.np and national departments, Loksewa vacancies and exam results, public tenders and IPO and FPO news from Sharesansar. Check the original notice before applying or submitting a bid."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How often do the headlines change?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The news page opens with the ten newest portal and department notices saved when the site was built. Paripatra checks these sources every eight hours. With JavaScript enabled, the reader also loads national portal and market headlines and checks the active feed every five minutes while the tab is visible."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I find notices from one department?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In All or Government, open Department and type the office name or website address. Select the office, then choose With PDF if you only want notices with a document. Select All departments to clear the filter."
             }
           },
           {
@@ -86,7 +102,7 @@
             "name": "Why can’t I find an older notice?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "In All, Government and Tenders, search checks official notices beyond the headlines on screen. In Loksewa and IPO, it only checks items you’ve loaded. Clear your search, choose Load more headlines at the bottom of the feed, then search again."
+              "text": "For a topic like Banking, search checks all collected headlines and sources for that topic, including those below Load more headlines. To broaden your search, choose All and clear the department filter. In Loksewa and IPO, search only checks loaded headlines. Clear your search, choose Load more headlines, then search again. For older records, check the issuing office’s website."
             }
           },
           {
@@ -94,7 +110,7 @@
             "name": "How are trending headlines ranked?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Trending puts the most liked notices first. If two notices have the same number of likes, the newer one comes first. Choose Newest first to sort by publication date instead."
+              "text": "Trending ranks notices by likes, with newer notices first in a tie. The combined feed mixes in one market headline for every four government notices when available. Choose Newest first to sort the selected headlines by publication date."
             }
           },
           {
@@ -131,10 +147,26 @@
           },
           {
             "@type": "Question",
+            "name": "Where can I compare districts or convert land units?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Select a district on the Nepal district map to see census population and election results. The land area converter supports ropani, aana, bigha, kattha, dhur and square metres. Use the number converter to switch between lakh, crore and millions."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "How do I install Paripatra?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Open the news feed and choose Install app if you see it. On an iPhone or iPad, open the feed in Safari, tap Share and choose Add to Home Screen, then tap Add."
+              "text": "On desktop Chrome or Edge, use the install icon in the address bar. On Android Chrome, open the browser menu and choose Install app. On an iPhone or iPad, open the news feed in Safari, tap Share and choose Add to Home Screen, then tap Add."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I get headlines without JavaScript?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Open the latest government notices and follow a headline to its publisher. For JSON feeds, see the feed guide and OpenAPI specification. No API key is required."
             }
           },
           {
@@ -206,7 +238,6 @@
       .faq-brand img { width: 22px; height: 22px; }
       html.dark .faq-brand img { filter: brightness(0) invert(1); }
       html:not(.dark) .faq-brand img { color-scheme: light; }
-      .faq-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 14px; line-height: 20px; font-weight: 500; }
       h1 {
         margin: 32px 0 8px; font-size: 28px; line-height: 36px; font-weight: 700;
         letter-spacing: -0.25px; text-wrap: balance;
@@ -238,19 +269,14 @@
       })();
     </script>
   </head>
-  <body lang="en">
+  <body>
     <div class="faq-page">
       <header class="faq-topbar">
         <a class="faq-brand" href="/news">
           <img src="/favicon.svg" alt="" width="22" height="22" decoding="async" />
           Paripatra
         </a>
-        <nav class="faq-nav" aria-label="Paripatra sections">
-          <a href="/news">Top briefings</a>
-          <a href="/news?feed=ipo">IPO news</a>
-          <a href="/news?feed=loksewa">Loksewa notices</a>
-          <a href="/news?department=Tender">Tenders</a>
-        </nav>
+        <!--sections-->
       </header>
 
       <main>
@@ -259,28 +285,54 @@
         <section class="faq-item">
           <h2>Is Paripatra a government website?</h2>
           <p>
-            No. Paripatra is a free, independent reader. We get government notices, Loksewa updates
-            and tenders from <a href="https://nepal.gov.np/updates">nepal.gov.np</a> and IPO news
-            from <a href="https://www.sharesansar.com/category/ipo-fpo-news">Sharesansar</a>.
+            No. Paripatra is a free, independent reader. It brings together notices from
+            <a href="https://nepal.gov.np/updates">nepal.gov.np</a> and national departments,
+            <a href="/news?feed=loksewa">Loksewa vacancies and exam results</a>,
+            <a href="/news?department=Tender">public tenders</a> and
+            <a href="/news?feed=ipo">IPO and FPO news</a> from Sharesansar.
+            Check the original notice before applying or submitting a bid.
+          </p>
+        </section>
+
+        <section class="faq-item">
+          <h2>How often do the headlines change?</h2>
+          <p>
+            The <a href="/news">news page</a> opens with the ten newest portal and department notices saved
+            when the site was built. Paripatra checks these sources every eight hours.
+            With JavaScript enabled, the reader also loads national portal and market headlines
+            and checks the active feed every five minutes while the tab is visible.
+          </p>
+        </section>
+
+        <section class="faq-item">
+          <h2>How do I find notices from one department?</h2>
+          <p>
+            In <strong>All</strong> or <strong>Government</strong>, open <strong>Department</strong>
+            and type the office name or website address. Select the office, then choose
+            <strong>With PDF</strong> if you only want notices with a document.
+            Select <strong>All departments</strong> to clear the filter.
           </p>
         </section>
 
         <section class="faq-item">
           <h2>Why can’t I find an older notice?</h2>
           <p>
-            In <strong>All</strong>, <strong>Government</strong> and <strong>Tenders</strong>, search
-            checks official notices beyond the headlines on screen. In <strong>Loksewa</strong>
-            and <strong>IPO</strong>, it only checks items you’ve loaded. Clear your search, choose
-            <strong>Load more headlines</strong> at the bottom of the feed, then search again.
+            For a topic like <strong>Banking</strong>, search checks all collected headlines and
+            sources for that topic, including those below <strong>Load more headlines</strong>.
+            To broaden your search, choose <strong>All</strong> and clear the department filter. In
+            <strong>Loksewa</strong> and <strong>IPO</strong>, search only checks loaded headlines.
+            Clear your search, choose <strong>Load more headlines</strong>, then search again.
+            For older records, check the issuing office’s website.
           </p>
         </section>
 
         <section class="faq-item">
           <h2>How are trending headlines ranked?</h2>
           <p>
-            <strong>Trending</strong> puts the most liked notices first. If two notices have the
-            same number of likes, the newer one comes first. Choose
-            <a href="/news?sort=latest">Newest first</a> to sort by publication date instead.
+            <strong>Trending</strong> ranks notices by likes, with newer notices first in a tie.
+            The combined feed mixes in one market headline for every four government notices
+            when available. Choose <a href="/news?sort=latest">Newest first</a> to sort the
+            selected headlines by publication date.
           </p>
         </section>
 
@@ -305,7 +357,7 @@
           <h2>Where can I find reports and check statistics?</h2>
           <p>
             Open <a href="/reports">Reports</a> and search by title, publisher or year.
-            For charts and figures, choose <strong>Statistics</strong>. The numbered PDF link
+            For charts and figures, choose <a href="/statistics">Statistics</a>. The numbered PDF link
             below each entry opens the source report at the relevant page.
           </p>
         </section>
@@ -313,18 +365,38 @@
         <section class="faq-item">
           <h2>How do I convert a Nepali date or check holidays?</h2>
           <p>
-            Open the <a href="/calendar">Nepali calendar</a>. In <strong>Date converter</strong>,
+            Open the <a href="/calander">Nepali calendar</a>. In <strong>Date converter</strong>,
             choose <strong>BS → AD</strong> or <strong>AD → BS</strong>, enter the date and select
             <strong>Convert</strong>. To check holidays, select a month and look for its holiday list.
           </p>
         </section>
 
         <section class="faq-item">
+          <h2>Where can I compare districts or convert land units?</h2>
+          <p>
+            Select a district on the <a href="/map">Nepal district map</a> to see census population
+            and election results. The <a href="/tools#land">land area converter</a> supports ropani,
+            aana, bigha, kattha, dhur and square metres. Use the
+            <a href="/tools#numbers">number converter</a> to switch between lakh, crore and millions.
+          </p>
+        </section>
+
+        <section class="faq-item">
           <h2>How do I install Paripatra?</h2>
           <p>
-            Open the <a href="/news">news feed</a> and choose <strong>Install app</strong> if you see it.
-            On an iPhone or iPad, open the feed in Safari, tap <strong>Share</strong> and choose
+            On desktop Chrome or Edge, use the install icon in the address bar. On Android Chrome,
+            open the browser menu and choose <strong>Install app</strong>. On an iPhone or iPad,
+            open the <a href="/news">news feed</a> in Safari, tap <strong>Share</strong> and choose
             <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.
+          </p>
+        </section>
+
+        <section class="faq-item">
+          <h2>Can I get headlines without JavaScript?</h2>
+          <p>
+            Yes. Open the <a href="/news">latest government notices</a> and follow a headline
+            to its publisher. For JSON feeds, see the <a href="/llms.txt">feed guide</a> and
+            <a href="/openapi.json">OpenAPI specification</a>. No API key is required.
           </p>
         </section>
 
@@ -344,10 +416,16 @@
           Sources: <a href="https://nepal.gov.np/updates">nepal.gov.np</a> &amp;
           <a href="https://www.sharesansar.com/category/ipo-fpo-news">Sharesansar</a>
         </span>
-        <div class="faq-footer-links">
+        <nav class="faq-footer-links" aria-label="Paripatra resources">
+          <a href="/news">News</a>
+          <a href="/reports">Reports</a>
+          <a href="/statistics">Statistics</a>
+          <a href="/calander">Nepali calendar</a>
+          <a href="/map">District map</a>
+          <a href="/tools">Converters</a>
           <a href="https://github.com/sandeshx2/paripatra" target="_blank" rel="noreferrer">GitHub</a>
-          <a href="/news">Open Paripatra</a>
-        </div>
+          <a href="/sitemap.xml">Sitemap</a>
+        </nav>
       </footer>
     </div>
     <noscript><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet" /></noscript>

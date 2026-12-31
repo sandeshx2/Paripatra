@@ -240,6 +240,22 @@ test('directory search combines source, category and title and PDF citations ret
   assert.match(citation, /PDF · Page 14/);
 });
 
+test('preview directory keeps complete filters and show more before the full directory loads', async () => {
+  const { Directory } = await server.ssrLoadModule('/src/components/ReportsSection.tsx');
+  const { reportFilters } = await server.ssrLoadModule('/src/reports.ts');
+  const report = { id: 'mof-preview', title: 'Preview report', category: 'Annual Report', source: 'mof',
+    publisher: 'Ministry of Finance', date: '2026-09-01', url: 'https://mof.gov.np/',
+    fileUrl: 'https://mof.gov.np/report.pdf' };
+  const html = renderToStaticMarkup(React.createElement(Directory, {
+    index: { total: 11464, ...reportFilters([report]), items: [report] },
+  }));
+  assert.match(html, /Preview report/);
+  assert.match(html, /11464 results/);
+  assert.match(html, /id="publisher"[^>]*aria-autocomplete="list"/);
+  assert.match(html, /id="category"[^>]*aria-autocomplete="list"/);
+  assert.match(html, />Show more</);
+});
+
 test('returning to Reports renders cached publications immediately after a successful load', async t => {
   const { directory: { load: loadReports, read: getCachedReports } } = await server.ssrLoadModule('/src/reports.ts');
   const signal = new AbortController().signal;
