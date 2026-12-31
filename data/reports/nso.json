@@ -20,10 +20,20 @@
     "publisher": "National Statistics Office"
   },
   {
+    "id": "nso-ef2fa92114c95446",
+    "source": "nso",
+    "title": "Input Price Index of Construction Sector (IPICS) 2083Q1",
+    "category": "मूल्य तथ्याङ्क",
+    "url": "https://nsonepal.gov.np/content/13541/input-price-index-of-construction-sector--ipics-/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1.3_SumRport_Prel_IPICS_Q1_FY083_84_ve5hlkk.pdf",
+    "date": "2026-12-16",
+    "publisher": "National Statistics Office"
+  },
+  {
     "id": "nso-831c361f03df72ea",
     "source": "nso",
     "title": "मुल्य र उत्पादन सूचकाङ्क ( श्रावण-असोज २०८३).xlsx · 2. त्रैमासिक कृषि वस्तुहरुको उत्पादकको मूल्य सूचकाङ्क 2083_84Q1",
-    "date": "2026-12-16",
+    "date": "2026-12-15",
     "category": "मूल्य तथ्याङ्क",
     "url": "https://nsonepal.gov.np/content/13539/price-and-production-index--shravan-august-2083-/",
     "fileUrl": "https://giwmscdnone.gov.np/media/files/2.1_APPI_Q1_083_84_Preliminary_0iav9jf.xlsx",
@@ -35,22 +45,12 @@
     "id": "nso-bc510d2af3bed8a0",
     "source": "nso",
     "title": "मुल्य र उत्पादन सूचकाङ्क ( श्रावण-असोज २०८३).xlsx · 1. Input Price Index of Construction Materials (IPICS) 2083Q1",
-    "date": "2026-12-16",
+    "date": "2026-12-15",
     "category": "मूल्य तथ्याङ्क",
     "url": "https://nsonepal.gov.np/content/13539/price-and-production-index--shravan-august-2083-/",
     "fileUrl": "https://giwmscdnone.gov.np/media/files/1.1_%20IPICS-Q1-2083-84_hkglil5.xlsx",
     "resource": true,
     "attachment": true,
-    "publisher": "National Statistics Office"
-  },
-  {
-    "id": "nso-ef2fa92114c95446",
-    "source": "nso",
-    "title": "Input Price Index of Construction Sector (IPICS) 2083Q1",
-    "category": "मूल्य तथ्याङ्क",
-    "url": "https://nsonepal.gov.np/content/13541/input-price-index-of-construction-sector--ipics-/",
-    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/1.3_SumRport_Prel_IPICS_Q1_FY083_84_ve5hlkk.pdf",
-    "date": "2026-12-16",
     "publisher": "National Statistics Office"
   },
   {
