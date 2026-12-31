@@ -105,16 +105,20 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script>
+      // Begin font requests as soon as the non-blocking CSS defines its faces.
+      function loadReaderFonts() {
+        document.fonts.load('500 15px "Instrument Sans"').catch(() => {});
+        document.fonts.load('700 28px "Wix Madefor Display"').catch(() => {});
+        document.fonts.load('600 16px "Noto Sans Devanagari"', 'नेपाल').catch(() => {});
+      }
+    </script>
     <link
       href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Wix+Madefor+Display:wght@600;700&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media='all'; loadReaderFonts()"
     />
-    <script>
-      // Request the first screen's fonts while the app module is downloading.
-      document.fonts.load('500 15px "Instrument Sans"').catch(() => {});
-      document.fonts.load('700 28px "Wix Madefor Display"').catch(() => {});
-      document.fonts.load('600 16px "Noto Sans Devanagari"', 'नेपाल').catch(() => {});
-    </script>
 
     <!-- Structured data (schema.org): copes with the SPA being a
          news reader over three public data feeds for agents. -->
@@ -234,6 +238,7 @@
           <li><a href="https://www.bolpatra.gov.np">e-GP / Bolpatra procurement portal</a></li>
         </ul>
       </section>
+      <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Wix+Madefor+Display:wght@600;700&display=swap" rel="stylesheet" />
     </noscript>
 
     <script type="module" src="/src/main.tsx"></script>

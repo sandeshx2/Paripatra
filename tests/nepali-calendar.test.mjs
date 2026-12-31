@@ -96,6 +96,13 @@ test('BS month shifting, bounds, digits, and AD formatting helpers hold', () => 
 
   // 2026-12-13 is a Sunday; UTC-anchored formatting must not drift by timezone.
   assert.equal(api.formatAdDate('2026-12-13'), 'Dec 13, 2026');
+  assert.equal(
+    api.formatAdDate('2026-12-13', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Pacific/Kiritimati' }),
+    '12',
+    'custom formatters stay anchored at UTC noon',
+  );
+  assert.equal(api.describeDayOffset('2024-03-01', '2024-02-28'), 'in 2 days');
+  assert.equal(api.describeDayOffset('2026-12-31', '2027-01-01'), 'Yesterday');
   assert.equal(api.formatAdMonthRange('2026-12-16', '2027-01-14'), 'Dec/Jan');
   assert.equal(api.formatAdMonthRange('2026-12-01', '2026-12-30'), 'Dec');
   assert.equal(api.formatAdMonthRange('invalid', '2027-01-14'), '');
@@ -375,8 +382,22 @@ test('standalone calendar opens the month panel without a dropdown button', () =
   assert.doesNotMatch(html, /nepali-calendar-bar|aria-expanded|View full calendar/);
 });
 
+test('a prefetched panel has keyboard controls on its first render, before loading the grid', async () => {
+  const { default: Panel } = await server.ssrLoadModule('/src/components/NepaliCalendarPanel.tsx');
+  const props = { open: true, today: await api.loadCalendarToday(), todayState: 'ready' };
+  const inline = renderToStaticMarkup(React.createElement(Panel, props));
+  assert.match(inline, /<button [^>]*aria-label="Previous month"/);
+  assert.doesNotMatch(inline, /Date converter/);
+
+  const standalone = renderToStaticMarkup(React.createElement(Panel, {
+    ...props, standalone: true, tools: { default: CalendarTools },
+  }));
+  assert.match(standalone, /<form aria-label="Date converter"/);
+  assert.doesNotMatch(standalone, /Loading calendar tools/);
+});
+
 test('home calendar panel links to /calander', async () => {
-  const source = await read('src/components/NepaliCalendar.tsx');
+  const source = await read('src/components/NepaliCalendarPanel.tsx');
   assert.match(
     source,
     /\{!standalone && \(\s*<a className="nepali-cal-today-btn" href="\/calander">\s*View full calendar/,

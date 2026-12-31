@@ -50,6 +50,7 @@ import type {
   StoryItem,
   TopicFilter,
 } from './types';
+import { startWebVitals } from './web-vitals';
 import { applyViewSeo } from './seo';
 import './styles.css';
 import './components/CalendarTools.css';
@@ -1471,9 +1472,7 @@ function App() {
           onClick={() =>
             window.scrollTo({
               top: 0,
-              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                ? 'instant'
-                : 'smooth',
+              behavior: prefersReducedMotion() ? 'instant' : 'smooth',
             })
           }
         >
@@ -1497,7 +1496,12 @@ if (!rootElement) throw new Error('Missing #root mount point');
 initInstallCapture();
 registerServiceWorker();
 createRoot(rootElement).render(<App />);
-const collectVitals = () =>
-  import('./web-vitals').then(m => m.startWebVitals(import.meta.env.VITE_WEB_VITALS_ENDPOINT));
-if ('requestIdleCallback' in window) requestIdleCallback(collectVitals, { timeout: 2000 });
-else setTimeout(collectVitals, 1500);
+
+// Keep local performance marks in development. Production builds without
+// a collector can omit the observer and its idle callback entirely.
+const vitalsEndpoint = import.meta.env.VITE_WEB_VITALS_ENDPOINT;
+if (import.meta.env.DEV || vitalsEndpoint) {
+  const collectVitals = () => startWebVitals(vitalsEndpoint);
+  if ('requestIdleCallback' in window) requestIdleCallback(collectVitals, { timeout: 2000 });
+  else setTimeout(collectVitals, 1500);
+}

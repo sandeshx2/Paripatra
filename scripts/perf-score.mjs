@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { collectAllMetrics, METRIC_DEFINITIONS } from './perf-metrics.mjs';
 
 export const REPORT_PATH = fileURLToPath(new URL('../PERF-SCORES.md', import.meta.url));
+export const VITALS_REPORT_PATH = fileURLToPath(new URL('../PERF-SCORES.vitals.md', import.meta.url));
 const BASELINE_COMMENT = /<!-- PERF_BASELINE_JSON\n([\s\S]*?)\nPERF_BASELINE_JSON -->/;
 const HISTORY_LIMIT = 20;
 
@@ -281,13 +282,14 @@ export async function readBaselineState(file) {
 }
 
 export async function runPerfScore({
-  file = REPORT_PATH,
+  file,
   collect = collectAllMetrics,
   envKey = getEnvironmentKey(),
   now = new Date(),
   forceUpdate = false,
 } = {}) {
   const collected = await collect();
+  file ??= collected.assets?.webVitals ? VITALS_REPORT_PATH : REPORT_PATH;
   const currentValues = collected.values;
   assertMetricShape(currentValues, 'Collected');
 

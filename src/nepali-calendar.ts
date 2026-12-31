@@ -1,21 +1,5 @@
-// Adapter over the local nepali-calendar-api package (v1.0.0):
-// BS <-> AD conversion, BS month calendars with holidays, and today in
-// Asia/Kathmandu. Loaded dynamically so the main bundle stays within its
-// gzip budget; Vite emits a content-hashed chunk precached by the service
-// worker for instant offline calendar lookups with no external API calls.
-type NepaliCalendarPackage = typeof import('./calendar-api.ts');
-
-let calendarPackagePromise: Promise<NepaliCalendarPackage> | null = null;
-
-export function loadCalendarPackage(): Promise<NepaliCalendarPackage> {
-  if (!calendarPackagePromise) {
-    calendarPackagePromise = import('./calendar-api.ts').catch((error) => {
-      calendarPackagePromise = null;
-      throw error;
-    });
-  }
-  return calendarPackagePromise;
-}
+import { loadCalendarPackage } from './calendar-loader';
+export { loadCalendarPackage, fetchNepaliToday, loadCalendarToday, type CalendarToday } from './calendar-loader';
 
 export const BS_MONTHS_EN = [
   'Baishakh', 'Jestha', 'Ashadh', 'Shrawan', 'Bhadra', 'Ashwin',
@@ -135,16 +119,19 @@ const AD_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 /** Strict YYYY-MM-DD validation, including a UTC round-trip so overflow
  * dates like 2026-02-31 are rejected instead of rolling over. */
 export function isValidAdDateString(value: unknown): value is string {
-  if (typeof value !== 'string') return false;
+  return parseAdDate(value) !== null;
+}
+
+function parseAdDate(value: unknown): Date | null {
+  if (typeof value !== 'string') return null;
   const match = AD_DATE_RE.exec(value);
-  if (!match) return false;
+  if (!match) return null;
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return (
-    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
-  );
+  const date = new Date(Date.UTC(year, month - 1, day, 12));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+    ? date : null;
 }
 
 /** BS date strings must NOT use the Gregorian round-trip above: BS months
@@ -188,13 +175,18 @@ export function toNepaliDigits(value: string | number): string {
 // calendar formats up to 42 cells per render, and constructing an
 // Intl.DateTimeFormat per cell measured ~40x slower than reusing one
 // (see PERF.md).
+const defaultDate = { day: 'numeric', month: 'short', year: 'numeric' } as const;
+const weekdayDate = { ...defaultDate, weekday: 'long' } as const;
+let defaultFormatter: Intl.DateTimeFormat | undefined;
+let weekdayFormatter: Intl.DateTimeFormat | undefined;
 const adFormatterCache = new Map<string, Intl.DateTimeFormat>();
 
 function adFormatter(options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
-  const key = JSON.stringify(options, Object.keys(options).sort());
+  const utcOptions = { ...options, timeZone: 'UTC' };
+  const key = JSON.stringify(utcOptions, Object.keys(utcOptions).sort());
   let formatter = adFormatterCache.get(key);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat('en', options);
+    formatter = new Intl.DateTimeFormat('en', utcOptions);
     adFormatterCache.set(key, formatter);
   }
   return formatter;
@@ -202,11 +194,15 @@ function adFormatter(options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
 
 export function formatAdDate(
   ad: string,
-  options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' },
+  options: Intl.DateTimeFormatOptions = defaultDate,
 ): string {
   // Defensive: never throw during render on a malformed date.
-  if (!isValidAdDateString(ad)) return ad;
-  return adFormatter({ ...options, timeZone: 'UTC' }).format(new Date(`${ad}T12:00:00Z`));
+  const date = parseAdDate(ad);
+  if (!date) return ad;
+  // Skip serializing options for the two formats used on every grid render.
+  if (options === defaultDate) return (defaultFormatter ??= adFormatter(options)).format(date);
+  if (options === weekdayDate) return (weekdayFormatter ??= adFormatter(options)).format(date);
+  return adFormatter(options).format(date);
 }
 
 export function formatAdMonthRange(startAd?: string, endAd?: string): string {
@@ -219,12 +215,10 @@ export function formatAdMonthRange(startAd?: string, endAd?: string): string {
 /** Relative label vs today ("Today", "Tomorrow", "in 3 days", "2 days ago").
  * Returns '' for malformed dates instead of a wrong offset. */
 export function describeDayOffset(selectedAd: string, todayAd: string): string {
-  if (!isValidAdDateString(selectedAd) || !isValidAdDateString(todayAd)) return '';
-  const parse = (ad: string) => {
-    const [year, month, day] = ad.split('-').map(Number);
-    return Date.UTC(year!, month! - 1, day!);
-  };
-  const days = Math.round((parse(selectedAd) - parse(todayAd)) / 86_400_000);
+  const selected = parseAdDate(selectedAd);
+  const today = parseAdDate(todayAd);
+  if (!selected || !today) return '';
+  const days = (selected.getTime() - today.getTime()) / 86_400_000;
   if (days === 0) return 'Today';
   if (days === 1) return 'Tomorrow';
   if (days === -1) return 'Yesterday';
@@ -243,12 +237,7 @@ export function describeSelectedDayParts(
 ): SelectedDayDescription {
   const [year, month, day] = cell.bs.split('-').map(Number);
   const bsText = `${day} ${BS_MONTHS_EN[(month ?? 1) - 1]} ${year}`;
-  const adText = formatAdDate(cell.ad, {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
+  const adText = formatAdDate(cell.ad, weekdayDate);
   return {
     main: `${bsText} · ${adText}`,
     dayType: dayTypeLabel(cell),
@@ -294,17 +283,6 @@ export function dayTypeLabel(
 ): string {
   if (cell.holidays?.length) return `Holiday: ${cell.holidays.join(', ')}`;
   return cell.isSaturday ? 'Saturday holiday' : 'Working day';
-}
-
-export type CalendarToday = Pick<NepaliToday, 'ad' | 'bs' | 'bsDate' | 'weekdayEn'>;
-
-export async function fetchNepaliToday(): Promise<NepaliToday> {
-  const { todayInNepal } = await loadCalendarPackage();
-  return todayInNepal();
-}
-
-export function loadCalendarToday(): Promise<CalendarToday> {
-  return fetchNepaliToday();
 }
 
 export async function fetchNepaliMonth(year: number, month: number): Promise<NepaliMonthCalendar> {

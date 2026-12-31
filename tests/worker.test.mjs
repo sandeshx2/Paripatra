@@ -33,6 +33,25 @@ test('The Worker API rejects invalid requests and excludes them from indexing', 
   }
 });
 
+test('HTML revalidates on clean routes, their aliases and feed variants only', async () => {
+  for (const page of ['news', 'faq', 'tools', 'map', 'calendar', 'calander', 'reports']) {
+    for (const suffix of ['', '/']) {
+      const url = '/' + page + suffix;
+      const response = await read(url);
+      assert.equal(response.headers.get('Cache-Control'), 'public, max-age=0, must-revalidate', url);
+    }
+  }
+  for (const query of ['feed=ipo', 'feed=loksewa', 'department=Tender']) {
+    const response = await read('/news/?' + query);
+    assert.equal(response.headers.get('Cache-Control'), 'public, max-age=0, must-revalidate');
+    assert.match(response.headers.get('Link'), /llms\.txt/);
+  }
+  assert.equal((await read('/offline.html')).headers.get('Cache-Control'), 'public, max-age=300');
+  for (const path of ['/', '/unknown', '/api/unknown']) {
+    assert.equal((await read(path)).headers.has('Cache-Control'), false, path);
+  }
+});
+
 test('edge feeds isolate query variants, refresh near expiry and retire private results', async t => {
   const entries = new Map();
   const tasks = [];

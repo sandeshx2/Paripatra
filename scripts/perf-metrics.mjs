@@ -249,13 +249,6 @@ export async function collectAssetMetrics(
     throw new Error('No production CSS assets found in dist/assets; run `npm run build` first.');
   }
 
-  const gzipBytes = async (name) =>
-    gzipSync(await readFile(new URL(name, assetDirectory))).byteLength;
-  const summed = async (files) => {
-    const sizes = await Promise.all(files.map(gzipBytes));
-    return sizes.reduce((total, size) => total + size, 0);
-  };
-
   const mainFile = javascriptFiles.find((name) => /^main-[^.]+\.js$/.test(name));
   const feedFrameFile = javascriptFiles.find((name) => /^feedFrame-[^.]+\.js$/.test(name));
   if (!mainFile) {
@@ -265,11 +258,22 @@ export async function collectAssetMetrics(
     throw new Error('Feed frame JavaScript entry not found in dist/assets.');
   }
 
+  // perf:score can run in a different shell from the build. Identify the
+  // bundled observer by its public event, without recording a collector URL.
+  const sizes = new Map();
+  let webVitals = false;
+  await Promise.all([...javascriptFiles, ...cssFiles].map(async (name) => {
+    const bytes = await readFile(new URL(name, assetDirectory));
+    if (name.endsWith('.js') && bytes.includes('paripatra:web-vital')) webVitals = true;
+    sizes.set(name, gzipSync(bytes).byteLength);
+  }));
+  const summed = (files) => files.reduce((total, name) => total + sizes.get(name), 0);
   return {
-    totalJsGzipBytes: await summed(javascriptFiles),
-    mainJsGzipBytes: await gzipBytes(mainFile),
-    feedFrameJsGzipBytes: await gzipBytes(feedFrameFile),
-    totalCssGzipBytes: await summed(cssFiles),
+    webVitals,
+    totalJsGzipBytes: summed(javascriptFiles),
+    mainJsGzipBytes: sizes.get(mainFile),
+    feedFrameJsGzipBytes: sizes.get(feedFrameFile),
+    totalCssGzipBytes: summed(cssFiles),
   };
 }
 

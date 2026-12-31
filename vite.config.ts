@@ -1,4 +1,5 @@
 import { classifyNotice } from './server/news-topics';
+import { minifiedHtml } from './server/minify-html';
 import { renderMap } from './server/map-page';
 import { workerAssets } from './server/worker-assets';
 import { reportFilters } from './src/reports';
@@ -150,10 +151,21 @@ function seoDiscoveryFiles(): Plugin {
         }
         for (const page of SEO_PAGES) {
           if (page.key === 'home' || page.key === 'faq') continue;
+          let html = feedHtml(index.source, page, siteUrl);
+          if (page.key === 'calendar') {
+            // The standalone page always needs all three modules. Start them
+            // while the main script downloads, without preloading them on News.
+            const modules = ['calendar-api', 'NepaliCalendarPanel', 'CalendarTools'];
+            const links = Object.values(bundle)
+              .filter(entry => entry.type === 'chunk' && modules.includes(entry.name))
+              .map(entry => `<link rel="modulepreload" crossorigin href="/${entry.fileName}">`)
+              .join('\n  ');
+            html = html.replace('</head>', `${links}\n  </head>`);
+          }
           this.emitFile({
             type: 'asset',
             fileName: `${page.key}.html`,
-            source: feedHtml(index.source, page, siteUrl),
+            source: html,
           });
         }
       },
@@ -216,7 +228,9 @@ function pwaServiceWorker(): Plugin {
         // Public icons and the manifest have stable URLs even when their bytes change.
         const publicDir = new URL('./public/', import.meta.url);
         for (const name of readdirSync(publicDir).sort()) {
-          if (template.includes(`'/${name}'`)) revision.update(readFileSync(new URL(name, publicDir)));
+          if (!template.includes(`'/${name}'`)) continue;
+          const asset = bundle[name];
+          revision.update(asset?.type === 'asset' ? asset.source : readFileSync(new URL(name, publicDir)));
         }
         const source = render(buildAssets);
         if (source === template) {
@@ -351,13 +365,24 @@ function sharedScrollbars(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), sharedScrollbars(), workerAssets(), publicationFiles(), seoDiscoveryFiles(), pwaServiceWorker(), faqCleanRoute(), notFoundPage(), governmentUpdatesProxy()],
+  plugins: [react(), sharedScrollbars(), workerAssets(), publicationFiles(), seoDiscoveryFiles(), minifiedHtml(), pwaServiceWorker(), faqCleanRoute(), notFoundPage(), governmentUpdatesProxy()],
   server: { proxy: { '/api/price-watcher': 'http://127.0.0.1:4179' } },
   build: {
     target: 'es2020',
+    modulePreload: { polyfill: false },
     minify: 'terser',
-    terserOptions: { ecma: 2020, compress: { passes: 3 } },
+    terserOptions: { ecma: 2020, compress: { passes: 3, reduce_funcs: false } },
     rollupOptions: {
+      output: {
+        // Both the grid and the converter use the date helpers. Keep them
+        // with the grid, without pulling shared React code into that chunk.
+        onlyExplicitManualChunks: true,
+        manualChunks(id) {
+          if (id.endsWith('/src/components/NepaliCalendarPanel.tsx') || id.endsWith('/src/nepali-calendar.ts')) {
+            return 'NepaliCalendarPanel';
+          }
+        },
+      },
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         feedFrame: fileURLToPath(new URL('./feed-frame.html', import.meta.url)),

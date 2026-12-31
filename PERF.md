@@ -205,8 +205,11 @@ npm run perf:score
 
 `npm test` also runs the local performance-score guard. It measures feed
 normalization, cached calendar formatting, and production gzip sizes, then
-writes the baseline and run history to `PERF-SCORES.md` (gitignored). The first
-run saves the baseline; reruns compare against it and fail on asset growth,
+writes the baseline and run history to `PERF-SCORES.md` by default. Builds with
+`VITE_WEB_VITALS_ENDPOINT` use `PERF-SCORES.vitals.md`. Both are gitignored.
+The scorer checks the emitted JavaScript for the observer's public event, so
+`npm run perf:score` can run in a different shell from the build. The first
+run for each configuration saves its baseline. Reruns fail on excessive asset growth,
 a >5x single-metric timing regression, or <80 composite/timing score. Use
 `PERF_UPDATE_BASELINE=1 npm run perf:score` to accept an intentional change.
 Set `PERF_SKIP_REAL=1` to skip only the real-benchmark test on a heavily
@@ -317,3 +320,193 @@ transitions before the mobile fix and zero afterward. The browser tap highlight
 became transparent. At 412 × 915, simulated touch selections across all 77
 districts kept a single corresponding outline. These checks used desktop
 Chromium phone viewports. Device paint and field Web Vitals remain unmeasured.
+
+## Speed audit verified against `cc5d22c` · 2026-12-31
+
+These figures cover the initial port. The [review follow-up](#calendar-and-performance-guard-review)
+below compares that port with the revised build.
+
+I rebuilt `2ba4491`, the proposed patch on that revision, and the current app
+before and after this port. The original JavaScript totals reproduced exactly
+at 122,862 and 122,374 B gzip. Python gzip at level 6 reproduced all nine
+reported HTML pairs. Node's `gzipSync` gives slightly different HTML sizes.
+The comparisons below use Node 26.15.1 on Linux x64, Vite 6.4.3 and
+`gzipSync` with its defaults, matching the repository's budget tests.
+
+### Production build
+
+| Asset | Before (B) | After (B) | Measurement |
+| --- | ---: | ---: | --- |
+| Six raster images | 139,297 | 83,865 | Raw, −39.8% |
+| All files in `public/` | 167,349 | 112,203 | Raw, −33.0% |
+| All JavaScript | 122,485 | 121,789 | Gzip, 1,091 B below the limit |
+| News entry and module preloads | 92,054 | 87,325 | Gzip, −5.1% |
+| Main entry alone | 91,537 | 87,200 | Gzip |
+| Feed frame script | 1,969 | 1,934 | Gzip |
+| All CSS | 8,502 | 8,502 | Gzip |
+
+ImageMagick measured zero pixel differences for each of the four app icons.
+The social card uses 256 colors and the mountain WebP was recompressed.
+Both are lossy and retain their original dimensions. These savings apply to
+the files that use those images. The News page does not download all six.
+
+| HTML | Raw bytes before → after | Gzip bytes before → after |
+| --- | ---: | ---: |
+| News | 14,148 → 12,019 | 4,162 → 3,599 |
+| Reports | 13,575 → 11,446 | 3,982 → 3,415 |
+| Calendar | 13,193 → 11,064 | 3,934 → 3,364 |
+| Map | 106,163 → 99,270 | 22,287 → 21,314 |
+| FAQ | 16,905 → 14,624 | 4,442 → 4,078 |
+| Tools | 12,157 → 10,399 | 3,843 → 3,564 |
+| Feed frame | 6,805 → 4,817 | 2,069 → 1,850 |
+| 404 | 7,354 → 6,153 | 2,757 → 2,558 |
+| Offline | 2,295 → 1,821 | 1,113 → 1,042 |
+
+The build minifies inline scripts, CSS and JSON using HTML parser locations.
+It preserves escaped angle brackets in JSON, trims comments and leaves text
+whitespace intact. The service worker hashes the emitted offline HTML.
+Rewritten pages and direct HTML assets revalidate on each use. The offline
+fallback retains its five-minute TTL. Search still bypasses both shared caches.
+
+### Decisions after testing
+
+- The current app already shares `SEO_VIEWS` and limits calendar package exports.
+  Both stay in place. The date bar stays in the initial render. Hovering or
+  focusing it fetches the 5,179 B gzip month panel. Closing the panel preserves
+  its selection. Installation still precaches the panel for offline use.
+- Native module preloads stay enabled. The build drops the polyfill and disables
+  Terser's `reduce_funcs` option, which increased compressed size in this build.
+- Production omits the Web Vitals observer unless `VITE_WEB_VITALS_ENDPOINT`
+  is set. Development keeps local events and marks. With a test endpoint of
+  `/vitals`, JavaScript totaled 122,594 B gzip, 286 B below the limit.
+- The older patch reloaded once on a missing PDF chunk. A second failure in
+  Chromium left no dialog or alert. A split viewer with an explicit source link
+  on error and CSS in the main stylesheet saved 174 B in the main script but
+  added 503 B overall. It exceeded the JavaScript limit with reporting enabled.
+  The viewer stays in the main entry. Documents still load on demand.
+- The shared font URL and weights are unchanged. The font stylesheet loads
+  asynchronously, with a fallback for readers who disable JavaScript. On News,
+  the existing first-screen font requests start when the CSS is ready.
+
+### Local browser results
+
+Chromium 161, 1280 × 800, same local gzip server, mocked feeds, empty local
+font stylesheet and service workers blocked for timing. Before and after runs
+alternated. Each cold sample used a fresh context. Warm News used a reload
+in that context and transferred zero JavaScript bytes in both builds. Values
+are medians across two batches for News and Tools and one for other routes.
+The JS columns count external script resources, including cache hits.
+
+| Route | Samples per build | FCP (ms) | LCP (ms) | JS requests | JS transfer (B) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| News, cold | 22 | 76 → 68 | 122 → 72 | 5 → 3 | 105,474 → 99,143 |
+| News, warm | 22 | 44 → 38 | 48 → 58 | 5 → 3 | 0 → 0 |
+| Reports | 5 | 64 → 60 | 384 → 384 | 6 → 4 | 109,169 → 102,809 |
+| Tools | 20 | 24 → 30 | 24 → 30 | 3 → 2 | 4,323 → 3,602 |
+| Map | 5 | 64 → 56 | 64 → 56 | 0 → 0 | 0 → 0 |
+| FAQ | 5 | 32 → 32 | 32 → 32 | 0 → 0 | 0 → 0 |
+
+Cold News script time fell from 38.04 to 35.90 ms. Its LCP varied from
+60–156 ms before and 60–140 ms after. Warm News LCP rose 10 ms and Tools
+paint rose 6 ms. The local data does not establish production paint gains.
+Real font transfer, font swap layout shifts, CDN behavior and field Core Web
+Vitals remain unmeasured.
+
+The repository benchmark measured `formatAdDate` at 0.002322 → 0.001148 ms
+per call and `describeSelectedDay` at 0.004376 → 0.002308 ms. The formatter
+reuses the validated UTC date and skips computing cache keys for the two
+common formats. Against the fresh pre-port run, the composite and timing
+scores were 111.6 and 116.9. The existing machine baseline gave 111.8 and
+116.7 and remained unchanged.
+
+The Worker, route and fast preflight checks, full `npm test` and Wrangler
+deployment dry run passed. Separate browser checks covered calendar keyboard
+navigation, missing panel recovery, PDF dialogs, filters, theme preferences,
+delayed font CSS and the no-JavaScript fallback. With the service worker
+installed, the first calendar expansion, standalone converter and district map
+all opened offline.
+
+## Calendar and performance guard review
+
+The initial port prefetched the calendar module, but the first render still
+suspended. The revised bar keeps the resolved module and renders the month
+controls immediately when the date is known. The converter loads only on the
+standalone page. Its HTML preloads the panel, converter and calendar API
+together. Explicitly grouping only the panel and date helpers keeps React in
+the main entry. Grouping their dependencies as well would preload the panel
+on News, so that variant was discarded.
+
+### Calendar visibility
+
+The grid also inherited a 220 ms delay because the animation specified a
+duration twice. Removing the extra time value preserves the 220 ms fade.
+For seven alternating trials per build, Chromium sampled the combined panel
+and grid opacity each frame after a prefetched click. These are medians from
+the click to each threshold. They measure CSS visibility in the local browser.
+
+| Stage | Above 1% opacity | At least 50% | At least 99% |
+| --- | ---: | ---: | ---: |
+| Initial port | 567 ms | 600 ms | 750 ms |
+| Resolved module, original CSS | 283 ms | 317 ms | 467 ms |
+| Resolved module, corrected CSS | 67 ms | 117 ms | 250 ms |
+
+All three screenshots matched pixel for pixel after the fade.
+
+### Interaction and loading checks
+
+A separate run timed DOM insertion with a mutation observer, using seven
+alternating trials per build in the local Chromium setup above. News clicks
+ran 800 ms after navigation. For the prefetched case, the bar received focus
+and the panel download finished before the click. Standalone timings start
+at navigation and include 80 ms of added latency per calendar script.
+
+| Measurement | Initial port | Revised build |
+| --- | ---: | ---: |
+| News, first month control after prefetch | 308 ms | 4 ms |
+| News, first day button after prefetch | 324 ms | 11 ms |
+| News, first day button without prefetch | 324 ms | 24 ms |
+| Standalone, first day button | 167 ms | 142 ms |
+| Standalone, converter form | 452 ms | 113 ms |
+
+Pressing Tab about 145 ms after Enter reached the theme toggle in all five
+original trials. All five revised trials reached Previous month, and Escape
+closed the panel and restored focus. Checks also covered Tab during a stalled
+download, dismissal before resolution, moving focus away, missing chunks,
+reduced motion, both calendar aliases and the installed offline shell.
+
+### Bundle and baseline checks
+
+| Gzip bytes | Initial port | Revised build |
+| --- | ---: | ---: |
+| News entry and module preloads | 87,325 | 87,465 |
+| Month panel | 5,179 | 4,890 |
+| Standalone HTML | 3,364 | 3,420 |
+| All JavaScript, default | 121,789 | 121,628 |
+| All JavaScript with `/vitals` | 122,594 | 122,455 |
+| All CSS | 8,502 | 8,500 |
+
+Both builds retain the 122,880 B JavaScript limit. The larger build has
+425 B left. The extra News entry code handles resolved modules and keyboard
+focus. Reusing the previous-month chevron with a half turn avoids a separate
+icon chunk. Three consecutive test runs (default, `/vitals`, default) preserved
+the other configuration's report byte for byte. Running `npm run perf:score`
+without the environment variable after the configured build selected the
+configured report. Each run passed all 181 tests. The final default run
+scored 113.5 overall and 119.3 for timing against the existing machine
+baseline. The configured run scored 99.3 and 99.0 against its own new
+baseline. The two scores have different reference points.
+
+Applying UTC before generating the formatter cache key reduced five
+constructions to one across five time zone inputs. Over seven alternating
+runs, the median default `formatAdDate` time was 0.001091 → 0.001088 ms/call
+and `describeSelectedDay` was 0.002256 → 0.002262 ms/call. Both differences
+were within normal variation.
+
+In 22 alternating News samples before the grid CSS correction, median cold
+FCP was 68 → 66 ms and LCP was 120 → 122 ms. Warm FCP was 38 → 40 ms and
+LCP was 44 → 52 ms. Seven more samples on the final build gave cold FCP
+60 → 60 ms, cold LCP 128 → 124 ms, warm FCP 36 → 40 ms and warm LCP
+44 → 40 ms. The direction of the LCP difference changed between batches.
+News still requested three scripts. The final build transferred 140 B more
+on a cold load and zero JavaScript bytes on a warm load. These local results
+do not establish a field paint improvement.

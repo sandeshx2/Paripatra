@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { gzipSync } from 'node:zlib';
+import { load } from 'cheerio';
+import { loadEnv, transformWithEsbuild } from 'vite';
+import { minifyHtml } from '../server/minify-html.ts';
 import './register-ts.mjs';
 
 const read = (relative) => readFile(new URL(`../${relative}`, import.meta.url), 'utf8');
@@ -83,6 +86,14 @@ test('calendar AD formatting reuses Intl formatters per options shape', async ()
       year: 'numeric',
     });
     assert.equal(constructorCalls, 2, 'an existing options shape hits the cache');
+    assert.equal(calendar.formatAdDate(ad, { year: 'numeric', month: 'short', day: 'numeric' }), 'Dec 13, 2026');
+    assert.equal(constructorCalls, 2, 'explicit default options reuse the fast path formatter');
+    for (const timeZone of [undefined, 'UTC', 'Asia/Kathmandu', 'Pacific/Kiritimati', 'America/New_York']) {
+      const options = { timeZone, year: 'numeric', month: 'short', day: 'numeric' };
+      assert.equal(calendar.formatAdDate(ad, options), 'Dec 13, 2026');
+      assert.equal(options.timeZone, timeZone, 'the caller retains its original time zone');
+    }
+    assert.equal(constructorCalls, 2, 'ignored time zones reuse the same UTC formatter');
   } finally {
     Intl.DateTimeFormat = originalFormatter;
   }
@@ -248,10 +259,25 @@ test('production bundles meet per-entry gzip budgets and ship no font files', as
 
   const mainFile = javascriptFiles.find((name) => /^main-[^.]+\.js$/.test(name));
   assert.ok(mainFile, 'main JavaScript entry exists');
+  const env = loadEnv('production', process.cwd(), 'VITE_WEB_VITALS_ENDPOINT');
+  const main = await read('dist/assets/' + mainFile);
+  assert.equal(main.includes('paripatra:web-vital'), Boolean(env.VITE_WEB_VITALS_ENDPOINT),
+    'the observer event identifies builds with a configured Web Vitals collector');
   const news = await read('dist/index.html');
   const initial = [...new Set([...news.matchAll(/(?:src|href)="\/assets\/([^"]+\.js)"/g)].map(m => m[1]))];
   assert.ok(initial.includes(mainFile));
   assert.ok(!initial.some(file => /^(ReportsSection|ReportChart)-/.test(file)));
+  const worker = await read('dist/sw.js');
+  const calendar = load(await read('dist/calendar.html'));
+  for (const component of ['NepaliCalendarPanel', 'CalendarTools', 'calendar-api']) {
+    const file = javascriptFiles.find(name => name.startsWith(component + '-'));
+    assert.ok(file, `${component} loads separately`);
+    assert.ok(!initial.includes(file), `News does not preload ${component}`);
+    assert.equal(calendar(`link[rel="modulepreload"][href="/assets/${file}"]`).length, 1,
+      `the standalone calendar preloads ${component} once`);
+    assert.ok(main.includes(file), `${component} can start loading directly from the main entry`);
+    assert.ok(worker.includes('/assets/' + file), `${component} works offline`);
+  }
   const initialSizes = initial.map(name => sizes.get(name));
   assert.ok(initialSizes.reduce((sum, size) => sum + size, 0) < 90 * 1024,
     'News including module preloads stays below 90 KiB gzipped');
@@ -397,9 +423,53 @@ test('reports use stable, separately cacheable JSON outside the shell', async ()
 
 test('standalone and React pages share dropdown scrollbar defaults inline', async () => {
   const css = await read('src/scrollbars.css');
+  const { code } = await transformWithEsbuild(css, 'scrollbars.css', { loader: 'css', minify: true });
   for (const entry of ['index', 'calendar', 'reports', 'map', 'faq', 'tools']) {
     const html = await read(`dist/${entry}.html`);
-    assert.ok(html.includes(css.trim()), entry);
+    assert.ok(html.includes(`<style>${code.trim()}</style>`), entry);
+  }
+});
+
+test('built HTML revalidates and loads the shared fonts without blocking paint', async () => {
+  const headers = await read('dist/_headers');
+  const files = (await readdir('dist')).filter(name => name.endsWith('.html'));
+  for (const name of files) {
+    const rule = headers.split(/^\//m).find(block => block.startsWith(name + '\n'));
+    const policy = name === 'offline.html' ? 'max-age=300' : 'max-age=0, must-revalidate';
+    assert.ok(rule?.includes('  Cache-Control: public, ' + policy + '\n'), name);
+    const html = await read('dist/' + name);
+    assert.doesNotMatch(html, /<!--/, name);
+    const $ = load(html, { scriptingEnabled: false });
+    for (const style of $('style')) assert.doesNotMatch($(style).text(), /\n/, name);
+    if (name === 'offline.html' || name === 'feed-frame.html') continue;
+    const link = $('head link[rel="stylesheet"][href^="https://fonts.googleapis.com/"]');
+    assert.equal(link.length, 1, name);
+    assert.equal(link.attr('media'), 'print', name);
+    assert.match(link.attr('onload'), /this\.media='all'/, name);
+    assert.equal($('noscript link[rel="stylesheet"]').attr('href'), link.attr('href'), name);
+  }
+});
+
+test('inline minification keeps markup, JSON escaping and script boundaries intact', async () => {
+  const json = String.raw`{ "name": "\u003c/script>\u003cb>text" }`;
+  const html = await minifyHtml(`<!-- remove --><pre> a   b </pre>
+    <script type="application/json">${json}</script>
+    <script src="/app.js"></script><script>window.label = "<!--keep-->";</script>`);
+  const $ = load(html);
+  assert.doesNotMatch(html, /remove/);
+  assert.equal($('pre').text(), ' a   b ');
+  assert.equal($('script').length, 3);
+  assert.deepEqual(JSON.parse($('script').first().text()), JSON.parse(json));
+  assert.equal($('script[src]').attr('src'), '/app.js');
+  assert.match($('script').last().text(), /keep/);
+  for (const entry of ['index', 'faq', 'map']) {
+    const page = load(await read('dist/' + entry + '.html'));
+    const data = page('script[type="application/ld+json"], script[type="application/json"]').text();
+    assert.doesNotMatch(data, /\n/, entry);
+    const payload = JSON.parse(data);
+    if (entry === 'map') assert.equal(payload.districts.length, 77);
+    if (entry === 'faq') assert.equal(payload.mainEntity.length, page('.faq-item').length);
+    if (entry === 'index') assert.equal(payload['@graph'].length, 4);
   }
 });
 

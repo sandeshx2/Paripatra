@@ -1,5 +1,6 @@
 import { cachedFeed } from './edge-cache.js';
 import config from './routes.json' with { type: 'json' };
+import { htmlAssets } from './worker-assets.ts';
 import updates from '../api/updates.ts';
 import loksewa from '../api/loksewa.ts';
 import search from '../api/search.ts';
@@ -42,6 +43,7 @@ async function handle(request, env, ctx) {
     result = await env.ASSETS.fetch(new Request(url, request));
   }
   const response = new Response(result.body, result);
+  if (htmlAssets.has(url.pathname)) response.headers.set('Cache-Control', config.htmlCacheControl);
   if (path === '/api/search') {
     // Searches may be saved by the reader's offline worker, never by a shared cache.
     response.headers.set('Cloudflare-CDN-Cache-Control', 'no-store');

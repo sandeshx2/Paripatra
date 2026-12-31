@@ -1137,7 +1137,7 @@ html:has(.calendar-page) {
 }
 
 .nepali-cal-grid {
-  animation: fadeIn 220ms var(--ease-enter) backwards;
+  animation: fadeIn var(--ease-enter) backwards;
 }
 
 .nepali-cal-table.is-loading {

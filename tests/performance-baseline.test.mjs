@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
-import { METRIC_DEFINITIONS } from '../scripts/perf-metrics.mjs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { collectAssetMetrics, METRIC_DEFINITIONS } from '../scripts/perf-metrics.mjs';
 import {
   LIMITS,
   REPORT_PATH,
+  VITALS_REPORT_PATH,
   evaluatePerformance,
   readBaselineState,
   renderMarkdown,
@@ -25,6 +26,23 @@ function makeMetrics(overrides = {}) {
   }
   return { ...metrics, ...overrides };
 }
+
+test('the Web Vitals profile follows the JavaScript being scored across rebuilds', async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'paripatra-assets-'));
+  const dist = pathToFileURL(directory + path.sep);
+  try {
+    await mkdir(new URL('assets/', dist));
+    await writeFile(new URL('assets/feedFrame-test.js', dist), 'frame()');
+    await writeFile(new URL('assets/main-test.css', dist), 'body{}');
+    for (const enabled of [false, true, false]) {
+      const script = enabled ? 'dispatchEvent(new CustomEvent("paripatra:web-vital"))' : 'render()';
+      await writeFile(new URL('assets/main-test.js', dist), script);
+      assert.equal((await collectAssetMetrics(dist)).webVitals, enabled);
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
 
 test('evaluator computes geometric-mean scores and flags real regressions', () => {
   const baseline = makeMetrics();
@@ -440,31 +458,31 @@ test(
   { skip: process.env.PERF_SKIP_REAL === '1' ? 'PERF_SKIP_REAL=1' : false },
   async () => {
     const gitignore = await readFile(new URL('../.gitignore', import.meta.url), 'utf8');
-    assert.match(gitignore, /^PERF-SCORES\.md$/m, 'performance baseline report is gitignored');
+    for (const file of [REPORT_PATH, VITALS_REPORT_PATH]) {
+      const name = path.basename(file);
+      assert.ok(gitignore.split(/\r?\n/).includes(name), `${name} is gitignored`);
+      if (existsSync(path.join(projectRoot, '.git'))) {
+        execFileSync('git', ['check-ignore', '--quiet', name], { cwd: projectRoot });
+      }
+    }
 
     const result = await runPerfScore();
-    assert.equal(result.file, REPORT_PATH);
+    const { webVitals } = await collectAssetMetrics();
+    assert.equal(result.file, webVitals ? VITALS_REPORT_PATH : REPORT_PATH);
+    assert.notEqual(REPORT_PATH, VITALS_REPORT_PATH);
     assert.equal(
       result.status,
       'PASS',
-      `current build regressed against PERF-SCORES.md:\n${result.failures.join('\n')}`,
+      `current build regressed against ${path.basename(result.file)}:\n${result.failures.join('\n')}`,
     );
     assert.ok(result.score >= LIMITS.minCompositeScore);
     assert.ok(result.timingScore >= LIMITS.minTimingScore);
 
-    const markdown = await readFile(REPORT_PATH, 'utf8');
+    const markdown = await readFile(result.file, 'utf8');
     assert.match(markdown, /^# Performance score report/m);
     assert.match(markdown, /Current composite score/);
     for (const definition of Object.values(METRIC_DEFINITIONS)) {
       assert.ok(markdown.includes(definition.label), `report includes ${definition.label}`);
-    }
-
-    if (existsSync(path.join(projectRoot, '.git'))) {
-      const ignored = execFileSync('git', ['check-ignore', '-v', 'PERF-SCORES.md'], {
-        cwd: projectRoot,
-        encoding: 'utf8',
-      });
-      assert.match(ignored, /\.gitignore:\d+:PERF-SCORES\.md/);
     }
   },
 );
