@@ -1,6 +1,36 @@
 {
   "home": [
     {
+      "title": "वातावरण सम्बन्धी लेख रचना उपलब्ध गराउने सम्बन्धी सूचना",
+      "date": "2027-01-01",
+      "publisher": "Ministry of Agriculture, Forests and Environment",
+      "url": "https://nepal.gov.np/updates/6b79f79d-d185-4b60-a611-2e63e13a6971"
+    },
+    {
+      "title": "देशभरबाट २७ लाख २० हजारभन्दा बढी किसान सूचीकरण",
+      "date": "2027-01-01",
+      "publisher": "Ministry of Agriculture, Forests and Environment",
+      "url": "https://nepal.gov.np/updates/24aa0968-e015-43c9-bcf1-f35eca665793"
+    },
+    {
+      "title": "गृहमन्त्रीको अध्यक्षतामा विपद् जोखिम न्यूनीकरण कार्यकारी समितिको ३९औँ बैठक: प्रभावितलाई थप ५ लाखसम्म सहयोग उपलब्ध गराइने",
+      "date": "2027-01-01",
+      "publisher": "Office of the Prime Minister and Council of Ministers",
+      "url": "https://nepal.gov.np/updates/c0c54f4f-3f2b-4f8f-8eef-24779a7df97d"
+    },
+    {
+      "title": "सम्भावित शीतलहरबाट जोगाउन बाराका विपन्न बस्तीमा न्यानो कम्बल वितरण",
+      "date": "2027-01-01",
+      "publisher": "Office of the Prime Minister and Council of Ministers",
+      "url": "https://nepal.gov.np/updates/fdfbb8d4-79fb-47ba-91dc-edf44ec42dfe"
+    },
+    {
+      "title": "प्रेश विज्ञप्ति (२०८३ पौष १६)",
+      "date": "2026-12-31",
+      "publisher": "Ministry of Industry, Commerce and Supplies",
+      "url": "https://nepal.gov.np/updates/cb956df3-8d5c-4557-8227-bb2834773555"
+    },
+    {
       "title": "विपद् प्रभावितका लागि ५० करोडको स्वास्थ्य आपत्कालीन कोष स्थापना गर्न गृहमन्त्रीको निर्देशन",
       "date": "2026-12-31",
       "publisher": "Office of the Prime Minister and Council of Ministers",
@@ -29,36 +59,6 @@
       "date": "2026-12-31",
       "publisher": "Office of the Prime Minister and Council of Ministers",
       "url": "https://nepal.gov.np/updates/c2bca828-8fbf-4001-9374-4be0be2d1798"
-    },
-    {
-      "title": "नेपाल राजपत्रमा किसान कार्डको ढाँचा प्रकाशित, वितरणको तयारीमा कृषि मन्त्री चौधरी",
-      "date": "2026-12-31",
-      "publisher": "Ministry of Agriculture, Forests and Environment",
-      "url": "https://nepal.gov.np/updates/c6529b91-baf4-453f-89cc-3087f088e93b"
-    },
-    {
-      "title": "वीरगञ्ज बाल सुधार गृहको अवस्था सुधार्न मन्त्रालयको चासो, शिक्षा र स्वास्थ्य सुविधामा विशेष जोड",
-      "date": "2026-12-31",
-      "publisher": "Office of the Prime Minister and Council of Ministers",
-      "url": "https://nepal.gov.np/updates/4a00b9c8-b729-42a6-b80f-39316df3e7d9"
-    },
-    {
-      "title": "त्रिविमा चाइना एग्रिकल्चरल युनिभर्सिटीको ‘कन्ट्री एन्ड रिजनल स्टडिज हब’ स्थापना",
-      "date": "2026-12-31",
-      "publisher": "Office of the Prime Minister and Council of Ministers",
-      "url": "https://nepal.gov.np/updates/18ed4d01-8b34-4f3e-bcf4-cced15a927fa"
-    },
-    {
-      "title": "प्रधानमन्त्रीको अध्यक्षतामा विपद् जोखिम न्यूनीकरण तथा व्यवस्थापन राष्ट्रिय परिषद्को २२औँ बैठक बस्दै",
-      "date": "2026-12-31",
-      "publisher": "Office of the Prime Minister and Council of Ministers",
-      "url": "https://nepal.gov.np/updates/6c54c2ec-5d79-4bb1-97d4-576d0b0ab482"
-    },
-    {
-      "title": "विधिको शासन र राष्ट्रिय एकता कायम गर्न सरकार प्रतिबद्ध छ : गृहमन्त्री गुरुङ",
-      "date": "2026-12-31",
-      "publisher": "Office of the Prime Minister and Council of Ministers",
-      "url": "https://nepal.gov.np/updates/136eb660-7439-4778-a781-eb2709d29012"
     }
   ],
   "tender": [
@@ -125,16 +125,28 @@
   ],
   "loksewa": [
     {
-      "title": "Exam Center: Armed Police Constable (01(083/84)), APF Nepal, No. 2 Chhinnamasta Brigade, Mahottari [PSC Jaleshwor Office]",
-      "date": "2026-12-31",
+      "title": "APF jawan exam center",
+      "date": "2027-01-01",
       "publisher": "Public Service Commission",
-      "url": "https://psc.gov.np/site_uploads/files/apf-prahar-1046402000.pdf"
+      "url": "https://psc.gov.np/site_uploads/files/-1562798753.pdf"
+    },
+    {
+      "title": "बुलेटिन बर्ष ४४, अङ्क-२२ (२०८३/९।१५)",
+      "date": "2027-01-01",
+      "publisher": "Public Service Commission",
+      "url": "https://psc.gov.np/site_uploads/files/2083-9-15--2018576227.pdf"
     },
     {
       "title": "Exam Center: Armed Police Constable (01(083/84)), APF Nepal, No. 2 Chhinnamasta Brigade, Mahottari [PSC Jaleshwor Office]",
       "date": "2026-12-31",
       "publisher": "Public Service Commission",
       "url": "https://psc.gov.np/site_uploads/files/apf-prahar-1697212679.pdf"
+    },
+    {
+      "title": "Exam Center: Armed Police Constable (01(083/84)), APF Nepal, No. 2 Chhinnamasta Brigade, Mahottari [PSC Jaleshwor Office]",
+      "date": "2026-12-31",
+      "publisher": "Public Service Commission",
+      "url": "https://psc.gov.np/site_uploads/files/apf-prahar-1046402000.pdf"
     },
     {
       "title": "Exam Center: Armed Police Constable (01(083/84)), APF Nepal, No. 2 Chhinnamasta Brigade, Mahottari [PSC Jaleshwor Office]",
@@ -171,18 +183,6 @@
       "date": "2026-12-31",
       "publisher": "Public Service Commission",
       "url": "https://psc.gov.np/site_uploads/files/-E0-A5-AA-E0-A5-A8--E0-A5-A6-436050427.pdf"
-    },
-    {
-      "title": "प्राविधिक शिक्षा तथा व्यावसायिक तालीम परिषद्को  विज्ञापन नम्बर २७/०८२-०८३ (आ.प्र.) र ५३-५७/०८२-०८३(खुला तथा समावेशी), प्राविधिक तथा प्रशिक्षण सेवा, अधिकृत तृतीय श्रेणी, प्राविधिक अधिकृत पदको लिखित परीक्षाको नतिजा प्रकाशन सम्बन्धी सूचना",
-      "date": "2026-12-31",
-      "publisher": "Public Service Commission",
-      "url": "https://psc.gov.np/site_uploads/files/27-2C-53-57m-1072887335.pdf"
-    },
-    {
-      "title": "APF_Jawan_Pokhara_Exam_Center_Adv.no 01(083/84)",
-      "date": "2026-12-31",
-      "publisher": "Public Service Commission",
-      "url": "https://psc.gov.np/site_uploads/files/apf--E0-A4-9C-E0-A4-B5-82130127.pdf"
     }
   ]
 }
