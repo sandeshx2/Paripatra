@@ -1,6 +1,12 @@
 {
   "home": [
     {
+      "title": "सिँचाइलाई उत्पादनसँग जोड्दै ऊर्जा मन्त्रालय, चैते धानबाट १३ अर्बको आयात प्रतिस्थापनको लक्ष्य",
+      "date": "2027-01-02",
+      "publisher": "Office of the Prime Minister and Council of Ministers",
+      "url": "https://nepal.gov.np/updates/dbdec002-2700-46b7-8d08-a43865c7f92f"
+    },
+    {
       "title": "तपाईंको स्थानीय तहले स्वास्थ्यका लागि कति बजेट पायो?",
       "date": "2027-01-01",
       "publisher": "Ministry of Health and Food Safety",
@@ -53,12 +59,6 @@
       "date": "2027-01-01",
       "publisher": "Ministry of Agriculture, Forests and Environment",
       "url": "https://nepal.gov.np/updates/24aa0968-e015-43c9-bcf1-f35eca665793"
-    },
-    {
-      "title": "गृहमन्त्रीको अध्यक्षतामा विपद् जोखिम न्यूनीकरण कार्यकारी समितिको ३९औँ बैठक: प्रभावितलाई थप ५ लाखसम्म सहयोग उपलब्ध गराइने",
-      "date": "2027-01-01",
-      "publisher": "Office of the Prime Minister and Council of Ministers",
-      "url": "https://nepal.gov.np/updates/c0c54f4f-3f2b-4f8f-8eef-24779a7df97d"
     }
   ],
   "tender": [
@@ -125,6 +125,48 @@
   ],
   "loksewa": [
     {
+      "title": "नेपाल बैंक लिमिटेडको विज्ञापन नम्बर १९/२०८२-८३ (खुला), तह ९, साधारण सेवा, वरिष्ठ प्रबन्धक पदको लिखित परीक्षाको नतिजा प्रकाशन सम्बन्धी सूचना",
+      "date": "2027-01-02",
+      "publisher": "Public Service Commission",
+      "url": "https://psc.gov.np/site_uploads/files/-E0-A5-A7-E0-A5-AF--E0-A5-A8-1239163647.pdf"
+    },
+    {
+      "title": "नेपाल बैंक लिमिटेडको विज्ञापन नम्बर ११/२०८२-८३ (आ.प्र.), तह ९, साधारण सेवा,  वरिष्ठ प्रबन्धक पदको लिखित परीक्षाको नतिजा प्रकाशन सम्बन्धी सूचना",
+      "date": "2027-01-02",
+      "publisher": "Public Service Commission",
+      "url": "https://psc.gov.np/site_uploads/files/-E0-A5-A7-E0-A5-A7--E0-A5-A8-826004889.pdf"
+    },
+    {
+      "title": "नेपाल बैंक लिमिटेडको विज्ञापन नम्बर १०/२०८२-८३ (आ.प्र.), तह १०, साधारण सेवा,  मुख्य प्रबन्धक पदको लिखित परीक्षाको नतिजा प्रकाशन सम्बन्धी सूचना",
+      "date": "2027-01-02",
+      "publisher": "Public Service Commission",
+      "url": "https://psc.gov.np/site_uploads/files/-E0-A5-A7-E0-A5-A6--E0-A5-A8-1679792891.pdf"
+    },
+    {
+      "title": "लोक सेवा आयोग, दिपायल कार्यालयको वि. नं. १५७०१-१५७०४/०८२-८३ (खुला/समावेशी) नेपाल प्रशासन सेवा, राजस्व समूह, रा.प.अनं.प्रथम श्रेणी (अप्राविधिक), ना.सु.वा सो सरह पदको उम्मेदवार सिफारिस सम्बन्धी सूचना ।",
+      "date": "2027-01-02",
+      "publisher": "Public Service Commission",
+      "url": "https://psc.gov.np/site_uploads/others/-177821032.pdf"
+    },
+    {
+      "title": "लोक सेवा आयोग, दिपायल कार्यालयको वि. नं. १५७०१-१५७०२/०८२-८३ (खुला/समावेशी) नेपाल प्रशासन सेवा, लेखा समूह, रा.प.अनं.प्रथम श्रेणी (अप्राविधिक) लेखापाल पदको उम्मेदवार सिफारिस सम्बन्धी सूचना ।",
+      "date": "2027-01-02",
+      "publisher": "Public Service Commission",
+      "url": "https://psc.gov.np/site_uploads/others/-100371860.pdf"
+    },
+    {
+      "title": "लोक सेवा आयोग, दिपायल कार्यालयको वि. नं. १५७०१-१५७०४/०८२-८३ (खुला/समावेशी) नेपाल प्रशासन सेवा, सामान्य प्रशासन समूह, रा.प.अनं.प्रथम श्रेणी (अप्राविधिक), ना.सु.वा सो सरह पदको उम्मेदवार सिफारिस सम्बन्धी सूचना ।",
+      "date": "2027-01-02",
+      "publisher": "Public Service Commission",
+      "url": "https://psc.gov.np/site_uploads/others/-99919260.pdf"
+    },
+    {
+      "title": "लोक सेवा आयोग, दिपायल कार्यालयको वि. नं. १५७०१/०८२-८३ (खुला) नेपाल न्याय सेवा, न्याय/सरकारी वकील समूह, रा.प.अनं.प्रथम श्रेणी (अप्राविधिक), ना.सु.वा सो सरह पदको उम्मेदवार सिफारिस सम्बन्धी सूचना ।",
+      "date": "2027-01-02",
+      "publisher": "Public Service Commission",
+      "url": "https://psc.gov.np/site_uploads/others/-1575112214.pdf"
+    },
+    {
       "title": "लोक सेवा आयोग, सुर्खेत कार्यालयको वि.नं.१४७५१/०८२-८३ (खुला), नेपाल प्रशासन सेवा, राजस्‍व समूह, रा.प.अनं. प्रथम श्रेणी, नायब सुब्बा वा सो सरह पदको उम्मेदवार सिफारिस सम्बन्धी सूचना ।",
       "date": "2027-01-01",
       "publisher": "Public Service Commission",
@@ -141,48 +183,6 @@
       "date": "2027-01-01",
       "publisher": "Public Service Commission",
       "url": "https://psc.gov.np/site_uploads/others/-E0-A4-B8-E0-A4-BE.-E0-A4-AA-2031572072.pdf"
-    },
-    {
-      "title": "लोक सेवा आयोग, सुर्खेत कार्यालयको वि.नं.१४७५१/०८२-८३ (खुला) र १४७५२/०८२-८३ (महिला) नेपाल न्याय सेवा, न्याय समूह, रा.प.अनं. प्रथम श्रेणी, नायब सुब्बा वा सो सरह पदको उम्मेदवार सिफारिस एवं एकमुष्‍ट योग्यताक्रम सम्बन्धी सूचना ।",
-      "date": "2027-01-01",
-      "publisher": "Public Service Commission",
-      "url": "https://psc.gov.np/site_uploads/others/-962966647.pdf"
-    },
-    {
-      "title": "नेपाल प्रहरीको विज्ञापन नं. ३६/०८२-८३ (खुला तथा समावेशी), नेपाल प्रहरी सेवा, प्राविधिक प्रहरी समूह, इन्जिनियरिङ्ग, मेकानिकल  इन्जिनियरिङ्ग तथा सवारी उपसमूह, प्राविधिक प्रहरी जवान पदको लिखित परीक्षाको नतिजा",
-      "date": "2027-01-01",
-      "publisher": "Public Service Commission",
-      "url": "https://psc.gov.np/site_uploads/files/3-36-082-8-570743108.pdf"
-    },
-    {
-      "title": "नेपाल प्रहरीको विज्ञापन नं. ३६/०८२-८३ (खुला तथा समावेशी), नेपाल प्रहरी सेवा, प्राविधिक प्रहरी समूह, इन्जिनियरिङ्ग, मेकानिकल  इन्जिनियरिङ्ग तथा सवारी उपसमूह, प्राविधिक प्रहरी जवान पदको लिखित परीक्षाको नतिजा",
-      "date": "2027-01-01",
-      "publisher": "Public Service Commission",
-      "url": "https://psc.gov.np/site_uploads/files/3-36-082-8-1578133933.pdf"
-    },
-    {
-      "title": "नेपाल प्रहरीको विज्ञापन नं. ३५/०८२-८३ (खुला तथा समावेशी), नेपाल प्रहरी सेवा, प्राविधिक प्रहरी समूह, इन्जिनियरिङ्ग, आवास तथा भौतिक इन्जिनियरिङ्ग उपसमूह, प्राविधिक प्रहरी जवान पदको लिखित परीक्षाको नतिजा",
-      "date": "2027-01-01",
-      "publisher": "Public Service Commission",
-      "url": "https://psc.gov.np/site_uploads/files/2-35-082-8-1585168465.pdf"
-    },
-    {
-      "title": "सशस्त्र प्रहरी बल नेपालको साधारण/कानून/लेखा उपसमूहका सशस्त्र प्रहरी निरीक्षक र सशस्त्र प्रहरी सहायक निरीक्षक पदको नयाँ भर्ना सम्बन्धी सूचना (मितिः २०८३।०९।१७)",
-      "date": "2027-01-01",
-      "publisher": "Public Service Commission",
-      "url": "https://psc.gov.np/site_uploads/files/adv-083.09-46062284.pdf"
-    },
-    {
-      "title": "निजामती सेवा पत्रिकाका लागि लेख उपलब्ध गराउने सम्बन्धी सूचना",
-      "date": "2027-01-01",
-      "publisher": "Public Service Commission",
-      "url": "https://psc.gov.np/site_uploads/files/nijamati-s-1964190186.pdf"
-    },
-    {
-      "title": "APF jawan exam center",
-      "date": "2027-01-01",
-      "publisher": "Public Service Commission",
-      "url": "https://psc.gov.np/site_uploads/files/-1562798753.pdf"
     }
   ]
 }
