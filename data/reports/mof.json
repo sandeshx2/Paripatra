@@ -20,22 +20,22 @@
     "publisher": "Ministry of Finance"
   },
   {
-    "id": "mof-adcd249e58c69a4b",
-    "source": "mof",
-    "title": "प्रेस विज्ञप्ति: नेपाल सरकार र स्वीस सरकार बिच अनुदान सम्झौता सम्पन्न",
-    "category": "प्रकाशन",
-    "url": "https://mof.gov.np/content/1850/nepal-swiss-government/",
-    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Press%20Release%20Dec%2015_h4b4hg7.pdf",
-    "date": "2026-12-15",
-    "publisher": "Ministry of Finance"
-  },
-  {
     "id": "mof-ead35f0f63730af0",
     "source": "mof",
     "title": "अर्थ बुलेटिन, भदौ अंक (२०८३)",
     "category": "अर्थ बुलेटिन",
     "url": "https://mof.gov.np/content/1851/earth-bulletin--august-issue--2083-/",
     "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/bhadau_bulletin_2083_hnrg54j.pdf",
+    "date": "2026-12-16",
+    "publisher": "Ministry of Finance"
+  },
+  {
+    "id": "mof-adcd249e58c69a4b",
+    "source": "mof",
+    "title": "प्रेस विज्ञप्ति: नेपाल सरकार र स्वीस सरकार बिच अनुदान सम्झौता सम्पन्न",
+    "category": "प्रकाशन",
+    "url": "https://mof.gov.np/content/1850/nepal-swiss-government/",
+    "fileUrl": "https://giwmscdnone.gov.np/media/pdf_upload/Press%20Release%20Dec%2015_h4b4hg7.pdf",
     "date": "2026-12-15",
     "publisher": "Ministry of Finance"
   },
