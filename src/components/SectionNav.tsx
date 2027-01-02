@@ -9,7 +9,7 @@ const primary = [
 
 // Secondary destinations can grow without changing the width of the primary row.
 const more = [
-  ['map', 'District map', 'M2 6l6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15m8-12v15'],
+  ['map', 'Nepal map', 'M2 6l6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15m8-12v15'],
   ['calander', 'Nepali calendar', 'M3 5h18v16H3zM3 10h18M8 3v4m8-4v4M8 14h2m4 3h2'],
   ['tools', 'Converters', 'M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4'],
   ['faq', 'FAQ', 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3h.01'],

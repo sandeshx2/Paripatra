@@ -423,7 +423,12 @@ test('map and tools keep their own HTML, page metadata and discovery links', asy
     assert.equal($('#root').length, 0);
     assert.equal($('meta[property="og:title"]').attr('content'), page.title);
     assert.equal($('meta[property="og:url"]').attr('content'), $('link[rel="canonical"]').attr('href'));
-    assert.equal($('footer a[href="/faq"]').length, 1);
+    assert.equal($('a[href="/faq"]').length >= 1, true);
+    if (key === 'map') {
+      assert.equal($('footer a[href="/faq"]').length, 1);
+    } else {
+      assert.equal($('footer').length, 0);
+    }
     assert.ok($('link[rel="canonical"]').attr('href').endsWith(page.path));
   }
 });

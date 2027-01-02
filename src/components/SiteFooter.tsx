@@ -19,7 +19,7 @@ export function SiteFooter({ section }: { section: AppSection }) {
         <a href="/reports">Government reports</a>
         <a href="/statistics">Statistics</a>
         <a href="/calander">Nepali calendar</a>
-        <a href="/map">Nepal district map</a>
+        <a href="/map">Nepal map</a>
         <a href="/tools">Number and land converters</a>
       </nav>
       <nav aria-label="Original publishers" key={section}>

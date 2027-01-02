@@ -19,7 +19,7 @@ export function Population({ provinces }: Pick<StatisticsPage, 'provinces'>) {
       ))}
       <div className="story-brief-footer">
         <a className="story-action-link" href="https://censusresults.nsonepal.gov.np/">National Statistics Office</a>
-        <a className="story-action-link" href="/map">Explore district map</a>
+        <a className="story-action-link" href="/map">Explore Nepal map</a>
       </div>
     </figure>
   );

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react';
-import { ChevronLeft, LoaderCircle } from 'lucide-react';
+import { ChevronDown, LoaderCircle } from 'lucide-react';
 import {
   BS_MONTHS_EN,
   BS_MONTHS_NE,
@@ -343,7 +343,7 @@ export default function NepaliCalendarPanel({
                   disabled={!isNavigableBsMonth(shiftBsMonth(view, -1), currentBsMonth)}
                   onClick={() => shiftView(-1)}
                 >
-                  <ChevronLeft className="ui-icon" aria-hidden="true" />
+                  <ChevronDown className="ui-icon" style={{ transform: 'rotate(90deg)' }} aria-hidden="true" />
                 </button>
                 {adMonthRange && (
                   <span className="nepali-cal-ad-months" lang="en" title={adMonthTitle}>
@@ -375,7 +375,7 @@ export default function NepaliCalendarPanel({
                 disabled={!isNavigableBsMonth(shiftBsMonth(view, 1), currentBsMonth)}
                 onClick={() => shiftView(1)}
               >
-                <ChevronLeft className="ui-icon" style={{ transform: 'rotate(180deg)' }} aria-hidden="true" />
+                <ChevronDown className="ui-icon" style={{ transform: 'rotate(-90deg)' }} aria-hidden="true" />
               </button>
             </div>
 

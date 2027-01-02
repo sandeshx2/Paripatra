@@ -197,6 +197,7 @@ summary {
 .folio-brand {
   display: inline-flex;
   align-items: center;
+  justify-self: start;
   gap: var(--gutter-sm);
   text-decoration: none;
   color: inherit;
@@ -686,37 +687,10 @@ a.story-action-link:hover {
   box-shadow: 0 3px 10px rgb(0 0 0 / 12%), 0 16px 40px rgb(0 0 0 / 24%);
 }
 
-html:has(.calendar-page) {
-  scrollbar-gutter: auto;
-}
-
-.calendar-page {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--gutter-md);
-  min-height: 100svh;
-  padding: var(--gutter-md);
-}
-
-.calendar-page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: min(100%, 30rem);
-}
-
-.calendar-back-link {
-  height: 36px;
-  padding: 0 14px;
-  font-size: 14px;
-  gap: 4px;
-  text-decoration: none;
-}
-
 .calendar-page main,
 .calendar-page .folio-footer {
   width: min(100%, 30rem);
+  margin-inline: auto;
 }
 
 .calendar-page .nepali-calendar {
@@ -728,14 +702,9 @@ html:has(.calendar-page) {
 }
 
 @media (min-width: 820px) {
-  .calendar-page {
-    padding-top: clamp(var(--gutter-md), 8vh, 72px);
-  }
-
-  .calendar-page-header,
   .calendar-page main,
   .calendar-page .folio-footer {
-    width: min(100%, 56rem);
+    width: 100%;
   }
 
   .calendar-page .nepali-calendar {

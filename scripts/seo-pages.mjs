@@ -115,7 +115,7 @@ export const SEO_PAGES = [
     path: '/map',
     priority: '0.7',
     changefreq: 'monthly',
-    title: 'Nepal district map | Paripatra',
+    title: 'Nepal map | Paripatra',
     description: 'Explore Nepal’s 77 districts by province, census population and 2026 parliamentary seats.',
   },
   {

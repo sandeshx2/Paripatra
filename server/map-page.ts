@@ -45,22 +45,42 @@ export function renderMap(html: string) {
   });
   const number = new Intl.NumberFormat('en-US');
   const byName = new Map(districts.map(row => [row.name, row]));
+  const maxPopulation = Math.max(...districts.map(row => row.population));
+  const minPopulation = Math.min(...districts.map(row => row.population));
+  const flagDefs = [
+    { key: 'high', label: 'Most populated', rows: districts.filter(row => row.population === maxPopulation) },
+    { key: 'low', label: 'Least populated', rows: districts.filter(row => row.population === minPopulation) },
+  ];
+  const flagsByDistrict = new Map<string, Array<{ key: string; label: string }>>();
+  for (const { key, label, rows } of flagDefs) {
+    for (const row of rows) {
+      const list = flagsByDistrict.get(row.name) ?? [];
+      list.push({ key, label });
+      flagsByDistrict.set(row.name, list);
+    }
+  }
   const outlines = paths.map(({ name, path }) => {
     const district = byName.get(name);
     if (!district) throw new Error(`Missing census record for ${name}`);
     return `<path data-district="${escapeHtml(name)}" fill="${colors[district.province]}" d="${escapeHtml(path)}"/>`;
   });
-  const panels = districts.map(({ name, province, region, population, seats, local }) => `
+  const panels = districts.map(({ name, province, region, population, seats, local }) => {
+    const flags = flagsByDistrict.get(name) ?? [];
+    const flagHtml = flags.length
+      ? `<div class="flags">${flags.map(({ key, label }) => `<span class="flag flag-${key}">${escapeHtml(label)}</span>`).join('')}</div>`
+      : '';
+    return `
     <section data-name="${escapeHtml(name)}" hidden>
       <div class="province">${swatch(province)} · ${region}</div>
-      <h2>${escapeHtml(name)}</h2>
+      <h2>${escapeHtml(name)}</h2>${flagHtml}
       <p>Population · 2021 census</p>
       <strong>${number.format(population)}</strong>
       <h3>Federal seats won · 2026</h3>
       <ul class="seats">${results(seats)}</ul>
       <h3>Mayors and chairs elected · 2022</h3>
       <ul>${results(local)}</ul>
-    </section>`);
+    </section>`;
+  });
   const payload = JSON.stringify({ colors, districts }).replaceAll('<', '\\u003c');
   return html
     .replace('<!--provinces-->', () => Object.keys(colors).map(name => option(name)).join(''))

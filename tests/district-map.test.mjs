@@ -63,7 +63,7 @@ function mapControls(restored = {}) {
     remove() { district.options = district.options.filter(option => option !== this); },
   }));
   district.replaceChildren = function (...options) { this.options = options; this.value = options[0].value; };
-  const back = control(), reset = control(), summary = control();
+  const reset = control(), summary = control();
   summary.querySelector = selector => {
     if (selector === '.summary') return summary;
     if (selector === '.reset-btn' && summary.innerHTML.includes('reset-btn')) return reset;
@@ -108,7 +108,7 @@ function mapControls(restored = {}) {
   const elements = {
     '#download': download, '#csv-confirm': csvPrompt, '#csv-description': csvDescription,
     '#confirm-download': confirmDownload, '#district': district, '#province': province, '#region': region, 'main svg': svg, aside,
-    '#summary': summary, '.aside-back': back, '#map-data': { textContent: $('#map-data').text() },
+    '#summary': summary, '#map-data': { textContent: $('#map-data').text() },
   };
   const legend = $('#legend button').toArray().map(el => Object.assign(control(), {
     value: el.attribs.value, setAttribute(key, value) { this[key] = value; },
@@ -131,7 +131,7 @@ function mapControls(restored = {}) {
   window.dispatchEvent(new Event('pageshow'));
   return {
     csv: context.districtCsv, download, csvPrompt, csvDescription, confirmDownload,
-    saved, createdUrls, legend, province, region, district, panels, shapes, summary, outline, back, reset, svg,
+    saved, createdUrls, legend, province, region, district, panels, shapes, summary, outline, reset, svg,
   };
 }
 
@@ -184,7 +184,7 @@ test('all province and region combinations agree across map, picker and combined
 });
 
 test('filtered districts cannot be activated and summary and reset controls restore focus', () => {
-  const { province, region, district, shapes, summary, outline, back, reset, svg } = mapControls();
+  const { province, region, district, shapes, summary, outline, reset, svg } = mapControls();
   province.change('Koshi');
   region.change('Himal');
   const excluded = shapes.find(shape => shape.dataset.district === 'Khotang');
@@ -195,9 +195,7 @@ test('filtered districts cannot be activated and summary and reset controls rest
   assert.ok(!summary.hidden);
   assert.equal(outline.d, undefined);
   district.change('Solukhumbu');
-  assert.ok(summary.hidden && !back.hidden);
-  back.dispatchEvent(new Event('click'));
-  assert.ok(!summary.hidden && summary.focused && back.hidden);
+  assert.ok(summary.hidden);
   district.change('Taplejung');
   svg.dispatchEvent(new Event('click'));
   assert.ok(!summary.hidden);
@@ -311,4 +309,16 @@ test('touch selection uses a single stable district outline without native tap s
   assert.match(mobile, /-webkit-tap-highlight-color: transparent/);
   assert.match(mobile, /path\[data-district\] \{ transition: none/);
   assert.match(mobile, /path\.active-outline \{ vector-effect: non-scaling-stroke/);
+});
+
+test('population flags mark only Kathmandu and Manang in the detail panel', () => {
+  assert.equal($('.aside-back').length, 0);
+  assert.equal($('#map-flags').length, 0);
+  assert.deepEqual($('[data-name] .flag').toArray().map(el => [
+    $(el).closest('[data-name]').attr('data-name'),
+    $(el).text(),
+  ]), [
+    ['Kathmandu', 'Most populated'],
+    ['Manang', 'Least populated'],
+  ]);
 });

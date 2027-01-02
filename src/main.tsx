@@ -14,7 +14,6 @@ import { createRoot } from 'react-dom/client';
 import {
   ArrowUp,
   ChevronDown,
-  ChevronLeft,
   FileText,
   LoaderCircle,
   Moon,
@@ -960,20 +959,20 @@ function App() {
 
   if (activeSection === 'calendar') {
     return (
-      <div className="calendar-page" lang="en">
-        <header className="calendar-page-header">
-          {brandLink}
-          <a className="nepali-cal-today-btn calendar-back-link" href="/news">
-            <ChevronLeft className="ui-icon" aria-hidden="true" />
-            Back
-          </a>
-        </header>
-        <SectionNav current="calendar" />
-        <main className="section-view">
-          <h1 className="folio-heading">Nepali calendar</h1>
-          <NepaliCalendar standalone />
-        </main>
-        <SiteFooter section="calendar" />
+      <div className="folio-page calendar-page" lang="en">
+        <div className="folio-main">
+          <div className="folio-canvas">
+            <header className="folio-topbar">
+              {brandLink}
+              <SectionNav current="calendar" />
+            </header>
+            <main className="section-view">
+              <h1 className="folio-heading">Nepali calendar</h1>
+              <NepaliCalendar standalone />
+            </main>
+            <SiteFooter section="calendar" />
+          </div>
+        </div>
       </div>
     );
   }
